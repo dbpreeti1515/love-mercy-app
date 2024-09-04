@@ -1,13 +1,33 @@
 import 'package:get/get.dart';
 
+import '../Policies/LicenseAgreement/bindings/license_agreement_binding.dart';
+import '../Policies/LicenseAgreement/views/license_agreement_view.dart';
+import '../modules/PrivacyPolicy/bindings/privacy_policy_binding.dart';
+import '../modules/PrivacyPolicy/views/privacy_policy_view.dart';
+import '../modules/ReturnPolicy/bindings/return_policy_binding.dart';
+import '../modules/ReturnPolicy/views/return_policy_view.dart';
+import '../modules/Termsandconditions/bindings/termsandconditions_binding.dart';
+import '../modules/Termsandconditions/views/termsandconditions_view.dart';
+import '../modules/acceptableuserpolicyscreen/bindings/acceptableuserpolicyscreen_binding.dart';
+import '../modules/acceptableuserpolicyscreen/views/acceptableuserpolicyscreen_view.dart';
+import '../modules/consentCookieBannerScreen/bindings/consent_cookie_banner_screen_binding.dart';
+import '../modules/consentCookieBannerScreen/views/consent_cookie_banner_screen_view.dart';
+import '../modules/disclaimerscreen/bindings/disclaimerscreen_binding.dart';
+import '../modules/disclaimerscreen/views/disclaimerscreen_view.dart';
+import '../modules/forgotpassword/bindings/forgotpassword_binding.dart';
+import '../modules/forgotpassword/views/forgotpassword_view.dart';
 import '../modules/getStart/bindings/get_start_binding.dart';
 import '../modules/getStart/views/get_start_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
+import '../modules/otpinputscrenn/bindings/otpinputscrenn_binding.dart';
+import '../modules/otpinputscrenn/views/otpinputscrenn_view.dart';
 import '../modules/splashScreen/bindings/splash_screen_binding.dart';
 import '../modules/splashScreen/views/splash_screen_view.dart';
 import '../modules/userSignupScreen/bindings/user_signup_screen_binding.dart';
 import '../modules/userSignupScreen/views/user_signup_screen_view.dart';
+import '../modules/usersigninscreen/bindings/usersigninscreen_binding.dart';
+import '../modules/usersigninscreen/views/usersigninscreen_view.dart';
 
 part 'app_routes.dart';
 
@@ -34,8 +54,58 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.USER_SIGNUP_SCREEN,
-      page: () =>  UserSignupScreenView(),
+      page: () => UserSignupScreenView(),
       binding: UserSignupScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.TERMSANDCONDITIONS,
+      page: () => const TermsandconditionsView(),
+      binding: TermsandconditionsBinding(),
+    ),
+    GetPage(
+      name: _Paths.PRIVACY_POLICY,
+      page: () => const PrivacyPolicyView(),
+      binding: PrivacyPolicyBinding(),
+    ),
+    GetPage(
+      name: _Paths.LICENSE_AGREEMENT,
+      page: () => LicenseAgreementView(),
+      binding: LicenseAgreementBinding(),
+    ),
+    GetPage(
+      name: _Paths.RETURN_POLICY,
+      page: () => const ReturnPolicyView(),
+      binding: ReturnPolicyBinding(),
+    ),
+    GetPage(
+      name: _Paths.USERSIGNINSCREEN,
+      page: () => UsersigninscreenView(),
+      binding: UsersigninscreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.FORGOTPASSWORD,
+      page: () => const ForgotpasswordView(),
+      binding: ForgotpasswordBinding(),
+    ),
+    GetPage(
+      name: _Paths.OTPINPUTSCRENN,
+      page: () => const OtpinputscrennView(),
+      binding: OtpinputscrennBinding(),
+    ),
+    GetPage(
+      name: _Paths.ACCEPTABLEUSERPOLICYSCREEN,
+      page: () => AcceptableuserpolicyscreenView(),
+      binding: AcceptableuserpolicyscreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.CONSENT_COOKIE_BANNER_SCREEN,
+      page: () => ConsentCookieBannerScreenView(),
+      binding: ConsentCookieBannerScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.DISCLAIMERSCREEN,
+      page: () =>  DisclaimerscreenView(),
+      binding: DisclaimerscreenBinding(),
     ),
   ];
 }

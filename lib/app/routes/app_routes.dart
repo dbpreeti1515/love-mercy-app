@@ -7,6 +7,17 @@ abstract class Routes {
   static const SPLASH_SCREEN = _Paths.SPLASH_SCREEN;
   static const GET_START = _Paths.GET_START;
   static const USER_SIGNUP_SCREEN = _Paths.USER_SIGNUP_SCREEN;
+  static const TERMSANDCONDITIONS = _Paths.TERMSANDCONDITIONS;
+  static const PRIVACY_POLICY = _Paths.PRIVACY_POLICY;
+  static const LICENSE_AGREEMENT = _Paths.LICENSE_AGREEMENT;
+  static const RETURN_POLICY = _Paths.RETURN_POLICY;
+  static const USERSIGNINSCREEN = _Paths.USERSIGNINSCREEN;
+  static const FORGOTPASSWORD = _Paths.FORGOTPASSWORD;
+  static const OTPINPUTSCRENN = _Paths.OTPINPUTSCRENN;
+  static const ACCEPTABLEUSERPOLICYSCREEN = _Paths.ACCEPTABLEUSERPOLICYSCREEN;
+  static const CONSENT_COOKIE_BANNER_SCREEN =
+      _Paths.CONSENT_COOKIE_BANNER_SCREEN;
+  static const DISCLAIMERSCREEN = _Paths.DISCLAIMERSCREEN;
 }
 
 abstract class _Paths {
@@ -15,4 +26,14 @@ abstract class _Paths {
   static const SPLASH_SCREEN = '/splash-screen';
   static const GET_START = '/get-start';
   static const USER_SIGNUP_SCREEN = '/user-signup-screen';
+  static const TERMSANDCONDITIONS = '/termsandconditions';
+  static const PRIVACY_POLICY = '/privacy-policy';
+  static const LICENSE_AGREEMENT = '/license-agreement';
+  static const RETURN_POLICY = '/return-policy';
+  static const USERSIGNINSCREEN = '/usersigninscreen';
+  static const FORGOTPASSWORD = '/forgotpassword';
+  static const OTPINPUTSCRENN = '/otpinputscrenn';
+  static const ACCEPTABLEUSERPOLICYSCREEN = '/acceptableuserpolicyscreen';
+  static const CONSENT_COOKIE_BANNER_SCREEN = '/consent-cookie-banner-screen';
+  static const DISCLAIMERSCREEN = '/disclaimerscreen';
 }

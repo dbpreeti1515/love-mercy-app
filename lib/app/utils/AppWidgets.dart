@@ -1,4 +1,6 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:inloveandmercy/app/utils/appColour.dart'; // Import the appColour file
 
 class CustomTextField extends StatefulWidget {
@@ -95,3 +97,139 @@ class _CustomTextFieldState extends State<CustomTextField> {
     );
   }
 }
+
+
+
+class AppTextRoboto extends StatelessWidget {
+  final String text;
+  final double? fontSize;
+  final Color? color;
+  final FontWeight? fontWeight;
+  final double? height;
+  final int? maxLines;
+  final TextAlign? textAlign;
+  final TextDecoration? textDecoration;
+  final TextStyle? style; // New parameter for custom TextStyle
+
+  const AppTextRoboto({
+    super.key,
+    required this.text,
+    this.fontSize,
+    this.color,
+    this.fontWeight,
+    this.height,
+    this.maxLines,
+    this.textAlign,
+    this.textDecoration,
+    this.style, // Initialize the new parameter
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: style ??
+          GoogleFonts.roboto(
+            fontSize: fontSize ?? 14,
+            fontWeight: fontWeight ?? FontWeight.normal,
+            fontStyle: FontStyle.normal,
+            color: color ?? Colors.white,
+            height: height ?? 1.6,
+            decoration: textDecoration ?? TextDecoration.none,
+          ),
+      textAlign: textAlign,
+      maxLines: maxLines ?? 2,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
+
+class AppButtonlarge extends StatelessWidget {
+  final String text;
+  final Function onPress;
+  final double? fontSize;
+  final Color? color;
+  final FontWeight? fontWeight;
+  final double? height;
+  final int? maxLines;
+  final TextAlign? textAlign;
+  final TextDecoration? textDecoration;
+  final TextStyle? style;
+
+  const AppButtonlarge({
+    Key? key,
+    required this.text,
+    required this.onPress,
+    this.fontSize,
+    this.color,
+    this.fontWeight,
+    this.height,
+    this.maxLines,
+    this.textAlign,
+    this.textDecoration,
+    this.style,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        onPress();
+      },
+      child: Container(
+        width: MediaQuery.of(context).size.width * 75 / 100,
+        height: MediaQuery.of(context).size.height * 5.5 / 100,
+        decoration: const BoxDecoration(
+          color: kPrimaryColor,
+          borderRadius: BorderRadius.all(Radius.circular(10)),
+        ),
+        alignment: Alignment.center,
+        child: AppTextRoboto(
+          text: text,
+          style: style,
+        ),
+      ),
+    );
+  }
+}
+
+
+class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
+  final String title;
+  final Color backgroundColor;
+  final Color iconColor;
+  final VoidCallback? onBackPressed;
+
+  CustomAppBar({
+    required this.title,
+    this.backgroundColor = Colors.blue, // Default color, replace with your default
+    this.iconColor = Colors.white,     // Default icon color
+    this.onBackPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(
+      backgroundColor: backgroundColor,
+      title: Text(
+        title,
+        style: TextStyle(color: iconColor, fontSize: 18, fontWeight: FontWeight.w500), // Customize text style as needed
+      ),
+      centerTitle: true,
+      iconTheme: IconThemeData(
+        color: iconColor, // Set the icon color
+      ),
+      leading: IconButton(
+        icon: Icon(CupertinoIcons.back), // Use iOS-style back icon
+        onPressed: onBackPressed ?? () {
+          Navigator.of(context).pop(); // Default back action
+        },
+      ),
+    );
+  }
+
+  @override
+  Size get preferredSize => Size.fromHeight(kToolbarHeight);
+}
+

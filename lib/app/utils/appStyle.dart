@@ -10,7 +10,7 @@ class AppTextstyle {
   static final TextStyle primary = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.bold,
-      fontSize: AppSizer.fontSize28, // Use dynamic font size
+      fontSize: 28, // Use dynamic font size
       color: kPrimaryColor,
     ),
   );
@@ -18,7 +18,7 @@ class AppTextstyle {
   static final TextStyle primaryMid = GoogleFonts.lato(
     textStyle: TextStyle(
       fontWeight: FontWeight.bold,
-      fontSize: AppSizer.fontSize24, // Use dynamic font size
+      fontSize: 24, // Use dynamic font size
       color: kPrimaryColor,
     ),
   );
@@ -26,14 +26,14 @@ class AppTextstyle {
   static final TextStyle whitesmall = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
-      fontSize: AppSizer.fontSize16,
+      fontSize: 16,
       color: kwhiteColor,
     ),
   );
   static final TextStyle whitesmallmid = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
-      fontSize: AppSizer.fontSize20,
+      fontSize: 20,
       color: kwhiteColor,
     ),
   );
@@ -47,7 +47,7 @@ class AppTextstyle {
   static final TextStyle whiteverysmall = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
-      fontSize: AppSizer.fontSize12,
+      fontSize: 12,
       color: kwhiteColor,
     ),
   );
@@ -55,7 +55,7 @@ class AppTextstyle {
   static final TextStyle greysmall = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
-      fontSize: AppSizer.fontSize16,
+      fontSize: 16,
       color: Colors.black45,
     ),
   );
@@ -63,14 +63,14 @@ class AppTextstyle {
   static final TextStyle primarysmall = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
-      fontSize: AppSizer.fontSize18,
+      fontSize: 18,
       color: kPrimaryColor,
     ),
   );
-  static final TextStyle greyysmall = GoogleFonts.lato(
+  static final TextStyle greyysmall = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
-      fontSize: AppSizer.fontSize18,
+      fontSize: 18,
       color: kgreyDarkColour,
     ),
   );
@@ -78,19 +78,19 @@ class AppTextstyle {
   static final TextStyle blacksmall = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w500,
-      fontSize: AppSizer.fontSize16,
+      fontSize: 16,
       color: kblackColor,
     ),);
-  static final TextStyle blackmid = GoogleFonts.lato(
+  static final TextStyle blackmid = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w800,
-      fontSize: AppSizer.fontSize18,
+      fontSize: 18,
       color: kblackColor,
     ),);
-  static final TextStyle greensmall = GoogleFonts.lato(
+  static final TextStyle greensmall = GoogleFonts.roboto(
     textStyle: TextStyle(
         fontWeight: FontWeight.bold,
-        fontSize: AppSizer.fontSize16, // Use dynamic font size
+        fontSize: 16, // Use dynamic font size
         color: kgreeenColor
     ),
   );
