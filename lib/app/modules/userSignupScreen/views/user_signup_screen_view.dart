@@ -49,12 +49,14 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
               fit: BoxFit.cover, // Makes sure the image covers the entire screen
             ),
           ),
-          Positioned(top: h/20, left: w/50,
+          Positioned(
+              top: h / 20,
+              left: w / 50,
               child: IconButton(
                 onPressed: () {
                   Get.back();
                 },
-                icon: Icon(Icons.arrow_back_ios,color: Colors.white,),
+                icon: Icon(Icons.arrow_back_ios, color: Colors.white),
               )),
           // Foreground Content (Sign Up Form)
           Form(
@@ -74,14 +76,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                       padding: const EdgeInsets.all(10.0),
                       child: Column(
                         children: [
-                          Text(
-                            'Sign Up',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.purple,
-                            ),
-                          ),
+                          Text('Sign Up', style: AppTextstyle.primaryMid),
                           SizedBox(height: 10),
                           // Subtitle
                           Text(
@@ -142,13 +137,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                             obscureText: true,
                             controller: passwordController,
                             validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your password';
-                              }
-                              if (value.length < 6) {
-                                return 'Password must be at least 6 characters long';
-                              }
-                              return null;
+                              return validatePassword(value);
                             },
                           ),
                           SizedBox(height: 20),
@@ -190,7 +179,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                         TextSpan(
                                           text: 'Terms & Conditions',
                                           style: TextStyle(
-                                              color: kPrimaryColor,
+                                              color: AppColor.lightpurple,
                                               fontWeight: FontWeight.bold),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
@@ -204,7 +193,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                         TextSpan(
                                           text: 'Privacy Policy.',
                                           style: TextStyle(
-                                              color: kPrimaryColor,
+                                              color: AppColor.lightpurple,
                                               fontWeight: FontWeight.bold),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
@@ -240,7 +229,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                         TextSpan(
                                           text: 'License agreement ,  ',
                                           style: TextStyle(
-                                              color: kPrimaryColor,
+                                              color:AppColor.lightpurple,
                                               fontWeight: FontWeight.bold),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
@@ -250,7 +239,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                         TextSpan(
                                           text: 'Return Policy ,  ',
                                           style: TextStyle(
-                                              color: kPrimaryColor,
+                                              color: AppColor.lightpurple,
                                               fontWeight: FontWeight.bold),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
@@ -260,7 +249,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                         TextSpan(
                                           text: 'Acceptable Use Policy ,   ',
                                           style: TextStyle(
-                                              color: kPrimaryColor,
+                                              color: AppColor.lightpurple,
                                               fontWeight: FontWeight.bold),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
@@ -271,7 +260,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                         TextSpan(
                                           text: 'Consent cookie banner  , ',
                                           style: TextStyle(
-                                              color: kPrimaryColor,
+                                              color: AppColor.lightpurple,
                                               fontWeight: FontWeight.bold),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
@@ -282,7 +271,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                         TextSpan(
                                           text: '   Disclaimer',
                                           style: TextStyle(
-                                              color: kPrimaryColor,
+                                              color: AppColor.lightpurple,
                                               fontWeight: FontWeight.bold),
                                           recognizer: TapGestureRecognizer()
                                             ..onTap = () {
@@ -303,12 +292,19 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                             text: AppLanguage.signupbuttion[AppLanguage.language],
                             onPress: () {
                               if (_formKey.currentState!.validate() &&
-                                  controller.termsAccepted.value) {
+                                  controller.termsAccepted.value&&controller.privacyPolicyAccepted.value) {
+                                Get.toNamed('/verify-mobile-screen');
                                 // Form is valid and terms are accepted, proceed with signup logic
                                 print("Form is valid, proceed with signup.");
                               } else {
                                 // Show a message to accept terms and conditions
-                                print("Please accept the terms and conditions.");
+                                Get.snackbar(
+                                  "Terms and condition not accepted",
+                                  "Please accept the terms and conditions to proceed",
+                                  backgroundColor: Colors.red,
+                                  colorText: Colors.white,
+                                  snackPosition: SnackPosition.BOTTOM,
+                                );
                               }
                             },
                             style: AppTextstyle.whitemid,

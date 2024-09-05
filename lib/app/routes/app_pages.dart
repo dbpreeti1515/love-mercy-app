@@ -8,6 +8,8 @@ import '../modules/ReturnPolicy/bindings/return_policy_binding.dart';
 import '../modules/ReturnPolicy/views/return_policy_view.dart';
 import '../modules/Termsandconditions/bindings/termsandconditions_binding.dart';
 import '../modules/Termsandconditions/views/termsandconditions_view.dart';
+import '../modules/VerifyMobileScreen/bindings/verify_mobile_screen_binding.dart';
+import '../modules/VerifyMobileScreen/views/verify_mobile_screen_view.dart';
 import '../modules/acceptableuserpolicyscreen/bindings/acceptableuserpolicyscreen_binding.dart';
 import '../modules/acceptableuserpolicyscreen/views/acceptableuserpolicyscreen_view.dart';
 import '../modules/consentCookieBannerScreen/bindings/consent_cookie_banner_screen_binding.dart';
@@ -22,6 +24,10 @@ import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/otpinputscrenn/bindings/otpinputscrenn_binding.dart';
 import '../modules/otpinputscrenn/views/otpinputscrenn_view.dart';
+import '../modules/profileCreationScreen/bindings/profile_creation_screen_binding.dart';
+import '../modules/profileCreationScreen/views/profile_creation_screen_view.dart';
+import '../modules/resetPasswordScreen/bindings/reset_password_screen_binding.dart';
+import '../modules/resetPasswordScreen/views/reset_password_screen_view.dart';
 import '../modules/splashScreen/bindings/splash_screen_binding.dart';
 import '../modules/splashScreen/views/splash_screen_view.dart';
 import '../modules/userSignupScreen/bindings/user_signup_screen_binding.dart';
@@ -84,12 +90,12 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.FORGOTPASSWORD,
-      page: () => const ForgotpasswordView(),
+      page: () => ForgotpasswordView(),
       binding: ForgotpasswordBinding(),
     ),
     GetPage(
       name: _Paths.OTPINPUTSCRENN,
-      page: () => const OtpinputscrennView(),
+      page: () => OtpinputscrennView(),
       binding: OtpinputscrennBinding(),
     ),
     GetPage(
@@ -104,8 +110,23 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.DISCLAIMERSCREEN,
-      page: () =>  DisclaimerscreenView(),
+      page: () => DisclaimerscreenView(),
       binding: DisclaimerscreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.RESET_PASSWORD_SCREEN,
+      page: () => ResetPasswordScreenView(),
+      binding: ResetPasswordScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.VERIFY_MOBILE_SCREEN,
+      page: () => VerifyMobileScreenView(),
+      binding: VerifyMobileScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.PROFILE_CREATION_SCREEN,
+      page: () =>  ProfileCreationScreenView(),
+      binding: ProfileCreationScreenBinding(),
     ),
   ];
 }

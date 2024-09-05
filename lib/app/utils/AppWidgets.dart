@@ -195,17 +195,21 @@ class AppButtonlarge extends StatelessWidget {
 }
 
 
+
+
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final Color backgroundColor;
   final Color iconColor;
   final VoidCallback? onBackPressed;
+  final bool centerTitle; // Add this parameter to control title centering
 
   CustomAppBar({
     required this.title,
-    this.backgroundColor = Colors.blue, // Default color, replace with your default
+    this.backgroundColor = Colors.blue, // Default color
     this.iconColor = Colors.white,     // Default icon color
     this.onBackPressed,
+    this.centerTitle = true, // Default to centering the title
   });
 
   @override
@@ -214,14 +218,18 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: backgroundColor,
       title: Text(
         title,
-        style: TextStyle(color: iconColor, fontSize: 18, fontWeight: FontWeight.w500), // Customize text style as needed
+        style: TextStyle(
+          color: iconColor,
+          fontSize: 18,
+          fontWeight: FontWeight.w500,
+        ),
       ),
-      centerTitle: true,
+      centerTitle: centerTitle, // Use the new centerTitle parameter
       iconTheme: IconThemeData(
-        color: iconColor, // Set the icon color
+        color: iconColor,
       ),
       leading: IconButton(
-        icon: Icon(CupertinoIcons.back), // Use iOS-style back icon
+        icon: Icon(CupertinoIcons.back),
         onPressed: onBackPressed ?? () {
           Navigator.of(context).pop(); // Default back action
         },
@@ -233,3 +241,78 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => Size.fromHeight(kToolbarHeight);
 }
 
+String? validatePassword(String? value) {
+  if (value == null || value.isEmpty) {
+    return 'Please enter your password';
+  }
+
+  // Check password length (minimum 8 characters)
+  if (value.length < 8) {
+    return 'Password must be at least 8 characters long';
+  }
+
+  // Check if password contains uppercase letter
+  if (!RegExp(r'[A-Z]').hasMatch(value)) {
+    return 'Password must contain at least one uppercase letter';
+  }
+
+  // Check if password contains lowercase letter
+  if (!RegExp(r'[a-z]').hasMatch(value)) {
+    return 'Password must contain at least one lowercase letter';
+  }
+
+  // Check if password contains digit
+  if (!RegExp(r'[0-9]').hasMatch(value)) {
+    return 'Password must contain at least one number';
+  }
+
+  // Check if password contains special character
+  if (!RegExp(r'[!@#$%^&*(),.?":{}|<>]').hasMatch(value)) {
+    return 'Password must contain at least one special character';
+  }
+
+  return null;
+}
+
+
+class CustomTextFormField extends StatelessWidget {
+  final String ?labelText;
+  final String hintText;
+  final TextStyle? labelStyle;
+  final TextEditingController controller;
+  final String? Function(String?) validator;
+  final bool isPassword;
+
+  const CustomTextFormField({
+    Key? key,
+    // required this.labelText,
+     this.labelStyle,
+    required this.hintText,
+    required this.controller,
+    required this.validator,
+    this.isPassword = false,  this.labelText, // By default, it's not a password field
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      obscureText: isPassword, // This is for hiding the text if it's a password field
+      decoration: InputDecoration(
+        labelText: labelText,
+        labelStyle: labelStyle,
+        hintText: hintText,
+        enabledBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.orange), // Bottom border color when not focused
+        ),
+        focusedBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.blue), // Bottom border color when focused
+        ),
+        border: const UnderlineInputBorder(
+          borderSide: BorderSide(color: Colors.orange), // Default bottom border color
+        ),
+      ),
+      validator: validator, // Apply the custom validation logic passed to the widget
+    );
+  }
+}

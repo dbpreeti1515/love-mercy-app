@@ -15,7 +15,7 @@ class AppTextstyle {
     ),
   );
 
-  static final TextStyle primaryMid = GoogleFonts.lato(
+  static final TextStyle primaryMid = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.bold,
       fontSize: 24, // Use dynamic font size
@@ -94,4 +94,26 @@ class AppTextstyle {
         color: kgreeenColor
     ),
   );
+
+  static final TextStyle blacklarge = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      // fontWeight: FontWeight.w800,
+      fontSize: 22,
+      color: kblackColor,
+    ),);
+  static final TextStyle purplelightmid = GoogleFonts.roboto(
+    textStyle: TextStyle(
+  fontSize: 18,
+  fontWeight: FontWeight.bold,
+  color: Colors.purple, // Add your color
+  decoration: TextDecoration.underline,
+  ),);
+
+  static final TextStyle blacklight = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w800,
+      fontSize: 18,
+      color: kblackColor,
+    ),);
+
 }

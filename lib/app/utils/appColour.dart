@@ -17,3 +17,9 @@ const kgreyColor = Color(0xFFEFEFEF);
 const kgreyTextColor = Color(0xFF333333);
 const kgreyDarkColour = Color(0xFF9E9E9E);
 const kgreeenColor =  Color(0xFF85C37C);
+const klightpurple = Color(0xFFE86434);
+
+
+class AppColor{
+  static  Color lightpurple = Color.fromARGB(255, 171, 71, 188);
+}

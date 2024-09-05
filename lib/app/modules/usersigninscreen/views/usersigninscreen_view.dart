@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
 import 'package:inloveandmercy/app/modules/forgotpassword/views/forgotpassword_view.dart';
+import 'package:inloveandmercy/app/utils/AppColour.dart';
 
 import '../../../utils/AppWidgets.dart';
 import '../../../utils/appImages.dart';
@@ -62,11 +63,7 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
                         children: [
                           Text(
                             'Sign In',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.purple,
-                            ),
+                            style: AppTextstyle.primaryMid
                           ),
                           SizedBox(height: 10),
                           // Subtitle
@@ -118,7 +115,7 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
                             children: [
                               GestureDetector(
                                 onTap: () {
-                                  // Get.toNamed('/forgotpassword');
+                                  Get.toNamed('/forgotpassword');
                                   // Get.to(() => OtpinputscrennView());
                                 },
                                 child: Text(
@@ -129,17 +126,14 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
                             ],
                           ),
                           SizedBox(height: h/50),
-
-
-
-
+                          // Sign In Button
                           AppButtonlarge(
                             text: AppLanguage.signinbuttion[AppLanguage.language],
                             onPress: () {
                               if (_formKey.currentState!.validate()
                                  ) {
-                                // Form is valid and terms are accepted, proceed with signup logic
                                 print("Form is valid, proceed with signup.");
+                                Get.toNamed('/profile-creation-screen');
                               } else {
                                 // Show a message to accept terms and conditions
                                 print("Please accept the terms and conditions.");
