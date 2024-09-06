@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:inloveandmercy/app/utils/appColour.dart'; // Import the appColour file
+import 'package:inloveandmercy/app/utils/appColour.dart';
+import 'package:inloveandmercy/app/utils/appStyle.dart'; // Import the appColour file
 
 class CustomTextField extends StatefulWidget {
   final String hintText;
@@ -276,43 +278,141 @@ String? validatePassword(String? value) {
 
 
 class CustomTextFormField extends StatelessWidget {
-  final String ?labelText;
+  final IconData? SufixIcon;
+  final String? labelText;
   final String hintText;
   final TextStyle? labelStyle;
-  final TextEditingController controller;
-  final String? Function(String?) validator;
+  final TextEditingController? controller;
+  final String? Function(String?)? validator;
   final bool isPassword;
+  final bool? enabled;
+  final bool? readOnly;
+  final VoidCallback? onTap;
 
   const CustomTextFormField({
     Key? key,
-    // required this.labelText,
-     this.labelStyle,
+    this.labelStyle,
     required this.hintText,
-    required this.controller,
-    required this.validator,
-    this.isPassword = false,  this.labelText, // By default, it's not a password field
+    this.controller,
+    this.validator,
+    this.SufixIcon,
+    this.enabled,
+    this.readOnly,
+    this.onTap,
+    this.isPassword = false,
+    this.labelText,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
       controller: controller,
+      onTap: onTap, // Execute the onTap callback directly
+      readOnly: readOnly ?? false,
       obscureText: isPassword, // This is for hiding the text if it's a password field
       decoration: InputDecoration(
+        // contentPadding: EdgeInsets.symmetric(vertical: 15, horizontal: 5),
+        suffixIcon: SufixIcon != null ? Icon(SufixIcon) : null,
         labelText: labelText,
         labelStyle: labelStyle,
         hintText: hintText,
         enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.orange), // Bottom border color when not focused
+          borderSide: BorderSide(color: Colors.orange, width: 2), // Bottom border color when not focused
         ),
         focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.blue), // Bottom border color when focused
+          borderSide: BorderSide(color: Colors.orange, width: 2), // Bottom border color when focused
         ),
         border: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.orange), // Default bottom border color
+          borderSide: BorderSide(color: Colors.orange, width: 2), // Default bottom border color
         ),
       ),
       validator: validator, // Apply the custom validation logic passed to the widget
+    );
+  }
+}
+
+class ChoiceChipWidget extends StatelessWidget {
+  final String label;
+  final bool isSelected;
+  final VoidCallback onSelected;
+
+  const ChoiceChipWidget({
+    Key? key,
+    required this.label,
+    required this.isSelected,
+    required this.onSelected,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onSelected, // Handle tap
+      child: Container(
+        padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20.0),
+          border: Border.all(color: Colors.orange),
+          color: isSelected ? Colors.transparent : Colors.white,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Custom Radio Button
+            Icon(
+              isSelected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
+              color: Colors.orange,
+            ),
+            SizedBox(width: 8.0),
+            Text(label,style: AppTextstyle.blackverysmall,),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class CustomDropdownFormField extends StatelessWidget {
+  final String? labelText;
+  final TextStyle? labelStyle;
+  final String hintText;
+  final String? value; // To hold the currently selected value
+  final List<DropdownMenuItem<String>> items; // Dropdown items
+  final Function(String?)? onChanged; // Callback for selection change
+
+  const CustomDropdownFormField({
+    Key? key,
+    required this.hintText,
+    this.labelStyle,
+    this.labelText,
+    this.value,
+    required this.items,
+    this.onChanged,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return DropdownButtonFormField<String>(
+      value: value, // Initial selected value
+      isDense: true, // Makes the dropdown more compact
+      decoration: InputDecoration(
+        labelText: labelText,
+        labelStyle: labelStyle,
+        hintText: hintText,
+        contentPadding: EdgeInsets.symmetric(vertical: 5, horizontal: 5), // Adjust this to control height
+        enabledBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: kSecondaryColor),
+        ),
+        focusedBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: kSecondaryColor),
+        ),
+        border: const UnderlineInputBorder(
+          borderSide: BorderSide(color: kSecondaryColor),
+        ),
+      ),
+      items: items,
+      onChanged: onChanged, // Handle value change
     );
   }
 }

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 const kPrimaryColor = Color.fromARGB(255, 120, 24, 95);
 // Color(0xFF100E59);
 const kTextColor = Color(0xFF21117E);
-const kSecondaryColor = Color(0xFFE86434);
+const kSecondaryColor = Color(0xFFFFA500);
 const kTextColor2 = Color(0xff87C950);
 const kblackTextColor = Color(0xff181D20);
 const klightblackTextColor = Color(0xff686978);

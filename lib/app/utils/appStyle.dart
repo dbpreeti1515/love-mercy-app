@@ -111,9 +111,23 @@ class AppTextstyle {
 
   static final TextStyle blacklight = GoogleFonts.roboto(
     textStyle: TextStyle(
-      fontWeight: FontWeight.w800,
+      fontWeight: FontWeight.w400,
       fontSize: 18,
       color: kblackColor,
+    ),);
+
+  static final TextStyle blackverysmall = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: 13,
+      color: kblackColor,
+    ),);
+
+  static final TextStyle Whiteverysmall = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: 13,
+      color: kwhiteColor,
     ),);
 
 }
