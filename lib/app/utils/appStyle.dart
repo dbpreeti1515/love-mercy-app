@@ -23,6 +23,14 @@ class AppTextstyle {
     ),
   );
 
+  static final TextStyle primaryMidsmall = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.bold,
+      fontSize: 20, // Use dynamic font size
+      color: kPrimaryColor,
+    ),
+  );
+
   static final TextStyle whitesmall = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
@@ -87,6 +95,12 @@ class AppTextstyle {
       fontSize: 18,
       color: kblackColor,
     ),);
+  static final TextStyle blackmidlight = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w600,
+      fontSize: 18,
+      color: Colors.black,
+    ),);
   static final TextStyle greensmall = GoogleFonts.roboto(
     textStyle: TextStyle(
         fontWeight: FontWeight.bold,
@@ -119,8 +133,14 @@ class AppTextstyle {
   static final TextStyle blackverysmall = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w400,
-      fontSize: 13,
+      fontSize: 12,
       color: kblackColor,
+    ),);
+  static final TextStyle greysmall20 = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: 18,
+      color: Colors.grey
     ),);
 
   static final TextStyle Whiteverysmall = GoogleFonts.roboto(

@@ -16,6 +16,8 @@ import '../modules/consentCookieBannerScreen/bindings/consent_cookie_banner_scre
 import '../modules/consentCookieBannerScreen/views/consent_cookie_banner_screen_view.dart';
 import '../modules/disclaimerscreen/bindings/disclaimerscreen_binding.dart';
 import '../modules/disclaimerscreen/views/disclaimerscreen_view.dart';
+import '../modules/faceCaptureScreen/bindings/face_capture_screen_binding.dart';
+import '../modules/faceCaptureScreen/views/face_capture_screen_view.dart';
 import '../modules/forgotpassword/bindings/forgotpassword_binding.dart';
 import '../modules/forgotpassword/views/forgotpassword_view.dart';
 import '../modules/getStart/bindings/get_start_binding.dart';
@@ -28,12 +30,18 @@ import '../modules/profileCreationScreen/bindings/profile_creation_screen_bindin
 import '../modules/profileCreationScreen/views/profile_creation_screen_view.dart';
 import '../modules/resetPasswordScreen/bindings/reset_password_screen_binding.dart';
 import '../modules/resetPasswordScreen/views/reset_password_screen_view.dart';
+import '../modules/scanGovtIdScreen/bindings/scan_govt_id_screen_binding.dart';
+import '../modules/scanGovtIdScreen/views/scan_govt_id_screen_view.dart';
+import '../modules/selfieConfirmationScreen/bindings/selfie_confirmation_screen_binding.dart';
+import '../modules/selfieConfirmationScreen/views/selfie_confirmation_screen_view.dart';
 import '../modules/splashScreen/bindings/splash_screen_binding.dart';
 import '../modules/splashScreen/views/splash_screen_view.dart';
 import '../modules/userSignupScreen/bindings/user_signup_screen_binding.dart';
 import '../modules/userSignupScreen/views/user_signup_screen_view.dart';
 import '../modules/usersigninscreen/bindings/usersigninscreen_binding.dart';
 import '../modules/usersigninscreen/views/usersigninscreen_view.dart';
+import '../modules/verifyYouridentityScreen/bindings/verify_youridentity_screen_binding.dart';
+import '../modules/verifyYouridentityScreen/views/verify_youridentity_screen_view.dart';
 
 part 'app_routes.dart';
 
@@ -125,8 +133,28 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.PROFILE_CREATION_SCREEN,
-      page: () =>  ProfileCreationScreenView(),
+      page: () => ProfileCreationScreenView(),
       binding: ProfileCreationScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.VERIFY_YOURIDENTITY_SCREEN,
+      page: () => VerifyYouridentityScreenView(),
+      binding: VerifyYouridentityScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.SCAN_GOVT_ID_SCREEN,
+      page: () => const ScanGovtIdScreenView(),
+      binding: ScanGovtIdScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.FACE_CAPTURE_SCREEN,
+      page: () => const FaceCaptureScreenView(),
+      binding: FaceCaptureScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.SELFIE_CONFIRMATION_SCREEN,
+      page: () =>  SelfieConfirmationScreenView(imagePath: '',),
+      binding: SelfieConfirmationScreenBinding(),
     ),
   ];
 }

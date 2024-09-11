@@ -146,6 +146,50 @@ class AppTextRoboto extends StatelessWidget {
   }
 }
 
+class AppTextNunito extends StatelessWidget {
+  final String text;
+  final double? fontSize;
+  final Color? color;
+  final FontWeight? fontWeight;
+  final double? height;
+  final int? maxLines;
+  final TextAlign? textAlign;
+  final TextDecoration? textDecoration;
+  final TextStyle? style; // New parameter for custom TextStyle
+
+  const AppTextNunito({
+    super.key,
+    required this.text,
+    this.fontSize,
+    this.color,
+    this.fontWeight,
+    this.height,
+    this.maxLines,
+    this.textAlign,
+    this.textDecoration,
+    this.style, // Initialize the new parameter
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      text,
+      style: style ??
+          GoogleFonts.nunito(
+            fontSize: fontSize ?? 14,
+            fontWeight: fontWeight ?? FontWeight.normal,
+            fontStyle: FontStyle.normal,
+            color: color ?? Colors.white,
+            height: height ?? 1.6,
+            decoration: textDecoration ?? TextDecoration.none,
+          ),
+      textAlign: textAlign,
+      maxLines: maxLines ?? 2,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
 
 class AppButtonlarge extends StatelessWidget {
   final String text;
@@ -348,14 +392,14 @@ class ChoiceChipWidget extends StatelessWidget {
     return GestureDetector(
       onTap: onSelected, // Handle tap
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+        padding: EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(color: Colors.orange),
           color: isSelected ? Colors.transparent : Colors.white,
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Row(mainAxisSize: MainAxisSize.min,
+          // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             // Custom Radio Button
             Icon(

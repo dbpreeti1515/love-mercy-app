@@ -21,6 +21,10 @@ abstract class Routes {
   static const RESET_PASSWORD_SCREEN = _Paths.RESET_PASSWORD_SCREEN;
   static const VERIFY_MOBILE_SCREEN = _Paths.VERIFY_MOBILE_SCREEN;
   static const PROFILE_CREATION_SCREEN = _Paths.PROFILE_CREATION_SCREEN;
+  static const VERIFY_YOURIDENTITY_SCREEN = _Paths.VERIFY_YOURIDENTITY_SCREEN;
+  static const SCAN_GOVT_ID_SCREEN = _Paths.SCAN_GOVT_ID_SCREEN;
+  static const FACE_CAPTURE_SCREEN = _Paths.FACE_CAPTURE_SCREEN;
+  static const SELFIE_CONFIRMATION_SCREEN = _Paths.SELFIE_CONFIRMATION_SCREEN;
 }
 
 abstract class _Paths {
@@ -42,4 +46,8 @@ abstract class _Paths {
   static const RESET_PASSWORD_SCREEN = '/reset-password-screen';
   static const VERIFY_MOBILE_SCREEN = '/verify-mobile-screen';
   static const PROFILE_CREATION_SCREEN = '/profile-creation-screen';
+  static const VERIFY_YOURIDENTITY_SCREEN = '/verify-youridentity-screen';
+  static const SCAN_GOVT_ID_SCREEN = '/scan-govt-id-screen';
+  static const FACE_CAPTURE_SCREEN = '/face-capture-screen';
+  static const SELFIE_CONFIRMATION_SCREEN = '/selfie-confirmation-screen';
 }

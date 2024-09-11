@@ -179,6 +179,7 @@ class ProfileCreationScreenView
                         controller.selectGender('Male');
                       },
                       child: Container(
+                        padding: EdgeInsets.only(left:h/90,right: h/90,),
                         height: h / 25,
                         width: w / 3.5,
                         decoration: BoxDecoration(
@@ -193,12 +194,12 @@ class ProfileCreationScreenView
                               : Colors.white, // Highlight selected option
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
                             SvgPicture.asset(Appimages.maleicon,
                                 color: controller.selectedGender.value == 'Male'
                                     ? Colors.white
                                     : Colors.orange),
+                            SizedBox(width: w/50,),
                             AppTextRoboto(
                               text: "Male",
                               style: controller.selectedGender.value == 'Male'
@@ -217,6 +218,7 @@ class ProfileCreationScreenView
                         controller.selectGender('Female');
                       },
                       child: Container(
+                        padding: EdgeInsets.only(left:h/90,right: h/90,),
                         height: h / 25,
                         width: w / 3.5,
                         decoration: BoxDecoration(
@@ -231,7 +233,7 @@ class ProfileCreationScreenView
                               : Colors.white, // Highlight selected option
                         ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          // mainAxisAlignment: MainAxisAlignment.,
                           children: [
                             SvgPicture.asset(
                               Appimages.femaleicon,
@@ -239,6 +241,8 @@ class ProfileCreationScreenView
                                   ? Colors.white
                                   : Colors.orange,
                             ),
+                            SizedBox(width: w/50,),
+
                             AppTextRoboto(
                               text: "Female",
                               style: controller.selectedGender.value == 'Female'
@@ -718,27 +722,29 @@ class ProfileCreationScreenView
                           },
                           activeColor: Colors.purple,
                         ),
-                        RichText(
-                          text: TextSpan(
-                            text: "I agree to the ",
-                            style: TextStyle(color: Colors.black),
-                            children: [
-                              TextSpan(
-                                text: "Terms & Conditions",
-                                style: TextStyle(
-                                  color: Colors.blue,
-                                  decoration: TextDecoration.underline,
+                        Expanded(
+                          child: RichText(
+                            text: TextSpan(
+                              text: "I agree to the ",
+                              style: TextStyle(color: Colors.black),
+                              children: [
+                                TextSpan(
+                                  text: "Terms & Conditions",
+                                  style: TextStyle(
+                                    color: Colors.blue,
+                                    decoration: TextDecoration.underline,
+                                  ),
                                 ),
-                              ),
-                              TextSpan(text: " and "),
-                              TextSpan(
-                                text: "Privacy Policy",
-                                style: TextStyle(
-                                  color: Colors.blue,
-                                  decoration: TextDecoration.underline,
+                                TextSpan(text: " and "),
+                                TextSpan(
+                                  text: "Privacy Policy",
+                                  style: TextStyle(
+                                    color: Colors.blue,
+                                    decoration: TextDecoration.underline,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ],
@@ -770,6 +776,7 @@ class ProfileCreationScreenView
               Center(
                 child: AppButtonlarge(text: "Submit", onPress: (){
                   controller.handleSubmit();
+                  Get.toNamed("/verify-youridentity-screen");
                 }),
               ),
               // Center(

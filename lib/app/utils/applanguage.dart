@@ -143,6 +143,10 @@ class AppLanguage {
   static const heatpump = ["Heat Pump"];
   static const helpcenter =["Help Center"];
   static const editroom =["Edit Room "];
+  static const VerifyIdentity =["To keep our community secure and trustworthy, we need to verify your identity. This process involves two simple steps:  "];
+  static const driverlicence =["Please scan driver’s license or any government issued ID to verify your account.."];
+  static const selfiverify =["We will compare the photo in your document with selfie to confirm your identity."];
+
 
 
 }
