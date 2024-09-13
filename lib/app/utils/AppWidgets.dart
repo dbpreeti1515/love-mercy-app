@@ -198,10 +198,13 @@ class AppButtonlarge extends StatelessWidget {
   final Color? color;
   final FontWeight? fontWeight;
   final double? height;
+  final double? width;
   final int? maxLines;
   final TextAlign? textAlign;
   final TextDecoration? textDecoration;
   final TextStyle? style;
+  final Color ?borderColor;
+  final IconData ?icon;
 
   const AppButtonlarge({
     Key? key,
@@ -215,6 +218,9 @@ class AppButtonlarge extends StatelessWidget {
     this.textAlign,
     this.textDecoration,
     this.style,
+    this.width,
+    this.borderColor,
+    this.icon,
   }) : super(key: key);
 
   @override
@@ -224,10 +230,11 @@ class AppButtonlarge extends StatelessWidget {
         onPress();
       },
       child: Container(
-        width: MediaQuery.of(context).size.width * 75 / 100,
-        height: MediaQuery.of(context).size.height * 5.5 / 100,
-        decoration: const BoxDecoration(
-          color: kPrimaryColor,
+        width:width?? MediaQuery.of(context).size.width * 75 / 100,
+        height: height?? MediaQuery.of(context).size.height * 5.5 / 100,
+        decoration:  BoxDecoration(
+          color: color?? kPrimaryColor,
+          border: Border.all(color: borderColor??kPrimaryColor),
           borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
         alignment: Alignment.center,
@@ -245,12 +252,14 @@ class AppButtonlarge extends StatelessWidget {
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
+  final IconData? icon;
   final Color backgroundColor;
   final Color iconColor;
   final VoidCallback? onBackPressed;
   final bool centerTitle; // Add this parameter to control title centering
 
   CustomAppBar({
+    this.icon,
     required this.title,
     this.backgroundColor = Colors.blue, // Default color
     this.iconColor = Colors.white,     // Default icon color
@@ -275,7 +284,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         color: iconColor,
       ),
       leading: IconButton(
-        icon: Icon(CupertinoIcons.back),
+        icon:  Icon(CupertinoIcons.back),
         onPressed: onBackPressed ?? () {
           Navigator.of(context).pop(); // Default back action
         },

@@ -12,6 +12,10 @@ import '../modules/VerifyMobileScreen/bindings/verify_mobile_screen_binding.dart
 import '../modules/VerifyMobileScreen/views/verify_mobile_screen_view.dart';
 import '../modules/acceptableuserpolicyscreen/bindings/acceptableuserpolicyscreen_binding.dart';
 import '../modules/acceptableuserpolicyscreen/views/acceptableuserpolicyscreen_view.dart';
+import '../modules/allChatScreen/bindings/all_chat_screen_binding.dart';
+import '../modules/allChatScreen/views/all_chat_screen_view.dart';
+import '../modules/allImamScreen/bindings/all_imam_screen_binding.dart';
+import '../modules/allImamScreen/views/all_imam_screen_view.dart';
 import '../modules/consentCookieBannerScreen/bindings/consent_cookie_banner_screen_binding.dart';
 import '../modules/consentCookieBannerScreen/views/consent_cookie_banner_screen_view.dart';
 import '../modules/disclaimerscreen/bindings/disclaimerscreen_binding.dart';
@@ -24,14 +28,20 @@ import '../modules/getStart/bindings/get_start_binding.dart';
 import '../modules/getStart/views/get_start_view.dart';
 import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
+import '../modules/homeScreen/bindings/home_screen_binding.dart';
+import '../modules/homeScreen/views/home_screen_view.dart';
 import '../modules/otpinputscrenn/bindings/otpinputscrenn_binding.dart';
 import '../modules/otpinputscrenn/views/otpinputscrenn_view.dart';
 import '../modules/profileCreationScreen/bindings/profile_creation_screen_binding.dart';
 import '../modules/profileCreationScreen/views/profile_creation_screen_view.dart';
+import '../modules/profileVerifyBadgeScreen/bindings/profile_verify_badge_screen_binding.dart';
+import '../modules/profileVerifyBadgeScreen/views/profile_verify_badge_screen_view.dart';
 import '../modules/resetPasswordScreen/bindings/reset_password_screen_binding.dart';
 import '../modules/resetPasswordScreen/views/reset_password_screen_view.dart';
 import '../modules/scanGovtIdScreen/bindings/scan_govt_id_screen_binding.dart';
 import '../modules/scanGovtIdScreen/views/scan_govt_id_screen_view.dart';
+import '../modules/searchProfile/bindings/search_profile_binding.dart';
+import '../modules/searchProfile/views/search_profile_view.dart';
 import '../modules/selfieConfirmationScreen/bindings/selfie_confirmation_screen_binding.dart';
 import '../modules/selfieConfirmationScreen/views/selfie_confirmation_screen_view.dart';
 import '../modules/splashScreen/bindings/splash_screen_binding.dart';
@@ -153,8 +163,35 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.SELFIE_CONFIRMATION_SCREEN,
-      page: () =>  SelfieConfirmationScreenView(imagePath: '',),
+      page: () => SelfieConfirmationScreenView(
+        imagePath: '',
+      ),
       binding: SelfieConfirmationScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.PROFILE_VERIFY_BADGE_SCREEN,
+      page: () => ProfileVerifyBadgeScreenView(),
+      binding: ProfileVerifyBadgeScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.HOME_SCREEN,
+      page: () => const HomeScreenView(),
+      binding: HomeScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.SEARCH_PROFILE,
+      page: () => const SearchProfileView(),
+      binding: SearchProfileBinding(),
+    ),
+    GetPage(
+      name: _Paths.ALL_CHAT_SCREEN,
+      page: () => const AllChatScreenView(),
+      binding: AllChatScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.ALL_IMAM_SCREEN,
+      page: () => const AllImamScreenView(),
+      binding: AllImamScreenBinding(),
     ),
   ];
 }

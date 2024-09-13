@@ -101,6 +101,12 @@ class AppTextstyle {
       fontSize: 18,
       color: Colors.black,
     ),);
+  static final TextStyle blackmidd = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: 18,
+      color: Colors.black,
+    ),);
   static final TextStyle greensmall = GoogleFonts.roboto(
     textStyle: TextStyle(
         fontWeight: FontWeight.bold,
@@ -122,6 +128,14 @@ class AppTextstyle {
   color: Colors.purple, // Add your color
   decoration: TextDecoration.underline,
   ),);
+  static final TextStyle purpleligh = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontSize: 22,
+      fontWeight: FontWeight.bold,
+      color: Colors.purple, // Add your color
+      // decoration: TextDecoration.underline,
+    ),);
+
 
   static final TextStyle blacklight = GoogleFonts.roboto(
     textStyle: TextStyle(
@@ -136,10 +150,21 @@ class AppTextstyle {
       fontSize: 12,
       color: kblackColor,
     ),);
+  static final TextStyle blackverysmallbold = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w800,
+      fontSize: 12,
+      color: kblackColor,
+    ),);
   static final TextStyle greysmall20 = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w400,
       fontSize: 18,
+      color: Colors.grey
+    ),);static final TextStyle greysmall10 = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: 12,
       color: Colors.grey
     ),);
 
@@ -148,6 +173,12 @@ class AppTextstyle {
       fontWeight: FontWeight.w400,
       fontSize: 13,
       color: kwhiteColor,
+    ),);
+  static final TextStyle orangelight = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: 16,
+      color: Colors.orange,
     ),);
 
 }

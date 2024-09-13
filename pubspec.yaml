@@ -39,6 +39,7 @@ dependencies:
   flutter_svg: ^2.0.10+1
   camera: any
   camera_android_camerax: any
+  curved_navigation_bar: any
   google_fonts: any
   image: any
   intl: any

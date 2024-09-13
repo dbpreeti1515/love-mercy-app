@@ -25,6 +25,11 @@ abstract class Routes {
   static const SCAN_GOVT_ID_SCREEN = _Paths.SCAN_GOVT_ID_SCREEN;
   static const FACE_CAPTURE_SCREEN = _Paths.FACE_CAPTURE_SCREEN;
   static const SELFIE_CONFIRMATION_SCREEN = _Paths.SELFIE_CONFIRMATION_SCREEN;
+  static const PROFILE_VERIFY_BADGE_SCREEN = _Paths.PROFILE_VERIFY_BADGE_SCREEN;
+  static const HOME_SCREEN = _Paths.HOME_SCREEN;
+  static const SEARCH_PROFILE = _Paths.SEARCH_PROFILE;
+  static const ALL_CHAT_SCREEN = _Paths.ALL_CHAT_SCREEN;
+  static const ALL_IMAM_SCREEN = _Paths.ALL_IMAM_SCREEN;
 }
 
 abstract class _Paths {
@@ -50,4 +55,9 @@ abstract class _Paths {
   static const SCAN_GOVT_ID_SCREEN = '/scan-govt-id-screen';
   static const FACE_CAPTURE_SCREEN = '/face-capture-screen';
   static const SELFIE_CONFIRMATION_SCREEN = '/selfie-confirmation-screen';
+  static const PROFILE_VERIFY_BADGE_SCREEN = '/profile-verify-badge-screen';
+  static const HOME_SCREEN = '/home-screen';
+  static const SEARCH_PROFILE = '/search-profile';
+  static const ALL_CHAT_SCREEN = '/all-chat-screen';
+  static const ALL_IMAM_SCREEN = '/all-imam-screen';
 }
