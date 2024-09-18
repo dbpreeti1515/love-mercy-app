@@ -401,7 +401,7 @@ class ChoiceChipWidget extends StatelessWidget {
     return GestureDetector(
       onTap: onSelected, // Handle tap
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: 4.0, horizontal: 6.0),
+        padding: EdgeInsets.all(10),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(color: Colors.orange),
@@ -411,14 +411,14 @@ class ChoiceChipWidget extends StatelessWidget {
           // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             // Custom Radio Button
-            Icon(
+            Icon(size: 15,
               isSelected
                   ? Icons.radio_button_checked
                   : Icons.radio_button_unchecked,
               color: Colors.orange,
             ),
             SizedBox(width: 8.0),
-            Text(label,style: AppTextstyle.blackverysmall,),
+            Text(label,style: AppTextstyle.blacksmallnormal,),
           ],
         ),
       ),
@@ -453,7 +453,7 @@ class CustomDropdownFormField extends StatelessWidget {
         labelText: labelText,
         labelStyle: labelStyle,
         hintText: hintText,
-        contentPadding: EdgeInsets.symmetric(vertical: 5, horizontal: 5), // Adjust this to control height
+        contentPadding: EdgeInsets.symmetric(vertical: 2, horizontal: 5), // Adjust this to control the space
         enabledBorder: const UnderlineInputBorder(
           borderSide: BorderSide(color: kSecondaryColor),
         ),
@@ -469,3 +469,34 @@ class CustomDropdownFormField extends StatelessWidget {
     );
   }
 }
+
+
+Widget sectionHeading(String title, String subtitle, VoidCallback onViewAll) {
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+                fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          Text(
+            subtitle,
+            style: const TextStyle(fontSize: 14, color: Colors.grey),
+          ),
+        ],
+      ),
+      TextButton(
+        onPressed: onViewAll,
+        child:  Text(
+          'View All',
+          style: AppTextstyle. blacksmallunderline
+        ),
+      ),
+    ],
+  );
+}
+

@@ -38,6 +38,14 @@ class AppTextstyle {
       color: kwhiteColor,
     ),
   );
+
+  static final TextStyle whitesmallnormal = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: 16,
+      color: kwhiteColor,
+    ),
+  );
   static final TextStyle whitesmallmid = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
@@ -49,6 +57,13 @@ class AppTextstyle {
     textStyle: TextStyle(
       fontWeight: FontWeight.w800,
       fontSize:16,
+      color: kwhiteColor,
+    ),
+  );
+  static final TextStyle whitemidlarge = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w800,
+      fontSize:19,
       color: kwhiteColor,
     ),
   );
@@ -89,6 +104,12 @@ class AppTextstyle {
       fontSize: 16,
       color: kblackColor,
     ),);
+  static final TextStyle blacksmallnormal = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: 14,
+      color: kblackColor,
+    ),);
   static final TextStyle blackmid = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w800,
@@ -105,6 +126,12 @@ class AppTextstyle {
     textStyle: TextStyle(
       fontWeight: FontWeight.w400,
       fontSize: 18,
+      color: Colors.black,
+    ),);
+  static final TextStyle blacklightt16 = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: 16,
       color: Colors.black,
     ),);
   static final TextStyle greensmall = GoogleFonts.roboto(
@@ -179,6 +206,19 @@ class AppTextstyle {
       fontWeight: FontWeight.w400,
       fontSize: 16,
       color: Colors.orange,
+    ),);
+  static final TextStyle blacksmallunderline = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w100,
+      color: Colors.black, // Add your color
+      decoration: TextDecoration.underline,
+    ),);
+  static final TextStyle blacklight18 = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w400,
+      fontSize: 18,
+      color: Colors.black,
     ),);
 
 }

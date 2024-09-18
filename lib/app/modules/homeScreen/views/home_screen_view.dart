@@ -4,7 +4,11 @@ import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:inloveandmercy/match_preference_screen.dart';
 
+import '../../../../appDrawer.dart';
+import '../../../../notificationScreen.dart';
+import '../../myMatchesScreen/views/my_matches_screen_view.dart';
 import '../controllers/home_screen_controller.dart';
 
 class HomeScreenView extends GetView<HomeScreenController> {
@@ -16,20 +20,32 @@ class HomeScreenView extends GetView<HomeScreenController> {
     final double w = MediaQuery.of(context).size.width;
 
     return Scaffold(
-
+      drawer:CustomDrawer(),
       appBar: AppBar(
         backgroundColor: kPrimaryColor,
         title:  AppTextNunito(text:
           'Omar Hassan',
-          style: AppTextstyle.whitemid,
+          style: AppTextstyle.whitemidlarge,
         ),
-        centerTitle: false,
-        leading: Icon(Icons.menu,color: Colors.white,),
+        leading: Builder(
+          builder: (context) {
+            return IconButton(
+              icon: Icon(Icons.menu, color: Colors.white),
+              onPressed: () {
+                // Open the drawer when the icon is tapped
+                Scaffold.of(context).openDrawer();
+              },
+            );
+          },
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.notifications_none,color: Colors.white,),
-            onPressed: () {},
+            icon: const Icon(Icons.notifications_none, color: Colors.white),
+            onPressed: () {
+              Get.to(NotificationScreen());
+            },
           ),
+
         ],
       ),
       body: Padding(
@@ -83,12 +99,11 @@ class HomeScreenView extends GetView<HomeScreenController> {
                   Row(
                     children: [
                       Column(crossAxisAlignment: CrossAxisAlignment.start,
-
                         children: [
                           AppTextNunito(text:
                             'Upgrade to Premium',
                             textAlign: TextAlign.start,
-                            style: AppTextstyle.blackmidd,
+                            style: AppTextstyle.blacklightt16,
                           ),
                           AppTextNunito(text:
                           'Get access to better matches',
@@ -99,13 +114,13 @@ class HomeScreenView extends GetView<HomeScreenController> {
                       SizedBox(width: w/10,),
 
                       GestureDetector(onTap: (){},
-                        child: Container(
+                        child: Container(width: w/2.8,alignment: Alignment.center,
                           padding: EdgeInsets.symmetric(horizontal: w/40,vertical: h/70),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8),
                             color: Colors.orange,
                           ),
-                          child: Row(
+                          child: Row(mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               AppTextNunito(text:
                                 'Upgrade Now ',
@@ -120,20 +135,6 @@ class HomeScreenView extends GetView<HomeScreenController> {
                   ),
 
                   SizedBox(height: h/20),
-                  // ElevatedButton(
-                  //   onPressed: () {},
-                  //   style: ElevatedButton.styleFrom(
-                  //     backgroundColor: Colors.orange,
-                  //     shape: RoundedRectangleBorder(
-                  //       borderRadius: BorderRadius.circular(8),
-                  //     ),
-                  //   ),
-                  //   child: const Text(
-                  //     'Upgrade Now',
-                  //     style: TextStyle(fontSize: 16, color: Colors.white),
-                  //   ),
-                  // ),
-
                   Container(height: h/11,width: w/1.1,padding: EdgeInsets.all(h/80),
                     decoration: BoxDecoration(
                     border: Border.all(color: Colors.grey.shade300),
@@ -159,72 +160,75 @@ class HomeScreenView extends GetView<HomeScreenController> {
               // Customize Your Matches Section
               Row(
                 children: [
-                  Container(width: w/1.5,
+                  Container(width: w/1.8,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                         AppTextNunito(text:
                           'Customize Your Matches',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(height: 8),
-                        const Text(
-                          'Set preferences to get better match suggestions.',
-                          style: TextStyle(fontSize: 14, color: Colors.grey),
+                         style: AppTextstyle.blacklightt16,),
+
+                         // SizedBox(height: h/100),
+                        AppTextNunito(text:
+                          'Set preferences to get better match suggestions.', style:  TextStyle(fontSize: 12, color: Colors.grey),
                         ),
                         const SizedBox(height: 8),
 
                       ],
                     ),
                   ),
-                  ElevatedButton(
-                    onPressed: () {},
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
-                      shape: RoundedRectangleBorder(
+                  SizedBox(width: w/30,),
+                  GestureDetector(onTap: (){
+                    Get.to(MatchPreferencesScreen());
+                  },
+                    child: Container(width: w/3.5,
+                      padding: EdgeInsets.symmetric(horizontal: w/40,vertical: h/70),
+                      decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
+                        color: Colors.orange,
+                      ),
+                      child: Row(mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AppTextNunito(text:
+                          'Customize',
+                            style: TextStyle(fontSize: 13, color: Colors.white),
+                          ),
+                          Icon(Icons.arrow_forward_ios,color: Colors.white,size: h/60,)
+                        ],
                       ),
                     ),
-                    child: const Text(
-                      'Customize',
-                      style: TextStyle(fontSize: 16, color: Colors.white),
-                    ),
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
+               SizedBox(height: h/50),
 
               // New Matches Section
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: const [
-                  Text(
-                    'New Matches',
-                    style:
-                    TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                  ),
-                  Text(
-                    'View All',
-                    style: TextStyle(
-                        color: Colors.orange,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
+
 
               // New Matches List
               // New Matches Section
-              sectionHeading('New Matches', 'Discover potential matches', () {}),
+              sectionHeading('New Matches', 'Discover potential matches', () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => MyMatchesScreenView(viewType: 'new_matches'), // For new matches
+                  ),
+                );
+              }),
               const SizedBox(height: 8),
               horizontalList(h, w),
 
               const SizedBox(height: 16),
 
               // Recent Views Section
-              sectionHeading('Recent Views', 'See who viewed your profile', () {}),
+              sectionHeading('Recent Views', 'See who viewed your profile', () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => MyMatchesScreenView(viewType: 'recent'), // For recent views
+                  ),
+                );
+              }),
               const SizedBox(height: 8),
               horizontalList(h, w),
             ],
@@ -233,88 +237,92 @@ class HomeScreenView extends GetView<HomeScreenController> {
       ),
     );
   }
-  // Helper function to create section headings with "View All"
-  Widget sectionHeading(String title, String subtitle, VoidCallback onViewAll) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              title,
-              style: const TextStyle(
-                  fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            Text(
-              subtitle,
-              style: const TextStyle(fontSize: 14, color: Colors.grey),
-            ),
-          ],
-        ),
-        TextButton(
-          onPressed: onViewAll,
-          child: const Text(
-            'View All',
-            style: TextStyle(
-                color: Colors.orange, fontWeight: FontWeight.bold, fontSize: 14),
-          ),
-        ),
-      ],
-    );
-  }
 
   // Helper function to create horizontal lists like New Matches and Recent Views
   Widget horizontalList(double h, double w) {
-    return SizedBox(
-      height: h/2.4,
+    return SizedBox(height: h/2.5,
       child: ListView.builder(
+        shrinkWrap: true,
         scrollDirection: Axis.horizontal,
-        itemCount: 3, // Adjust based on the number of matches
+        itemCount: 4, // Adjust based on the number of matches
         itemBuilder: (context, index) {
-          return Container(
-            width: w * 0.4,
+          return Container(  decoration: BoxDecoration(
+              border: Border.all(color: Colors.black12)
+          ),
+            width: w * 0.38,
             margin: const EdgeInsets.only(right: 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // Match Image
-                Container(
-                  height: h * 0.2,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(8),
-                    image:  DecorationImage(
-                      image: AssetImage(Appimages.FemaleBadge), // Replace with actual image asset
-                      fit: BoxFit.cover,
+            child: GestureDetector(onTap: (){
+              Get.toNamed("/user-profile-detail-screen");
+            },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Match Image
+                  Stack(
+                    children: [
+                      Container(
+                        height: h * 0.2,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          image:  DecorationImage(
+                            image: AssetImage(Appimages.FemaleBadge), // Replace with actual image asset
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                      Positioned(top: h/6,
+                          child: Container(padding: EdgeInsets.only(left: h/90),
+                            alignment: Alignment.centerLeft,
+                        height: h/30,width: w* 0.4,
+                        color: Colors.black12,
+                            child: AppTextNunito(text: "Aisha Malick",style: AppTextstyle.whitesmall,),
+                      ))
+                    ],
+                  ),
+
+                  SizedBox(height: h/90),
+                   Container(height: h/10,
+                     padding: EdgeInsets.only(left: h/90),
+
+                     child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+                       children: [
+                         AppTextNunito(text:
+                          '29 yrs, 5\'7", Sheikh',
+                          style: TextStyle(fontSize: 12, color: Colors.grey),
+                                         ),
+                         AppTextNunito(text:
+                         'Peshawar, khyber,',
+                           style: TextStyle(fontSize: 12, color: Colors.grey),
+                         ),
+                         AppTextNunito(text:
+                         'Pakhtunkhwa,',
+                           style: TextStyle(fontSize: 12, color: Colors.grey),
+                         ),
+                         AppTextNunito(text:
+                         'Pakistan',
+                           style: TextStyle(fontSize: 12, color: Colors.grey),
+                         ),
+                       ],
+                     ),
+                   ),
+                  // SizedBox(height: h/90),
+                  Padding(
+                    padding:  EdgeInsets.all( h/90),
+                    child: Container(alignment: Alignment.center,
+                      height: h/20,
+                      width: w/2.8,
+                      decoration: BoxDecoration(
+                      border: Border.all(color: Colors.orange,width: 2,),
+                      borderRadius: BorderRadius.circular(8)
+                    ),
+                      child:  AppTextNunito(text:
+                        'Connect Now',
+                        style: AppTextstyle.blackmidlight,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Aisha Malik',
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 4),
-                const Text(
-                  '29 yrs, 5\'7", Sheikh\nPeshawar, Khyber Pakhtunkhwa\nPakistan',
-                  style: TextStyle(fontSize: 12, color: Colors.grey),
-                ),
-                const SizedBox(height: 8),
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(color: Colors.orange),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text(
-                    'Connect Now',
-                    style: TextStyle(color: Colors.orange),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },

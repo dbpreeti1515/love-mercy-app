@@ -17,6 +17,22 @@ class Appimages{
   static const homeactive = 'assets/images/homeactive.svg';
   static const chatactive = 'assets/images/chatactive.svg';
   static const imammactive = 'assets/images/imam2.svg';
-
+  static const myMatches = 'assets/images/matches.svg';
+  static const partnerPreffrence = 'assets/images/partnerRefrences.svg';
+  static const sheduleCalls = 'assets/images/call.svg';
+  static const notification = 'assets/images/notification.svg';
+  static const editprofile = 'assets/images/editProfile.svg';
+  static const privacyPolicy = 'assets/images/privacypolicy.svg';
+  static const AccountSetting = 'assets/images/setting.svg';
+  static const subcriptions = 'assets/images/mysubcription.svg';
+  static const logout = 'assets/images/logout.svg';
+  static const calender = 'assets/images/calender.svg';
+  static const calendericon = 'assets/images/calenderIcon.svg';
+  static const eyes = 'assets/images/eyes.svg';
+  static const children = 'assets/images/childrenicon.svg';
+  static const single = 'assets/images/single.svg';
+  static const bachlor = 'assets/images/degree.svg';
+  static const freelance = 'assets/images/freelance.svg';
+  static const residence = 'assets/images/locationpin.svg';
 
 }

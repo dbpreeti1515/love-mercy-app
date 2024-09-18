@@ -30,6 +30,8 @@ import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/homeScreen/bindings/home_screen_binding.dart';
 import '../modules/homeScreen/views/home_screen_view.dart';
+import '../modules/myMatchesScreen/bindings/my_matches_screen_binding.dart';
+import '../modules/myMatchesScreen/views/my_matches_screen_view.dart';
 import '../modules/otpinputscrenn/bindings/otpinputscrenn_binding.dart';
 import '../modules/otpinputscrenn/views/otpinputscrenn_view.dart';
 import '../modules/profileCreationScreen/bindings/profile_creation_screen_binding.dart';
@@ -46,6 +48,8 @@ import '../modules/selfieConfirmationScreen/bindings/selfie_confirmation_screen_
 import '../modules/selfieConfirmationScreen/views/selfie_confirmation_screen_view.dart';
 import '../modules/splashScreen/bindings/splash_screen_binding.dart';
 import '../modules/splashScreen/views/splash_screen_view.dart';
+import '../modules/userProfileDetailScreen/bindings/user_profile_detail_screen_binding.dart';
+import '../modules/userProfileDetailScreen/views/user_profile_detail_screen_view.dart';
 import '../modules/userSignupScreen/bindings/user_signup_screen_binding.dart';
 import '../modules/userSignupScreen/views/user_signup_screen_view.dart';
 import '../modules/usersigninscreen/bindings/usersigninscreen_binding.dart';
@@ -192,6 +196,18 @@ class AppPages {
       name: _Paths.ALL_IMAM_SCREEN,
       page: () => const AllImamScreenView(),
       binding: AllImamScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.MY_MATCHES_SCREEN,
+      page: () => MyMatchesScreenView(
+        viewType: 'new_matches',
+      ),
+      binding: MyMatchesScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.USER_PROFILE_DETAIL_SCREEN,
+      page: () => const UserProfileDetailScreenView(),
+      binding: UserProfileDetailScreenBinding(),
     ),
   ];
 }

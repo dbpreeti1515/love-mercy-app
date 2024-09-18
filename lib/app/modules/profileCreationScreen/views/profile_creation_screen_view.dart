@@ -111,7 +111,7 @@ class ProfileCreationScreenView
                 text: "This profile is for:",
                 style: AppTextstyle.blacklight,
               ),
-              SizedBox(height: h / 40),
+              SizedBox(height: h / 90),
 
               Obx(() {
                 return Wrap(
@@ -193,7 +193,7 @@ class ProfileCreationScreenView
                               ? Colors.orange.shade300
                               : Colors.white, // Highlight selected option
                         ),
-                        child: Row(
+                        child: Row(mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             SvgPicture.asset(Appimages.maleicon,
                                 color: controller.selectedGender.value == 'Male'
@@ -203,8 +203,8 @@ class ProfileCreationScreenView
                             AppTextRoboto(
                               text: "Male",
                               style: controller.selectedGender.value == 'Male'
-                                  ? AppTextstyle.whiteverysmall
-                                  : AppTextstyle.blackverysmall,
+                                  ? AppTextstyle.whitesmallnormal
+                                  : AppTextstyle.blacksmallnormal,
                             ),
                           ],
                         ),
@@ -233,7 +233,7 @@ class ProfileCreationScreenView
                               : Colors.white, // Highlight selected option
                         ),
                         child: Row(
-                          // mainAxisAlignment: MainAxisAlignment.,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             SvgPicture.asset(
                               Appimages.femaleicon,
@@ -246,8 +246,8 @@ class ProfileCreationScreenView
                             AppTextRoboto(
                               text: "Female",
                               style: controller.selectedGender.value == 'Female'
-                                  ? AppTextstyle.whiteverysmall
-                                  : AppTextstyle.blackverysmall,
+                                  ? AppTextstyle.whitesmallnormal
+                                  : AppTextstyle.blacksmallnormal,
                             ),
                           ],
                         ),
@@ -328,7 +328,7 @@ class ProfileCreationScreenView
                   },
                 );
               }),
-              SizedBox(height: h / 90),
+              SizedBox(height: h / 120),
 
               // Number of Children Dropdown
               AppTextRoboto(

@@ -30,6 +30,9 @@ abstract class Routes {
   static const SEARCH_PROFILE = _Paths.SEARCH_PROFILE;
   static const ALL_CHAT_SCREEN = _Paths.ALL_CHAT_SCREEN;
   static const ALL_IMAM_SCREEN = _Paths.ALL_IMAM_SCREEN;
+  static const NOTIFICATION_SCREEN = _Paths.NOTIFICATION_SCREEN;
+  static const MY_MATCHES_SCREEN = _Paths.MY_MATCHES_SCREEN;
+  static const USER_PROFILE_DETAIL_SCREEN = _Paths.USER_PROFILE_DETAIL_SCREEN;
 }
 
 abstract class _Paths {
@@ -60,4 +63,7 @@ abstract class _Paths {
   static const SEARCH_PROFILE = '/search-profile';
   static const ALL_CHAT_SCREEN = '/all-chat-screen';
   static const ALL_IMAM_SCREEN = '/all-imam-screen';
+  static const NOTIFICATION_SCREEN = '/notification-screen';
+  static const MY_MATCHES_SCREEN = '/my-matches-screen';
+  static const USER_PROFILE_DETAIL_SCREEN = '/user-profile-detail-screen';
 }

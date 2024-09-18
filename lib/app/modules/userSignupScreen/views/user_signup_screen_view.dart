@@ -187,7 +187,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                             },
                                         ),
                                         TextSpan(
-                                          text: ' and ',
+                                          text: ' and  ',
                                           style: TextStyle(color: Colors.grey),
                                         ),
                                         TextSpan(
