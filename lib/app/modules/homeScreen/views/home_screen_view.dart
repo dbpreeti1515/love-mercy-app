@@ -113,7 +113,9 @@ class HomeScreenView extends GetView<HomeScreenController> {
                       ),
                       SizedBox(width: w/10,),
 
-                      GestureDetector(onTap: (){},
+                      GestureDetector(onTap: (){
+                        Get.toNamed('/my-subcription-screen');
+                      },
                         child: Container(width: w/2.8,alignment: Alignment.center,
                           padding: EdgeInsets.symmetric(horizontal: w/40,vertical: h/70),
                           decoration: BoxDecoration(

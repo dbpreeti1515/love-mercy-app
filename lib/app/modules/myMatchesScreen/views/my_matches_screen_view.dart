@@ -61,63 +61,67 @@ class MyMatchesScreenView extends StatelessWidget {
 
   // Widget to build each match card with image, gradient overlay, and text
   Widget _buildMatchCard(Match match) {
-    return Stack(
-      children: [
-        // Match image with rounded corners
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.asset(
-            Appimages.FemaleBadge, // Replace with your actual image path
-            height: double.infinity, // Make the image fill the card
-            width: double.infinity,
-            fit: BoxFit.cover,
+    return InkWell(onTap: (){
+      Get.toNamed("/user-profile-detail-screen");
+    },
+      child: Stack(
+        children: [
+          // Match image with rounded corners
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12),
+            child: Image.asset(
+              Appimages.FemaleBadge, // Replace with your actual image path
+              height: double.infinity, // Make the image fill the card
+              width: double.infinity,
+              fit: BoxFit.cover,
+            ),
           ),
-        ),
-        // Gradient overlay
-        Positioned.fill(
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              gradient: LinearGradient(
-                colors: [Colors.black.withOpacity(0.6), Colors.transparent],
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
+          // Gradient overlay
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                gradient: LinearGradient(
+                  colors: [Colors.black.withOpacity(0.6), Colors.transparent],
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                ),
               ),
             ),
           ),
-        ),
-        // Match details text positioned at the bottom
-        Positioned(
-          bottom: 10,
-          left: 10,
-          right: 10,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${match.name}, ${match.age} yrs',
-                style: AppTextstyle.whiteverysmall,
-              ),
-              const SizedBox(height: 5),
-              Text(
-                '${match.height}, ${match.city}, ${match.state}',
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 12,
+          // Match details text positioned at the bottom
+          Positioned(
+            bottom: 10,
+            left: 10,
+            right: 10,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${match.name}, ${match.age} yrs',
+                  style: AppTextstyle.whiteverysmall,
                 ),
-              ),
-              const SizedBox(height: 5),
-              Text(
-                match.country,
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 14,
+                const SizedBox(height: 5),
+                Text(
+                  '${match.height}, ${match.city}, ${match.state}',
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 12,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 5),
+                Text(
+                  match.country,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

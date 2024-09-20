@@ -38,6 +38,10 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
         ? 'Register as an Imam and offer Your Guidance'
         : 'Join Our Community and Find Your Match';
 
+    final String Tittle  = userType == 'Imam'
+        ? 'Welcome Imam'
+        : 'Sign Up ';
+
     return Scaffold(
       backgroundColor: Colors.white,
       body: Stack(
@@ -76,7 +80,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                       padding: const EdgeInsets.all(10.0),
                       child: Column(
                         children: [
-                          Text('Sign Up', style: AppTextstyle.primaryMid),
+                          Text(Tittle, style: AppTextstyle.primaryMid),
                           SizedBox(height: 10),
                           // Subtitle
                           Text(
@@ -292,7 +296,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                             text: AppLanguage.signupbuttion[AppLanguage.language],
                             onPress: () {
                               if (_formKey.currentState!.validate() &&
-                                  controller.termsAccepted.value&&controller.privacyPolicyAccepted.value) {
+                                  controller.termsAccepted.value||controller.privacyPolicyAccepted.value) {
                                 Get.toNamed('/verify-mobile-screen');
                                 // Form is valid and terms are accepted, proceed with signup logic
                                 print("Form is valid, proceed with signup.");

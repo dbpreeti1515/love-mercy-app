@@ -34,5 +34,6 @@ class Appimages{
   static const bachlor = 'assets/images/degree.svg';
   static const freelance = 'assets/images/freelance.svg';
   static const residence = 'assets/images/locationpin.svg';
+  static const ImammProfile = 'assets/images/imaamProfile.png';
 
 }

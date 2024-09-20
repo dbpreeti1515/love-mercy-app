@@ -533,41 +533,91 @@ class ProfileCreationScreenView
                 text: "Height",
                 style: AppTextstyle.blacklight,
               ),
-              Obx(() {
-                return CustomDropdownFormField(
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Input field for height
+                  Expanded(
+                    flex: 2, // This controls the width ratio
+                    child: CustomTextFormField(hintText: "Enter Height",
+                      keyboardType: TextInputType.number,
+                      controller: controller.height, // Your height input controller
 
-                  // labelText: "Height Unit",
-                  hintText: "Feet",
-                  value: controller.heightUnit.value,
-                  items: controller.heightUnitItems,
-                  onChanged: (String? newValue) {
-                    controller.heightUnit.value = newValue;
-                    controller.printSelected(
-                      "Height Unit $newValue",
-                    ); // Print selected value
-                  },
-                );
-              }),
+                    ),
+                  ),
+                  // SizedBox(width: 16), // Add some spacing between the input and the dropdown
+                  // Dropdown for height unit
+                  Expanded(
+                    flex: 1, // This controls the width ratio
+                    child: Obx(() {
+                      return CustomDropdownFormField(
+                        hintText: "Feet",
+                        value: controller.heightUnit.value,
+                        items: controller.heightUnitItems,
+                        onChanged: (String? newValue) {
+                          controller.heightUnit.value = newValue;
+                          controller.printSelected(
+                            "Height Unit $newValue",
+                          );
+                        },
+                      );
+                    }),
+                  ),
+                ],
+              ),
+              // Obx(() {
+              //   return CustomDropdownFormField(
+              //
+              //     // labelText: "Height Unit",
+              //     hintText: "Feet",
+              //     value: controller.heightUnit.value,
+              //     items: controller.heightUnitItems,
+              //     onChanged: (String? newValue) {
+              //       controller.heightUnit.value = newValue;
+              //       controller.printSelected(
+              //         "Height Unit $newValue",
+              //       ); // Print selected value
+              //     },
+              //   );
+              // }),
               SizedBox(height: h / 90),
 
               // Weight Unit Dropdown
               AppTextRoboto(
                 text: "Weight",
                 style: AppTextstyle.blacklight,
-              ),              Obx(() {
-                return CustomDropdownFormField(
-                  // labelText: "Weight Unit",
-                  hintText: "Kgs",
-                  value: controller.weightUnit.value,
-                  items: controller.weightUnitItems,
-                  onChanged: (String? newValue) {
-                    controller.weightUnit.value = newValue;
-                    controller.printSelected(
-                      "Weight Unit $newValue",
-                    ); // Print selected value
-                  },
-                );
-              }),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Input field for height
+                  Expanded(
+                    flex: 2, // This controls the width ratio
+                    child: CustomTextFormField(hintText: "Enter weight",
+                      keyboardType: TextInputType.number,
+                      controller: controller.weight, // Your weight input controller
+
+                    ),
+                  ),
+                  // SizedBox(width: 16), // Add some spacing between the input and the dropdown
+                  // Dropdown for height unit
+                  Expanded(
+                    flex: 1, // This controls the width ratio
+                    child: Obx(() {
+                      return CustomDropdownFormField(
+                        hintText: "Kgs",
+                        value: controller.weightUnit.value,
+                        items: controller.weightUnitItems,
+                        onChanged: (String? newValue) {
+                          controller.weightUnit.value = newValue;
+                          controller.printSelected(
+                              "Weight Unit $newValue");
+                        },
+                      );
+                    }),
+                  ),
+                ],
+              ),
               SizedBox(height: h / 90),
 
               // Body Type Dropdown

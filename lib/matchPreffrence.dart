@@ -1,27 +1,30 @@
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
 class MatchPreferencesController extends GetxController {
   // Age Range
   RxDouble minAgeRange = 24.0.obs;
-  RxDouble maxAgeRange = 35.0.obs;
+  RxDouble maxAgeRange = 26.0.obs;
 
   // Height Range
   RxDouble minHeightRange = 5.1.obs; // Example: 5'1"
-  RxDouble maxHeightRange = 5.9.obs; // Example: 5'9"
+  RxDouble maxHeightRange = 5.4.obs; // Example: 5'4"
 
   // Dropdown selections
   RxString maritalStatus = ''.obs;
+  RxList<String> selectedMaritalStatus = <String>[].obs;
+
   RxString haveChildren = ''.obs;
+  RxString occupation = ''.obs;
+  RxString selectedEyeColors = ''.obs;
   RxString country = ''.obs;
   RxString education = ''.obs;
 
-  // Occupation field
-  TextEditingController occupation = TextEditingController();
-
-  // Checkbox selections
+  // Checkbox selections for body types
   RxList<String> selectedBodyTypes = <String>[].obs;
-  RxList<String> selectedEyeColors = <String>[].obs;
 
   // Function to update Age Range values
   void updateAgeRange(double min, double max) {
@@ -35,6 +38,7 @@ class MatchPreferencesController extends GetxController {
     maxHeightRange.value = max;
   }
 
+
   // Function to save preferences (placeholder for actual logic)
   void savePreferences() {
     // Logic to save the preferences (you can send this data to a server or database)
@@ -45,7 +49,7 @@ class MatchPreferencesController extends GetxController {
     print('Have Children: ${haveChildren.value}');
     print('Country: ${country.value}');
     print('Education: ${education.value}');
-    print('Occupation: ${occupation.text}');
+    print('Occupation: ${occupation.value}');
     print('Body Types: ${selectedBodyTypes.toString()}');
     print('Eye Colors: ${selectedEyeColors.toString()}');
   }

@@ -107,7 +107,7 @@ class AppTextstyle {
   static final TextStyle blacksmallnormal = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w400,
-      fontSize: 14,
+      fontSize: 12,
       color: kblackColor,
     ),);
   static final TextStyle blackmid = GoogleFonts.roboto(
