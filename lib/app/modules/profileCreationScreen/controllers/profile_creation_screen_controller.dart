@@ -8,15 +8,17 @@ class ProfileCreationScreenController extends GetxController {
   var selectedLabel = "".obs;
   var ReligiousselectedLabel = "".obs;
   var Smokingselected = "".obs;
+  var countryOfResidence = ''.obs;
+  var countryOfBirth = ''.obs;
+  var citizenship = ''.obs;
+
 
   var selectedMaritalStatus = Rxn<String>();
   var maritalStatus = Rxn<String>();
   var ethnicity = TextEditingController();
   var numberOfChildren = Rxn<String>();
   var eyeColor = Rxn<String>();
-  var citizenship = Rxn<String>();
-  var countryOfBirth = Rxn<String>();
-  var countryOfResidence = Rxn<String>();
+
   var education = Rxn<String>();
   var occupation = TextEditingController();
   var religiousObservance = Rxn<String>();
@@ -67,7 +69,17 @@ class ProfileCreationScreenController extends GetxController {
     DropdownMenuItem(child: Text("Green"), value: "Green"),
     DropdownMenuItem(child: Text("Hazel"), value: "Hazel"),
   ];
+  void selectCountryOfResidence(String selectedCountry) {
+    countryOfResidence.value = selectedCountry; // Updates the country of residence
+  }
 
+  void selectCountryOfBirth(String selectedCountry) {
+    countryOfBirth.value = selectedCountry; // Updates the country of birth
+  }
+
+  void selectCitizenship(String selectedCountry) {
+    citizenship.value = selectedCountry; // Updates the citizenship
+  }
   final List<DropdownMenuItem<String>> countryItems = [
     DropdownMenuItem(child: Text("USA"), value: "USA"),
     DropdownMenuItem(child: Text("Canada"), value: "Canada"),

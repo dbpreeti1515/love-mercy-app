@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:country_list_pick/country_list_pick.dart';
+import 'package:country_picker/country_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -5,6 +9,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:inloveandmercy/app/utils/appColour.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart'; // Import the appColour file
 
+// final h = MediaQuery.of(context).size.height;
 class CustomTextField extends StatefulWidget {
   final String hintText;
   final IconData icon;
@@ -31,7 +36,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
   @override
   void initState() {
     super.initState();
-    _isObscured = widget.obscureText; // Initialize with the provided obscureText value
+    _isObscured =
+        widget.obscureText; // Initialize with the provided obscureText value
   }
 
   @override
@@ -63,28 +69,31 @@ class _CustomTextFieldState extends State<CustomTextField> {
         ),
         suffixIcon: widget.obscureText
             ? IconButton(
-          icon: Icon(
-            _isObscured ? Icons.visibility : Icons.visibility_off,
-            color: Colors.grey,
-          ),
-          onPressed: () {
-            setState(() {
-              _isObscured = !_isObscured;
-            });
-          },
-        )
+                icon: Icon(
+                  _isObscured ? Icons.visibility : Icons.visibility_off,
+                  color: Colors.grey,
+                ),
+                onPressed: () {
+                  setState(() {
+                    _isObscured = !_isObscured;
+                  });
+                },
+              )
             : null,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: kPrimaryColor, width: 2), // Use primary color
+          borderSide:
+              BorderSide(color: kPrimaryColor, width: 2), // Use primary color
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: kPrimaryColor, width: 2), // Focused state
+          borderSide:
+              BorderSide(color: kPrimaryColor, width: 2), // Focused state
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: kPrimaryColor, width: 2), // Enabled state
+          borderSide:
+              BorderSide(color: kPrimaryColor, width: 2), // Enabled state
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
@@ -92,7 +101,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: Colors.red, width: 2), // Focused error state
+          borderSide:
+              BorderSide(color: Colors.red, width: 2), // Focused error state
         ),
       ),
       validator: widget.validator, // Apply the validation function
@@ -100,7 +110,298 @@ class _CustomTextFieldState extends State<CustomTextField> {
   }
 }
 
+class CustomMultiSelectDropdown extends StatefulWidget {
+  final String label;
+  final List<String> items;
+  final RxList<String> selectedValues;
 
+  CustomMultiSelectDropdown({
+    required this.label,
+    required this.items,
+    required this.selectedValues,
+  });
+
+  @override
+  _CustomMultiSelectDropdownState createState() =>
+      _CustomMultiSelectDropdownState();
+}
+
+class _CustomMultiSelectDropdownState extends State<CustomMultiSelectDropdown> {
+  bool _showDropdown = false; // Track if dropdown is expanded
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(widget.label, style: AppTextstyle.blacksmall),
+        GestureDetector(
+          onTap: () {
+            // Toggle dropdown expansion when tapped
+            setState(() {
+              _showDropdown = !_showDropdown;
+            });
+          },
+          child: SizedBox(height: 40,
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+              decoration: BoxDecoration(
+                border: Border(
+                  bottom: BorderSide(
+                      color: Colors.orange, width: 1), // Only bottom border
+                ),
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Show selected chips or placeholder if none selected
+                  Expanded(
+                    child: widget.selectedValues.isEmpty
+                        ? Text('Select ${widget.label}',
+                            style: TextStyle(color: Colors.grey))
+                        : Wrap(
+                            spacing: 8.0,
+                            runSpacing: 4.0,
+                            children: widget.selectedValues.map((value) {
+                              return Container(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize
+                                      .min, // Ensure the row takes minimal space
+                                  children: [
+                                    Text(value, style: AppTextstyle.blacksmallnormal),
+                                    SizedBox(
+                                        width:
+                                            5), // Add some space between the text and the circle
+                                    GestureDetector(
+                                      onTap: () {
+                                        // Handle deletion of the value
+                                        setState(() {
+                                          widget.selectedValues.remove(value);
+                                        });
+                                      },
+                                      child: Container(
+                                        padding: EdgeInsets.all(
+                                            2), // Padding for the border
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                              color:
+                                                  kbuttionColour), // Border color
+                                        ),
+                                        child: CircleAvatar(
+                                          radius: 5, // Adjust size as needed
+                                          backgroundColor: Colors
+                                              .transparent, // Transparent background for the avatar
+                                          child: Icon(
+                                            Icons.clear,
+                                            size: 10, // Icon size
+                                            color: kbuttionColour, // Icon color
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                  ),
+                  // Dropdown icon
+                  Icon(
+                    _showDropdown
+                        ? Icons.arrow_drop_up
+                        : Icons.arrow_drop_down, // Change icon based on state
+                    color: Colors.black,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        // Show dropdown list if expanded
+        _showDropdown
+            ? Container(
+                padding: EdgeInsets.symmetric(horizontal: 10),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border(
+                    bottom: BorderSide(
+                        color: Colors.orange, width: 1), // Only bottom border
+                  ),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Column(
+                  children: widget.items.map((item) {
+                    return  ListTile(
+                      leading: Transform.scale(
+                        scale: 1.2, // Adjust checkbox size if needed
+                        child: Checkbox(
+                          value: widget.selectedValues.contains(item),
+                          onChanged: (bool? isSelected) {
+                            setState(() {
+                              if (isSelected == true) {
+                                widget.selectedValues.add(item);
+                              } else {
+                                widget.selectedValues.remove(item);
+                              }
+                            });
+                          },
+                          checkColor: Colors.white, // Color of the check icon
+                          activeColor: Colors.orange, // Fill color when checked
+                          side: BorderSide(
+                            color: kbuttionColour, // Customize border color here
+                            width: 1, // Set the border width
+                          ),
+                        ),
+                      ),
+                      title: Text(
+                        item,
+                        overflow: TextOverflow.ellipsis, // Prevent overflow
+                        maxLines: 1, // Restrict to a single line
+                        style: TextStyle(color: Colors.black),
+                      ),
+                      contentPadding: EdgeInsets.zero, // Remove padding if needed
+                    );
+                  }).toList(),
+                ),
+              )
+            : Container(), // Hide dropdown list if not expanded
+      ],
+    );
+  }
+}
+
+// Country Picker Modal Trigger
+class CustomCountryPickerDropdown extends StatelessWidget {
+  final String? hintText;
+  final String? selectedCountry;
+  final Function(String)? onCountrySelected;
+
+  const CustomCountryPickerDropdown({
+    Key? key,
+    this.hintText,
+    this.selectedCountry,
+    this.onCountrySelected,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        // Show country picker modal when tapping on the dropdown
+        showCountryPickerModal(context, (selectedCountry) {
+          if (onCountrySelected != null) {
+            onCountrySelected!(selectedCountry);
+          }
+        });
+      },
+      child: AbsorbPointer(
+        child: SizedBox(
+          height: 40,
+          child: TextFormField(
+            decoration: InputDecoration(
+              hintText: selectedCountry ?? hintText ?? "Select Country",
+              suffixIcon: const Icon(Icons.arrow_drop_down), // Dropdown icon
+              contentPadding:
+                  const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+              enabledBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: kSecondaryColor),
+              ),
+              focusedBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: kSecondaryColor),
+              ),
+              border: const UnderlineInputBorder(
+                borderSide: BorderSide(color: kSecondaryColor),
+              ),
+            ),
+            readOnly: true,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Method to show the country picker modal
+  void showCountryPickerModal(
+      BuildContext context, Function(String) onCountrySelected) {
+    showCountryPicker(
+      context: context,
+      showPhoneCode: false, // optional. Shows phone code before country name.
+      countryListTheme: CountryListThemeData(
+        flagSize: 25,
+        backgroundColor: Colors.white,
+        textStyle: const TextStyle(fontSize: 16, color: Colors.blueGrey),
+        bottomSheetHeight: 500, // Optional. Country list modal height
+        borderRadius: const BorderRadius.only(
+          topLeft: Radius.circular(20.0),
+          topRight: Radius.circular(20.0),
+        ),
+        inputDecoration: InputDecoration(
+          labelText: 'Search',
+          hintText: 'Start typing to search',
+          prefixIcon: const Icon(Icons.search),
+          border: OutlineInputBorder(
+            borderSide: BorderSide(
+              color: const Color(0xFF8C98A8).withOpacity(0.2),
+            ),
+          ),
+        ),
+      ),
+      onSelect: (Country country) {
+        onCountrySelected(country.name);
+      },
+    );
+  }
+}
+
+class CountryPickerWidget extends StatelessWidget {
+  final String title;
+  final String initialSelection;
+  final Function(String) onCountrySelected;
+
+  const CountryPickerWidget({
+    Key? key,
+    required this.title,
+    required this.initialSelection,
+    required this.onCountrySelected,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        ),
+        SizedBox(height: 10),
+        CountryListPick(
+          // appBar: AppBar(
+          //   backgroundColor: Colors.blue,
+          //   title: Text('Select $title'),
+          // ),
+          theme: CountryTheme(
+            isShowFlag: true,
+            isShowTitle: true,
+            isShowCode: false,
+            isDownIcon: true,
+            showEnglishName: true,
+          ),
+          initialSelection: initialSelection,
+          onChanged: (CountryCode? code) {
+            if (code != null) {
+              onCountrySelected(code.name!);
+            }
+          },
+          useUiOverlay: true,
+          useSafeArea: false,
+        ),
+        SizedBox(height: 10),
+      ],
+    );
+  }
+}
 
 class AppTextRoboto extends StatelessWidget {
   final String text;
@@ -190,7 +491,6 @@ class AppTextNunito extends StatelessWidget {
   }
 }
 
-
 class AppButtonlarge extends StatelessWidget {
   final String text;
   final Function onPress;
@@ -203,8 +503,8 @@ class AppButtonlarge extends StatelessWidget {
   final TextAlign? textAlign;
   final TextDecoration? textDecoration;
   final TextStyle? style;
-  final Color ?borderColor;
-  final IconData ?icon;
+  final Color? borderColor;
+  final IconData? icon;
 
   const AppButtonlarge({
     Key? key,
@@ -230,11 +530,11 @@ class AppButtonlarge extends StatelessWidget {
         onPress();
       },
       child: Container(
-        width:width?? MediaQuery.of(context).size.width * 75 / 100,
-        height: height?? MediaQuery.of(context).size.height * 5.5 / 100,
-        decoration:  BoxDecoration(
-          color: color?? kPrimaryColor,
-          border: Border.all(color: borderColor??kPrimaryColor),
+        width: width ?? MediaQuery.of(context).size.width * 75 / 100,
+        height: height ?? MediaQuery.of(context).size.height * 5.5 / 100,
+        decoration: BoxDecoration(
+          color: color ?? kPrimaryColor,
+          border: Border.all(color: borderColor ?? kPrimaryColor),
           borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
         alignment: Alignment.center,
@@ -246,9 +546,6 @@ class AppButtonlarge extends StatelessWidget {
     );
   }
 }
-
-
-
 
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -262,7 +559,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.icon,
     required this.title,
     this.backgroundColor = Colors.blue, // Default color
-    this.iconColor = Colors.white,     // Default icon color
+    this.iconColor = Colors.white, // Default icon color
     this.onBackPressed,
     this.centerTitle = true, // Default to centering the title
   });
@@ -284,10 +581,11 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         color: iconColor,
       ),
       leading: IconButton(
-        icon:  Icon(CupertinoIcons.back),
-        onPressed: onBackPressed ?? () {
-          Navigator.of(context).pop(); // Default back action
-        },
+        icon: Icon(CupertinoIcons.back),
+        onPressed: onBackPressed ??
+            () {
+              Navigator.of(context).pop(); // Default back action
+            },
       ),
     );
   }
@@ -329,7 +627,6 @@ String? validatePassword(String? value) {
   return null;
 }
 
-
 class CustomTextFormField extends StatelessWidget {
   final IconData? SufixIcon;
   final String? labelText;
@@ -341,45 +638,59 @@ class CustomTextFormField extends StatelessWidget {
   final bool? enabled;
   final bool? readOnly;
   final VoidCallback? onTap;
-
-  const CustomTextFormField({
-    Key? key,
-    this.labelStyle,
-    required this.hintText,
-    this.controller,
-    this.validator,
-    this.SufixIcon,
-    this.enabled,
-    this.readOnly,
-    this.onTap,
-    this.isPassword = false,
-    this.labelText,
-  }) : super(key: key);
+  final TextInputType? keyboardType;
+  const CustomTextFormField(
+      {Key? key,
+      this.labelStyle,
+      required this.hintText,
+      this.controller,
+      this.validator,
+      this.SufixIcon,
+      this.enabled,
+      this.readOnly,
+      this.onTap,
+      this.isPassword = false,
+      this.labelText,
+      this.keyboardType})
+      : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
-      controller: controller,
-      onTap: onTap, // Execute the onTap callback directly
-      readOnly: readOnly ?? false,
-      obscureText: isPassword, // This is for hiding the text if it's a password field
-      decoration: InputDecoration(
-        // contentPadding: EdgeInsets.symmetric(vertical: 15, horizontal: 5),
-        suffixIcon: SufixIcon != null ? Icon(SufixIcon) : null,
-        labelText: labelText,
-        labelStyle: labelStyle,
-        hintText: hintText,
-        enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.orange, width: 2), // Bottom border color when not focused
+    return SizedBox(
+      height: 40,
+      child: TextFormField(
+        controller: controller,
+        keyboardType: keyboardType ?? TextInputType.text,
+        onTap: onTap, // Execute the onTap callback directly
+        readOnly: readOnly ?? false,
+        obscureText:
+            isPassword, // This is for hiding the text if it's a password field
+        decoration: InputDecoration(
+          // contentPadding: EdgeInsets.symmetric(vertical: 0), // Adjust vertical padding here
+
+          // contentPadding: EdgeInsets.symmetric(vertical: 15, horizontal: 5),
+          suffixIcon: SufixIcon != null ? Icon(SufixIcon) : null,
+          labelText: labelText,
+          labelStyle: labelStyle,
+          hintText: hintText,
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(
+                color: Colors.orange,
+                width: 1), // Bottom border color when not focused
+          ),
+          focusedBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(
+                color: Colors.orange,
+                width: 1), // Bottom border color when focused
+          ),
+          border: const UnderlineInputBorder(
+            borderSide: BorderSide(
+                color: Colors.orange, width: 1), // Default bottom border color
+          ),
         ),
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.orange, width: 2), // Bottom border color when focused
-        ),
-        border: const UnderlineInputBorder(
-          borderSide: BorderSide(color: Colors.orange, width: 2), // Default bottom border color
-        ),
+        validator:
+            validator, // Apply the custom validation logic passed to the widget
       ),
-      validator: validator, // Apply the custom validation logic passed to the widget
     );
   }
 }
@@ -401,24 +712,29 @@ class ChoiceChipWidget extends StatelessWidget {
     return GestureDetector(
       onTap: onSelected, // Handle tap
       child: Container(
-        padding: EdgeInsets.all(10),
+        padding: EdgeInsets.all(12),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(color: Colors.orange),
           color: isSelected ? Colors.transparent : Colors.white,
         ),
-        child: Row(mainAxisSize: MainAxisSize.min,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
           // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             // Custom Radio Button
-            Icon(size: 15,
+            Icon(
+              size: MediaQuery.of(context).size.height * 2 / 100,
               isSelected
                   ? Icons.radio_button_checked
                   : Icons.radio_button_unchecked,
               color: Colors.orange,
             ),
-            SizedBox(width: 8.0),
-            Text(label,style: AppTextstyle.blacksmallnormal,),
+            SizedBox(width: 4.0),
+            Text(
+              label,
+              style: AppTextstyle.blacksmallnormal,
+            ),
           ],
         ),
       ),
@@ -446,30 +762,34 @@ class CustomDropdownFormField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return DropdownButtonFormField<String>(
-      value: value, // Initial selected value
-      isDense: true, // Makes the dropdown more compact
-      decoration: InputDecoration(
-        labelText: labelText,
-        labelStyle: labelStyle,
-        hintText: hintText,
-        contentPadding: EdgeInsets.symmetric(vertical: 2, horizontal: 5), // Adjust this to control the space
-        enabledBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: kSecondaryColor),
+    return SizedBox(
+      height: 40, // Adjust the height as needed
+      child: DropdownButtonFormField<String>(
+        value: value, // Initial selected value
+        isDense: true, // Makes the dropdown more compact
+        decoration: InputDecoration(
+          labelText: labelText,
+          labelStyle: labelStyle ?? AppTextstyle.blackverysmall,
+          hintText: hintText,
+          contentPadding: const EdgeInsets.symmetric(
+              vertical: 10, horizontal: 12), // Adjust padding
+          enabledBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: kSecondaryColor),
+          ),
+          focusedBorder: const UnderlineInputBorder(
+            borderSide: BorderSide(color: kSecondaryColor),
+          ),
+          border: const UnderlineInputBorder(
+            borderSide: BorderSide(color: kSecondaryColor),
+          ),
+          // suffixIcon: const Icon(Icons.arrow_drop_down), // Ensure dropdown icon is consistent
         ),
-        focusedBorder: const UnderlineInputBorder(
-          borderSide: BorderSide(color: kSecondaryColor),
-        ),
-        border: const UnderlineInputBorder(
-          borderSide: BorderSide(color: kSecondaryColor),
-        ),
+        items: items,
+        onChanged: onChanged, // Handle value change
       ),
-      items: items,
-      onChanged: onChanged, // Handle value change
     );
   }
 }
-
 
 Widget sectionHeading(String title, String subtitle, VoidCallback onViewAll) {
   return Row(
@@ -480,8 +800,7 @@ Widget sectionHeading(String title, String subtitle, VoidCallback onViewAll) {
         children: [
           Text(
             title,
-            style: const TextStyle(
-                fontSize: 16, fontWeight: FontWeight.bold),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
           Text(
             subtitle,
@@ -491,12 +810,283 @@ Widget sectionHeading(String title, String subtitle, VoidCallback onViewAll) {
       ),
       TextButton(
         onPressed: onViewAll,
-        child:  Text(
-          'View All',
-          style: AppTextstyle. blacksmallunderline
-        ),
+        child: Text('View All', style: AppTextstyle.blacksmallunderline),
       ),
     ],
   );
 }
 
+class PlanCard extends StatelessWidget {
+  final String planName;
+  final String price;
+  final String duration;
+  final List<String> features;
+  final double width;
+  final double height;
+  final bool isActive;
+
+  PlanCard({
+    required this.planName,
+    required this.price,
+    required this.duration,
+    required this.features,
+    required this.width,
+    required this.height,
+    this.isActive = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height / 8,
+      width: width / 3.9,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: isActive
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFFDE8E4), // Light pinkish start color
+                  Color(0xFFF5C3CC), // Soft pinkish color
+                ],
+              )
+            : null, // No gradient for inactive cards
+        color: isActive ? null : Colors.white, // White for inactive cards
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.grey.withOpacity(0.2),
+            spreadRadius: 2,
+            blurRadius: 8,
+            offset: Offset(0, 4), // Shadow position
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Plan Name
+          Container(
+            alignment: Alignment.center,
+            child: Text(planName, style: AppTextstyle.primaryMidlarge),
+          ),
+          // Price
+          Container(
+            padding: EdgeInsets.only(left: width / 5),
+            child: Text(price,
+                style: AppTextstyle.blacklarge30 // Dark purple for the price
+                ),
+          ),
+
+          Padding(
+            padding: EdgeInsets.only(left: width / 5),
+            child: Text(duration, style: AppTextstyle.greybold20),
+          ),
+          SizedBox(height: height * 0.02),
+
+          // Features
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: features.map((feature) {
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4.0),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 6,
+                      backgroundColor: kPrimaryColor,
+                    ),
+                    SizedBox(width: width * 0.02),
+                    Text(feature, style: AppTextstyle.blacksmall12),
+                  ],
+                ),
+              );
+            }).toList(),
+          ),
+
+          Spacer(), // Push the button to the bottom
+
+          // Subscribe Button
+          Center(
+            child: GestureDetector(
+              onTap: () {
+                // Define the action when the button is pressed
+              },
+              child: Container(
+                alignment: Alignment.center,
+                height: height / 17,
+                width: width / 2,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(10),
+                  gradient: LinearGradient(
+                    colors: [
+                      Color(0xFF9C3068),
+                      Color(0xFF9C3068), // Darker purple-pink color
+// Darker purple-pink color
+                      // Color(0xFFE9A8C4), // Soft pinkish color
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
+                child: Text(
+                  "Subscribe Now",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class DynamicSearchBar extends StatefulWidget {
+  final List<String> hintOptions; // List of hint options
+  final Duration interval; // Interval for changing hint text
+  final Function(String) onChanged; // Callback when the text is changed
+
+  const DynamicSearchBar({
+    Key? key,
+    required this.hintOptions,
+    required this.onChanged,
+    this.interval = const Duration(seconds: 3),
+  }) : super(key: key);
+
+  @override
+  _DynamicSearchBarState createState() => _DynamicSearchBarState();
+}
+
+class _DynamicSearchBarState extends State<DynamicSearchBar> {
+  late Timer _timer;
+  RxString _currentHint = ''.obs; // Observable for current hint text
+  final FocusNode _focusNode = FocusNode(); // To monitor focus on the TextField
+  RxBool _isFocused = false.obs; // To track if the TextField is focused
+  final TextEditingController _controller =
+      TextEditingController(); // To track the input
+
+  @override
+  void initState() {
+    super.initState();
+    _currentHint.value = widget.hintOptions[0]; // Start with the first hint
+
+    // Timer to update the hint text at the given interval
+    _timer = Timer.periodic(widget.interval, (timer) {
+      _updateHintText();
+    });
+
+    // Listen to focus changes
+    _focusNode.addListener(() {
+      _isFocused.value = _focusNode.hasFocus;
+    });
+
+    // Listen to text input changes
+    _controller.addListener(() {
+      setState(() {});
+    });
+  }
+
+  void _updateHintText() {
+    // Get the current index of the hint and cycle through the list
+    int currentIndex = widget.hintOptions.indexOf(_currentHint.value);
+    int nextIndex = (currentIndex + 1) % widget.hintOptions.length;
+    _currentHint.value = widget.hintOptions[nextIndex];
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel(); // Cancel the timer when the widget is disposed
+    _focusNode.dispose(); // Dispose of the focus node
+    _controller.dispose(); // Dispose of the text controller
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        // When tapping anywhere on the search bar, request focus for the TextField
+        _focusNode.requestFocus();
+      },
+      child: Obx(() {
+        bool shouldShowHint = !_isFocused.value && _controller.text.isEmpty;
+
+        return Container(
+          height: MediaQuery.of(context).size.height *
+              3.5 /
+              100, // Adjust height as necessary
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            color: Colors.white,
+          ),
+          padding: const EdgeInsets.symmetric(
+              horizontal: 15), // Padding for the container
+          child: Row(
+            children: [
+              // Constant part "Search by"
+              if (shouldShowHint) // Show the hint text only when the TextField is not focused and is empty
+                const Text(
+                  'Search by ',
+                  style: TextStyle(color: Colors.grey, fontSize: 14),
+                ),
+              // AnimatedSwitcher for dynamic text
+              if (shouldShowHint) // Hide the dynamic hint when focused or text is written
+                AnimatedSwitcher(
+                  duration:
+                      const Duration(milliseconds: 500), // Animation duration
+                  switchInCurve: Curves.easeInOut, // Smoother transition in
+                  switchOutCurve: Curves.easeInOut, // Smoother transition out
+                  transitionBuilder:
+                      (Widget child, Animation<double> animation) {
+                    // Slide transition for hint text going down and coming up
+                    final offsetAnimation = Tween<Offset>(
+                      begin: const Offset(0.0, 1.0), // Start from below
+                      end: Offset.zero, // End at its original position
+                    ).animate(animation);
+
+                    return SlideTransition(
+                      position: offsetAnimation,
+                      child: FadeTransition(
+                        opacity: animation, // Fades out and fades in the text
+                        child: child,
+                      ),
+                    );
+                  },
+                  child: Text(
+                    '"${_currentHint.value}"', // Dynamic hint text
+                    key: ValueKey<String>(
+                        _currentHint.value), // Key ensures proper switch
+                    style: const TextStyle(
+                        color: kPrimaryColor,
+                        fontSize: 14), // Use appropriate color
+                  ),
+                ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(8.0),
+                  child: TextField(
+                    onChanged: widget.onChanged,
+                    focusNode:
+                        _focusNode, // Attach the focus node to track focus state
+                    controller:
+                        _controller, // Attach the text controller to track input
+                    decoration: const InputDecoration(
+                      border: InputBorder.none,
+                      hintText: null, // Remove the default hint text
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }),
+    );
+  }
+}

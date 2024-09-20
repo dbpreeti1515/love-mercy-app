@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:inloveandmercy/app/utils/AppColour.dart';
+// import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
@@ -8,6 +8,7 @@ import 'package:inloveandmercy/match_preference_screen.dart';
 
 import '../../../../appDrawer.dart';
 import '../../../../notificationScreen.dart';
+import '../../../utils/appColour.dart';
 import '../../myMatchesScreen/views/my_matches_screen_view.dart';
 import '../controllers/home_screen_controller.dart';
 
@@ -23,6 +24,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
       drawer:CustomDrawer(),
       appBar: AppBar(
         backgroundColor: kPrimaryColor,
+        // backgroundColor: kPrimaryColor,
         title:  AppTextNunito(text:
           'Omar Hassan',
           style: AppTextstyle.whitemidlarge,
@@ -113,18 +115,20 @@ class HomeScreenView extends GetView<HomeScreenController> {
                       ),
                       SizedBox(width: w/10,),
 
-                      GestureDetector(onTap: (){},
+                      GestureDetector(onTap: (){
+                        Get.toNamed('/my-subcription-screen');
+                      },
                         child: Container(width: w/2.8,alignment: Alignment.center,
                           padding: EdgeInsets.symmetric(horizontal: w/40,vertical: h/70),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8),
-                            color: Colors.orange,
+                            color: kbuttionColour,
                           ),
                           child: Row(mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               AppTextNunito(text:
                                 'Upgrade Now ',
-                                style: TextStyle(fontSize: 13, color: Colors.white),
+                                style: AppTextstyle.whitemid,
                               ),
                               Icon(Icons.arrow_forward_ios,color: Colors.white,size: h/60,)
                             ],
@@ -185,13 +189,13 @@ class HomeScreenView extends GetView<HomeScreenController> {
                       padding: EdgeInsets.symmetric(horizontal: w/40,vertical: h/70),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8),
-                        color: Colors.orange,
+                        color: kbuttionColour,
                       ),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           AppTextNunito(text:
                           'Customize',
-                            style: TextStyle(fontSize: 13, color: Colors.white),
+                            style: AppTextstyle.whitemid,
                           ),
                           Icon(Icons.arrow_forward_ios,color: Colors.white,size: h/60,)
                         ],

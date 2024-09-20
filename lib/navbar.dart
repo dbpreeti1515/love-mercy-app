@@ -5,8 +5,27 @@ import 'package:inloveandmercy/app/modules/allImamScreen/views/all_imam_screen_v
 import 'package:inloveandmercy/app/modules/homeScreen/views/home_screen_view.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'app/modules/allChatScreen/views/all_chat_screen_view.dart';
+import 'app/modules/imammProfileDetailScreen/views/imamm_profile_detail_screen_view.dart';
 import 'app/modules/searchProfile/views/search_profile_view.dart';
+import 'app/modules/searchProfileScreen/SearchProfile.dart';
 import 'app/utils/AppColour.dart';
+
+// Custom class to disable swipe
+class NoSwipePageView extends StatelessWidget {
+  final PageController controller;
+  final List<Widget> children;
+
+  NoSwipePageView({required this.controller, required this.children});
+
+  @override
+  Widget build(BuildContext context) {
+    return PageView(
+      controller: controller,
+      physics: NeverScrollableScrollPhysics(), // Disable swipe gestures
+      children: children,
+    );
+  }
+}
 
 class CustomNavigationBar extends StatefulWidget {
   @override
@@ -32,34 +51,23 @@ class _CustomNavigationBarState extends State<CustomNavigationBar> {
   // List of screens to navigate, using the imported classes
   final List<Widget> _screens = [
     HomeScreenView(),
-    // Add other views here for other tabs
-    // Example: SearchScreenView(), ChatScreenView(), etc.
-    SearchProfileView(),
+    SearchProfileVieww(),
     AllChatScreenView(),
-    AllImamScreenView(),
+    ImammProfileDetailScreenView(),
   ];
 
   void _onItemTapped(int index) {
     setState(() {
       _selectedIndex = index;
     });
-    _pageController.animateToPage(
-      index,
-      duration: Duration(milliseconds: 300),
-      curve: Curves.easeInOut,
-    );
+    _pageController.jumpToPage(index); // No animation for direct jump
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: PageView(
+      body: NoSwipePageView(
         controller: _pageController,
-        onPageChanged: (index) {
-          setState(() {
-            _selectedIndex = index;
-          });
-        },
         children: _screens,
       ),
       bottomNavigationBar: CurvedNavigationBar(
@@ -69,19 +77,13 @@ class _CustomNavigationBarState extends State<CustomNavigationBar> {
         height: 60, // Adjust height if needed
         animationDuration: Duration(milliseconds: 300),
         items: <Widget>[
-          SvgPicture.asset(_selectedIndex !=0? Appimages.home:Appimages.homeactive, height: 30, ),
-
-          SvgPicture.asset( _selectedIndex !=1?  Appimages.search:Appimages.searchactive, height: 30, ),
-          SvgPicture.asset(_selectedIndex !=2? Appimages.chat:Appimages.chatactive, height: 30,),
-          SvgPicture.asset(_selectedIndex!=3 ?Appimages.imamm:Appimages.imammactive, height: 30, ),
-          // Icon(Icons.home, size: 30, color: _selectedIndex == 0 ? Colors.purple : Colors.grey),
-          // Icon(Icons.search, size: 30, color: _selectedIndex == 1 ? Colors.purple : Colors.grey),
-          // Icon(Icons.chat, size: 30, color: _selectedIndex == 2 ? Colors.purple : Colors.grey),
-          // Icon(Icons.rice_bowl_outlined, size: 30, color: _selectedIndex == 3 ? Colors.purple : Colors.grey),
+          SvgPicture.asset(_selectedIndex != 0 ? Appimages.home : Appimages.homeactive, height: 30),
+          SvgPicture.asset(_selectedIndex != 1 ? Appimages.search : Appimages.searchactive, height: 30),
+          SvgPicture.asset(_selectedIndex != 2 ? Appimages.chat : Appimages.chatactive, height: 30),
+          SvgPicture.asset(_selectedIndex != 3 ? Appimages.imamm : Appimages.imammactive, height: 30),
         ],
         onTap: (index) {
-          // When tapped, jump to that page
-          _onItemTapped(index);
+          _onItemTapped(index); // Navigate to selected page
         },
       ),
     );

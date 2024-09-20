@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 
 class NotificationScreen extends StatefulWidget {
@@ -19,8 +21,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
         centerTitle: true,
         title: Text(
           'Notifications',
-          style: TextStyle(
-              color: Colors.black, fontSize: 18, fontWeight: FontWeight.w600),
+          style:AppTextstyle.blackmid,
         ),
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: Colors.black),
@@ -29,101 +30,84 @@ class _NotificationScreenState extends State<NotificationScreen> {
           },
         ),
       ),
-      body: ListView(
-        padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: h * 0.02),
+      body: Column(
         children: [
-          _buildNotificationCardWithActions(
-            context,
-            richTitle: RichText(
-              text: TextSpan(
-                text: 'Fatima Rehman ',
-                style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 14),
-                children: [
-                  TextSpan(
-                    text: 'has accepted your call request on ',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.normal,
-                      fontSize: 14,
-                    ),
+          SizedBox(height: h/30,),
+          ListView(shrinkWrap: true,
+            padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: h * 0.02),
+            children: [
+              _buildNotificationCardWithActions(
+                context,
+                richTitle: RichText(
+                  text: TextSpan(
+                    text: 'Fatima Rehman ',
+                    style: AppTextstyle.blackmid,
+                    children: [
+                      TextSpan(
+                        text: 'has accepted your call request on ',
+                        style: AppTextstyle.black17normal
+                      ),
+                      TextSpan(
+                        text: '2 July 2024 at 10:00 AM EST',
+                        style:  AppTextstyle.blackmid,
+                      ),
+                    ],
                   ),
-                  TextSpan(
-                    text: '2 July 2024 at 10:00 AM EST',
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14),
-                  ),
-                ],
+                ),
+                time: 'Today, 08:00am',
+                actions: ['Reschedule', 'Cancel'],
+
+                actionIcons: [Icons.schedule_outlined, Icons.cancel],
               ),
-            ),
-            time: 'Today, 08:00am',
-            actions: ['Reschedule', 'Cancel'],
-            actionIcons: [Icons.schedule_outlined, Icons.cancel],
-          ),
-          SizedBox(height: h * 0.02),
-          _buildNotificationCardWithActions(
-            context,
-            richTitle: RichText(
-              text: TextSpan(
-                text: 'You have a call request from ',
-                style: TextStyle(
-                    color: Colors.black, fontSize: 14),
-                children: [
-                  TextSpan(
-                    text: 'Aisha Malik ',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 14,
-                    ),
+              SizedBox(height: h /40),
+              _buildNotificationCardWithActions(
+                context,
+                richTitle: RichText(
+                  text: TextSpan(
+                    text: 'You have a call request from ',
+                    style: AppTextstyle.black17normal,
+                    children: [
+                      TextSpan(
+                        text: 'Aisha Malik ',
+                        style: AppTextstyle.blackmid,
+                      ),
+                      TextSpan(
+                        text: 'on ',
+                        style:  AppTextstyle.black17normal,
+                      ),
+                      TextSpan(
+                        text: '1 July 2024 at 03:00 PM EST',
+                        style:  AppTextstyle.blackmid)
+                    ],
                   ),
-                  TextSpan(
-                    text: 'on ',
-                    style: TextStyle(
-                      color: Colors.black,
-                      fontSize: 14,
-                    ),
-                  ),
-                  TextSpan(
-                    text: '1 July 2024 at 03:00 PM EST',
-                    style: TextStyle(
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14),
-                  ),
-                ],
+                ),
+                time: 'Yesterday, 11:00am',
+                actions: ['Accept', 'Reschedule', 'Decline'],
+                actionIcons: [Icons.check_circle, Icons.schedule, Icons.cancel],
               ),
-            ),
-            time: 'Yesterday, 11:00am',
-            actions: ['Accept', 'Reschedule', 'Decline'],
-            actionIcons: [Icons.check_circle, Icons.schedule, Icons.cancel],
-          ),
-          SizedBox(height: h * 0.02),
-          _buildTextNotificationCard(
-            context,
-            title: 'Zainab Ahmed responded on your interest:',
-            message:
-            '“JAK for your interest. Unfortunately, I don\'t feel we are a match. May Allah guide you to your best partner, Insha’Allah.”',
-            time: 'Yesterday, 11:00am',
-            icon: Icons.favorite_border,
-          ),
-          SizedBox(height: h * 0.02),
-          _buildSimpleNotificationCard(
-            context,
-            title: 'You updated your profile picture',
-            time: 'Yesterday, 11:00am',
-            icon: Icons.person_outline,
-          ),
-          SizedBox(height: h * 0.02),
-          _buildSimpleNotificationCard(
-            context,
-            title: 'You updated your password',
-            time: '02 June 2024, 11:30am',
-            icon: Icons.lock_outline_rounded,
+              SizedBox(height: h /40),
+              _buildTextNotificationCard(
+                context,
+                title: 'Zainab Ahmed responded on your interest:',
+                message: '“JAK for your interest. Unfortunately, I don\'t feel we are a match. May Allah guide you to your best partner, Insha’Allah.”',
+                time: 'Yesterday, 11:00am',
+                imagePath: Appimages.heartFrame, // Pass the file path string, not the SvgPicture widget
+              ),
+              SizedBox(height: h /40),
+              _buildSimpleNotificationCard(
+                context,
+                title: 'You updated your profile picture',
+                time: 'Yesterday, 11:00am',
+                icon: Icons.person_outline,
+              ),
+              SizedBox(height: h /40),
+              _buildSimpleNotificationCard(
+                context,
+                title: 'You updated your password',
+                time: '02 June 2024, 11:30am',
+                icon: Icons.lock_outline_rounded,
+              ),
+            ],
           ),
         ],
       ),
@@ -145,8 +129,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.call_outlined, color: Colors.black, size: 28),
-            SizedBox(width: 10),
+            SvgPicture.asset(Appimages.callIcon,height: 28,),
+            // Icon(Icons.call_outlined, color: Colors.black, size: 28),
+            SizedBox(width: w/15),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -190,7 +175,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   SizedBox(height: h * 0.005),
                   Text(
                     time,
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                    style: AppTextstyle.greysmall15,
                   ),
                 ],
               ),
@@ -203,54 +188,65 @@ class _NotificationScreenState extends State<NotificationScreen> {
   }
 
   // Method to build text-based notification card
+
+
   Widget _buildTextNotificationCard(
       BuildContext context, {
         required String title,
         required String message,
         required String time,
-        required IconData icon,
+        required String imagePath, // Updated from 'Image' to 'imagePath'
       }) {
     final h = MediaQuery.of(context).size.height;
+    final w = MediaQuery.of(context).size.width;
+
     return Column(
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: Colors.black, size: 28),
-            SizedBox(width: 10),
+            // Check if the image is SVG or another image format
+            if (imagePath.endsWith('.svg'))
+              SvgPicture.asset(
+                imagePath,
+                height: 28, // Adjust height as needed
+                width: 28,  // Adjust width as needed
+              )
+            else
+              Image.asset(
+                imagePath,
+                height: 28, // Adjust height as needed
+                width: 28,  // Adjust width as needed
+              ),
+            SizedBox(width: w/15),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTextstyle.blackmid,
                   ),
                   SizedBox(height: h * 0.01),
                   Text(
                     message,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.grey,
-                    ),
+                    style: AppTextstyle.black17normal,
                   ),
                   SizedBox(height: h * 0.01),
                   Text(
                     time,
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                    style: AppTextstyle.greysmall15,
                   ),
                 ],
               ),
             ),
           ],
         ),
-        Divider(thickness: 1),
+        const Divider(thickness: 1),
       ],
     );
   }
+
 
   // Method to build simple notification card
   Widget _buildSimpleNotificationCard(
@@ -260,28 +256,27 @@ class _NotificationScreenState extends State<NotificationScreen> {
         required IconData icon,
       }) {
     final h = MediaQuery.of(context).size.height;
+    final w = MediaQuery.of(context).size.width;
+
     return Column(
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Icon(icon, color: Colors.black, size: 28),
-            SizedBox(width: 10),
+            SizedBox(width: w/15),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: AppTextstyle.blackmid
                   ),
                   SizedBox(height: h * 0.005),
                   Text(
                     time,
-                    style: TextStyle(color: Colors.grey, fontSize: 12),
+                    style: AppTextstyle.greysmall15,
                   ),
                 ],
               ),

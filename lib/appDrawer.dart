@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/notificationScreen.dart';
-
 import 'app/modules/myMatchesScreen/views/my_matches_screen_view.dart';
 
 class CustomDrawer extends StatefulWidget {
@@ -19,107 +17,112 @@ class _CustomDrawerState extends State<CustomDrawer> {
     final w = MediaQuery.of(context).size.width;
 
     return Drawer(
-      child: ListView(
-        padding: EdgeInsets.zero,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
+          // Drawer Header (Logo)
           DrawerHeader(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: Colors.white, // Adjust based on your app's color scheme
             ),
-            child: Image.asset(
-              Appimages.meshgradient, // Your app logo or header image here
-              height: h / 8,  // Reduced height
-              width: w / 1.5,
+            child: Center( // Align logo at the center
+              child: Image.asset(
+                Appimages.meshgradient, // Your app logo or header image here
+                height: h / 5,  // Adjusted height
+                width: w / 1.5,
+              ),
             ),
           ),
-          _buildDrawerItem(
-            context,
-            icon: SvgPicture.asset(Appimages.myMatches),
-            text: 'My Matches',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => MyMatchesScreenView(viewType: 'new_matches'), // For new matches
-                ),
-              );
 
-              // Navigate to My Matches screen
-            },
-          ),
-          _buildDrawerItem(
-            context,
-            icon: SvgPicture.asset(Appimages.partnerPreffrence),
-            text: 'Partner Preferences',
-            onTap: () {
-              // Navigate to Partner Preferences screen
-            },
-          ),
-          _buildDrawerItem(
-            context,
-            icon: SvgPicture.asset(Appimages.sheduleCalls),
-            text: 'My Scheduled Calls',
-            onTap: () {
-              // Navigate to Scheduled Calls screen
-            },
-          ),
-          _buildDrawerItem(
-            context,
-            icon: SvgPicture.asset(Appimages.partnerPreffrence),
-            text: 'Notifications',
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) => NotificationScreen(), // For new matches
+          // Drawer Items
+          Expanded(
+            child: ListView(
+              padding: EdgeInsets.zero,
+              children: <Widget>[
+                _buildDrawerItem(
+                  context,
+                  icon: SvgPicture.asset(Appimages.myMatches, height: 24), // Adjust icon size as needed
+                  text: 'My Matches',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MyMatchesScreenView(viewType: 'new_matches'), // For new matches
+                      ),
+                    );
+                  },
                 ),
-              );
-
-              // Navigate to Notifications screen
-            },
-          ),
-          _buildDrawerItem(
-            context,
-            icon: SvgPicture.asset(Appimages.editprofile),
-            text: 'Edit Profile',
-            onTap: () {
-              Get.toNamed('/profile-creation-screen');
-              // Navigate to Edit Profile screen
-            },
-          ),
-          _buildDrawerItem(
-            context,
-            icon: SvgPicture.asset(Appimages.privacyPolicy),
-            text: 'Privacy Policy',
-            onTap: () {
-              Get.toNamed('/privacy-policy');
-              // Navigate to Privacy Policy screen
-            },
-          ),
-          _buildDrawerItem(
-            context,
-            icon: SvgPicture.asset(Appimages.AccountSetting),
-            text: 'Account Settings',
-            onTap: () {
-              // Navigate to Account Settings screen
-            },
-          ),
-          _buildDrawerItem(
-            context,
-            icon: SvgPicture.asset(Appimages.subcriptions),
-            text: 'My Subscription',
-            onTap: () {
-              // Navigate to Subscription screen
-            },
-          ),
-          _buildDrawerItem(
-            context,
-            icon: SvgPicture.asset(Appimages.logout),
-            text: 'Logout',
-            onTap: () {
-              // Handle logout logic
-              Get.toNamed('/usersigninscreen');
-            },
+                _buildDrawerItem(
+                  context,
+                  icon: SvgPicture.asset(Appimages.partnerPreffrence, height: 24),
+                  text: 'Partner Preferences',
+                  onTap: () {
+                    // Navigate to Partner Preferences screen
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: SvgPicture.asset(Appimages.sheduleCalls, height: 24),
+                  text: 'My Scheduled Calls',
+                  onTap: () {
+                    // Navigate to Scheduled Calls screen
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: SvgPicture.asset(Appimages.notification, height: 24), // Corrected image for Notifications
+                  text: 'Notifications',
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => NotificationScreen(), // Navigate to Notifications
+                      ),
+                    );
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: SvgPicture.asset(Appimages.editprofile, height: 24),
+                  text: 'Edit Profile',
+                  onTap: () {
+                    Get.toNamed('/profile-creation-screen');
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: SvgPicture.asset(Appimages.privacyPolicy, height: 24),
+                  text: 'Privacy Policy',
+                  onTap: () {
+                    Get.toNamed('/privacy-policy');
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: SvgPicture.asset(Appimages.AccountSetting, height: 24),
+                  text: 'Account Settings',
+                  onTap: () {
+                    // Navigate to Account Settings screen
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: SvgPicture.asset(Appimages.subcriptions, height: 24),
+                  text: 'My Subscription',
+                  onTap: () {
+                    // Navigate to Subscription screen
+                  },
+                ),
+                _buildDrawerItem(
+                  context,
+                  icon: SvgPicture.asset(Appimages.logout, height: 24),
+                  text: 'Logout',
+                  onTap: () {
+                    Get.toNamed('/usersigninscreen');
+                  },
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -127,18 +130,18 @@ class _CustomDrawerState extends State<CustomDrawer> {
   }
 
   // Helper method to build individual drawer items
-  Widget _buildDrawerItem(BuildContext context,
-      {required Widget icon, required String text, required GestureTapCallback onTap}) {
+  Widget _buildDrawerItem(BuildContext context, {required Widget icon, required String text, required GestureTapCallback onTap}) {
     return ListTile(
       leading: icon,
       title: Text(
         text,
-        style: TextStyle(
+        style: const TextStyle(
           fontSize: 16.0,
           fontWeight: FontWeight.w500,
         ),
       ),
-      trailing: Icon(Icons.chevron_right), // Added arrow icon to the right
+      trailing: const Icon(Icons.chevron_right), // Arrow icon on the right
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0), // Adjust padding for better alignment
       onTap: onTap,
     );
   }

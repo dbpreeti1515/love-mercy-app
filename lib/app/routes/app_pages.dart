@@ -30,8 +30,12 @@ import '../modules/home/bindings/home_binding.dart';
 import '../modules/home/views/home_view.dart';
 import '../modules/homeScreen/bindings/home_screen_binding.dart';
 import '../modules/homeScreen/views/home_screen_view.dart';
+import '../modules/imammProfileDetailScreen/bindings/imamm_profile_detail_screen_binding.dart';
+import '../modules/imammProfileDetailScreen/views/imamm_profile_detail_screen_view.dart';
 import '../modules/myMatchesScreen/bindings/my_matches_screen_binding.dart';
 import '../modules/myMatchesScreen/views/my_matches_screen_view.dart';
+import '../modules/mySubcriptionScreen/bindings/my_subcription_screen_binding.dart';
+import '../modules/mySubcriptionScreen/views/my_subcription_screen_view.dart';
 import '../modules/otpinputscrenn/bindings/otpinputscrenn_binding.dart';
 import '../modules/otpinputscrenn/views/otpinputscrenn_view.dart';
 import '../modules/profileCreationScreen/bindings/profile_creation_screen_binding.dart';
@@ -43,6 +47,7 @@ import '../modules/resetPasswordScreen/views/reset_password_screen_view.dart';
 import '../modules/scanGovtIdScreen/bindings/scan_govt_id_screen_binding.dart';
 import '../modules/scanGovtIdScreen/views/scan_govt_id_screen_view.dart';
 import '../modules/searchProfile/bindings/search_profile_binding.dart';
+import '../modules/searchProfile/controllers/search_profile_controller.dart';
 import '../modules/searchProfile/views/search_profile_view.dart';
 import '../modules/selfieConfirmationScreen/bindings/selfie_confirmation_screen_binding.dart';
 import '../modules/selfieConfirmationScreen/views/selfie_confirmation_screen_view.dart';
@@ -185,8 +190,9 @@ class AppPages {
     GetPage(
       name: _Paths.SEARCH_PROFILE,
       page: () => const SearchProfileView(),
-      binding: SearchProfileBinding(),
-    ),
+      binding: BindingsBuilder(() {
+        Get.put(SearchProfileController());
+      }),    ),
     GetPage(
       name: _Paths.ALL_CHAT_SCREEN,
       page: () => const AllChatScreenView(),
@@ -208,6 +214,16 @@ class AppPages {
       name: _Paths.USER_PROFILE_DETAIL_SCREEN,
       page: () => const UserProfileDetailScreenView(),
       binding: UserProfileDetailScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.IMAMM_PROFILE_DETAIL_SCREEN,
+      page: () => const ImammProfileDetailScreenView(),
+      binding: ImammProfileDetailScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.MY_SUBCRIPTION_SCREEN,
+      page: () => const MySubcriptionScreenView(),
+      binding: MySubcriptionScreenBinding(),
     ),
   ];
 }

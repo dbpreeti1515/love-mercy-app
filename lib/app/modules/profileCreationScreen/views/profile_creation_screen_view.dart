@@ -1,3 +1,5 @@
+import 'package:country_list_pick/country_list_pick.dart';
+import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -23,7 +25,6 @@ class ProfileCreationScreenView
     }
     return null;
   }
-
   @override
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
@@ -369,61 +370,60 @@ class ProfileCreationScreenView
               SizedBox(height: h / 90),
 
               // Citizenship Dropdown
-              AppTextRoboto(
-                text: "Citizenship",
-                style: AppTextstyle.blacklight,
-              ),
-              Obx(() {
-                return CustomDropdownFormField(
-                  // labelText: "Citizenship",
-                  hintText: "Please select your country",
-                  value: controller.citizenship.value,
-                  items: controller.countryItems,
-                  onChanged: (String? newValue) {
-                    controller.citizenship.value = newValue;
-                    controller.printSelected(newValue); // Print selected value
-                  },
-                );
-              }),
-              SizedBox(height: h / 90),
-
-              // Country of Birth Dropdown
-              AppTextRoboto(
-                text: "Country of Birth",
-                style: AppTextstyle.blacklight,
-              ),
-              Obx(() {
-                return CustomDropdownFormField(
-                  // labelText: "Country of Birth",
-                  hintText: "Please select your country",
-                  value: controller.countryOfBirth.value,
-                  items: controller.countryItems,
-                  onChanged: (String? newValue) {
-                    controller.countryOfBirth.value = newValue;
-                    controller.printSelected(newValue); // Print selected value
-                  },
-                );
-              }),
-              SizedBox(height: h / 90),
-
-              // Country of Residence Dropdown
+              // For Country of Residence
+              // Add a dropdown arrow icon for the country picker
+              // Modify the GestureDetector for Country of Residence
+              // For Country of Residence
               AppTextRoboto(
                 text: "Country of Residence",
                 style: AppTextstyle.blacklight,
               ),
               Obx(() {
-                return CustomDropdownFormField(
-                  // labelText: "Country of Residence",
-                  hintText: "Please select your country",
-                  value: controller.countryOfResidence.value,
-                  items: controller.countryItems,
-                  onChanged: (String? newValue) {
-                    controller.countryOfResidence.value = newValue;
-                    controller.printSelected(newValue); // Print selected value
+                return CustomCountryPickerDropdown(
+                  hintText: "Select Country",
+                  selectedCountry: controller.countryOfResidence.value,
+                  onCountrySelected: (selectedCountry) {
+                    controller.countryOfResidence.value = selectedCountry;
+                    controller.printSelected("Country of Residence: $selectedCountry");
                   },
                 );
               }),
               SizedBox(height: h / 90),
+
+// For Country of Birth
+              AppTextRoboto(
+                text: "Country of Birth",
+                style: AppTextstyle.blacklight,
+              ),
+              Obx(() {
+                return CustomCountryPickerDropdown(
+                  hintText: "Select Country",
+                  selectedCountry: controller.countryOfBirth.value,
+                  onCountrySelected: (selectedCountry) {
+                    controller.countryOfBirth.value = selectedCountry;
+                    controller.printSelected("Country of Birth: $selectedCountry");
+                  },
+                );
+              }),
+              SizedBox(height: h / 90),
+
+// For Citizenship
+              AppTextRoboto(
+                text: "Citizenship",
+                style: AppTextstyle.blacklight,
+              ),
+              Obx(() {
+                return CustomCountryPickerDropdown(
+                  hintText: "Select Citizenship",
+                  selectedCountry: controller.citizenship.value,
+                  onCountrySelected: (selectedCountry) {
+                    controller.citizenship.value = selectedCountry;
+                    controller.printSelected("Citizenship: $selectedCountry");
+                  },
+                );
+              }),
+              SizedBox(height: h / 90),
+
 
               AppTextRoboto(
                 text: "Background Information",
@@ -533,41 +533,91 @@ class ProfileCreationScreenView
                 text: "Height",
                 style: AppTextstyle.blacklight,
               ),
-              Obx(() {
-                return CustomDropdownFormField(
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Input field for height
+                  Expanded(
+                    flex: 2, // This controls the width ratio
+                    child: CustomTextFormField(hintText: "Enter Height",
+                      keyboardType: TextInputType.number,
+                      controller: controller.height, // Your height input controller
 
-                  // labelText: "Height Unit",
-                  hintText: "Feet",
-                  value: controller.heightUnit.value,
-                  items: controller.heightUnitItems,
-                  onChanged: (String? newValue) {
-                    controller.heightUnit.value = newValue;
-                    controller.printSelected(
-                      "Height Unit $newValue",
-                    ); // Print selected value
-                  },
-                );
-              }),
+                    ),
+                  ),
+                  // SizedBox(width: 16), // Add some spacing between the input and the dropdown
+                  // Dropdown for height unit
+                  Expanded(
+                    flex: 1, // This controls the width ratio
+                    child: Obx(() {
+                      return CustomDropdownFormField(
+                        hintText: "Feet",
+                        value: controller.heightUnit.value,
+                        items: controller.heightUnitItems,
+                        onChanged: (String? newValue) {
+                          controller.heightUnit.value = newValue;
+                          controller.printSelected(
+                            "Height Unit $newValue",
+                          );
+                        },
+                      );
+                    }),
+                  ),
+                ],
+              ),
+              // Obx(() {
+              //   return CustomDropdownFormField(
+              //
+              //     // labelText: "Height Unit",
+              //     hintText: "Feet",
+              //     value: controller.heightUnit.value,
+              //     items: controller.heightUnitItems,
+              //     onChanged: (String? newValue) {
+              //       controller.heightUnit.value = newValue;
+              //       controller.printSelected(
+              //         "Height Unit $newValue",
+              //       ); // Print selected value
+              //     },
+              //   );
+              // }),
               SizedBox(height: h / 90),
 
               // Weight Unit Dropdown
               AppTextRoboto(
                 text: "Weight",
                 style: AppTextstyle.blacklight,
-              ),              Obx(() {
-                return CustomDropdownFormField(
-                  // labelText: "Weight Unit",
-                  hintText: "Kgs",
-                  value: controller.weightUnit.value,
-                  items: controller.weightUnitItems,
-                  onChanged: (String? newValue) {
-                    controller.weightUnit.value = newValue;
-                    controller.printSelected(
-                      "Weight Unit $newValue",
-                    ); // Print selected value
-                  },
-                );
-              }),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  // Input field for height
+                  Expanded(
+                    flex: 2, // This controls the width ratio
+                    child: CustomTextFormField(hintText: "Enter weight",
+                      keyboardType: TextInputType.number,
+                      controller: controller.weight, // Your weight input controller
+
+                    ),
+                  ),
+                  // SizedBox(width: 16), // Add some spacing between the input and the dropdown
+                  // Dropdown for height unit
+                  Expanded(
+                    flex: 1, // This controls the width ratio
+                    child: Obx(() {
+                      return CustomDropdownFormField(
+                        hintText: "Kgs",
+                        value: controller.weightUnit.value,
+                        items: controller.weightUnitItems,
+                        onChanged: (String? newValue) {
+                          controller.weightUnit.value = newValue;
+                          controller.printSelected(
+                              "Weight Unit $newValue");
+                        },
+                      );
+                    }),
+                  ),
+                ],
+              ),
               SizedBox(height: h / 90),
 
               // Body Type Dropdown

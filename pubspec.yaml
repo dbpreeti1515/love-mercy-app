@@ -43,6 +43,11 @@ dependencies:
   google_fonts: any
   image: any
   intl: any
+  flutter_card_swiper: any
+  card_swiper: any
+  swipe_cards: any
+  country_list_pick: any
+  country_picker: any
 
 
 dev_dependencies:

@@ -1,240 +1,244 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/utils/appStyle.dart';
 
+import 'app/utils/AppWidgets.dart';
+import 'app/utils/appColour.dart';
 import 'matchPreffrence.dart';
 
-class MatchPreferencesScreen extends StatelessWidget {
-  MatchPreferencesScreen({Key? key}) : super(key: key);
-  final controller = Get.put(MatchPreferencesController());
 
-  final GlobalKey<FormState> formKey = GlobalKey<FormState>();
+class MatchPreferencesScreen extends StatefulWidget {
+  @override
+  State<MatchPreferencesScreen> createState() => _MatchPreferencesScreenState();
+}
+
+class _MatchPreferencesScreenState extends State<MatchPreferencesScreen> {
+  final controller = Get.put(MatchPreferencesController());
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.sizeOf(context).height;
-    var width = MediaQuery.sizeOf(context).width;
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Colors.purple,
-        title: Text(
-          'Partner Preferences',
-          style: TextStyle(color: Colors.white),
-        ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new_outlined, color: Colors.white),
-          onPressed: () {
-            Get.back();
-          },
+        backgroundColor: kPrimaryColor,
+        automaticallyImplyLeading: false, // This disables the default back button behavior
+        title: Row(
+          children: [
+            IconButton(
+              onPressed: () {
+                Get.back();
+              },
+              icon: Icon(Icons.arrow_back_ios, color: Colors.white),
+              padding: EdgeInsets.zero, // Removes internal padding around the icon
+              constraints: BoxConstraints(), // Removes additional constraints on the button size
+            ),
+            Expanded(
+              child: DynamicSearchBar(
+                hintOptions: ['Last Name', 'First Name', 'Profession', 'ProfileId'],
+                onChanged: (value) {
+                  // Handle search input
+                  print("Search input: $value");
+                },
+              ),
+            ),
+          ],
         ),
       ),
+
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: width * 0.08),
-        child: Form(
-          key: formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: height * 0.02),
-              Text(
-                'Personalize your search',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        padding: EdgeInsets.symmetric(horizontal: width * 0.05, vertical: 20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Personalize your search',
+              style:AppTextstyle.black17normal,
+            ),
+            SizedBox(height: height * 0.02),
+
+            // Age Range Slider
+            Text('Age', style: AppTextstyle.blacksmall),
+            SizedBox(height: height / 90),
+            Obx(() => Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Min ${controller.minAgeRange.value.round()} yrs'),
+                Text('Max ${controller.maxAgeRange.value.round()} yrs'),
+              ],
+            )),
+            Obx(() => SliderTheme(
+              data: SliderTheme.of(context).copyWith(
+                thumbShape: RoundSliderThumbShape(enabledThumbRadius: 0.0), // Hide the thumb
+                overlayShape: RoundSliderOverlayShape(overlayRadius: 0.0), // Hide the overlay
               ),
-              SizedBox(height: height * 0.02),
-              _buildRangeSlider(
-                'Age',
-                controller.minAgeRange.value,
-                controller.maxAgeRange.value,
-                    (min, max) {
-                  controller.updateAgeRange(min, max);
-                },
-                'Min ${controller.minAgeRange.value} yrs',
-                'Max ${controller.maxAgeRange.value} yrs',
-              ),
-              SizedBox(height: height * 0.02),
-              _buildRangeSlider(
-                'Height',
-                controller.minHeightRange.value,
-                controller.maxHeightRange.value,
-                    (min, max) {
-                  controller.updateHeightRange(min, max);
-                },
-                'Min ${controller.minHeightRange.value}',
-                'Max ${controller.maxHeightRange.value}',
-              ),
-              SizedBox(height: height * 0.02),
-              _buildDropdown(
-                'Marital Status',
-                ['Single', 'Married', 'Divorced'],
-                controller.maritalStatus.value.isEmpty ? null : controller.maritalStatus.value,
-                    (String value) {
-                  controller.maritalStatus.value = value;
-                },
-              ),
-              SizedBox(height: height * 0.02),
-              _buildDropdown(
-                'Have Children',
-                ['No', 'Yes'],
-                controller.haveChildren.value.isEmpty ? null : controller.haveChildren.value,
-                    (String value) {
-                  controller.haveChildren.value = value;
-                },
-              ),
-              SizedBox(height: height * 0.02),
-              _buildDropdown(
-                'Country of residence',
-                ['USA', 'Canada', 'UK', 'Other'],
-                controller.country.value.isEmpty ? null : controller.country.value,
-                    (String value) {
-                  controller.country.value = value;
-                },
-              ),
-              SizedBox(height: height * 0.02),
-              _buildDropdown(
-                'Education',
-                ['High School', 'Bachelor\'s', 'Master\'s', 'PhD'],
-                controller.education.value.isEmpty ? null : controller.education.value,
-                    (String value) {
-                  controller.education.value = value;
-                },
-              ),
-              SizedBox(height: height * 0.02),
-              _buildTextField(
-                'Occupation',
-                controller.occupation,
-              ),
-              SizedBox(height: height * 0.02),
-              _buildCheckboxes(
-                'Body Type',
-                ['Petite', 'Slim to thin', 'Thin to medium', 'Medium to curvy', 'Curvy plus'],
-                controller.selectedBodyTypes,
-              ),
-              SizedBox(height: height * 0.02),
-              _buildCheckboxes(
-                'Eye Color',
-                ['Hazel', 'Brown', 'Green', 'Blue'],
-                controller.selectedEyeColors,
-              ),
-              SizedBox(height: height * 0.03),
-              Center(
-                child: ElevatedButton(
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      controller.savePreferences();
-                    }
-                  },
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.purple,
-                    padding: EdgeInsets.symmetric(horizontal: width * 0.3, vertical: height * 0.015),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: Text('Update Preferences'),
+              child: RangeSlider(
+                values: RangeValues(controller.minAgeRange.value, controller.maxAgeRange.value),
+                min: 18,
+                max: 60,
+                divisions: 42,
+                labels: RangeLabels(
+                  'Min ${controller.minAgeRange.value.round()} yrs',
+                  'Max ${controller.maxAgeRange.value.round()} yrs',
                 ),
+                onChanged: (values) {
+                  controller.updateAgeRange(values.start, values.end);
+                },
+                activeColor: kbuttionColour,
+                inactiveColor: Colors.grey[300],
               ),
-              SizedBox(height: height * 0.02),
-            ],
-          ),
+            ),
+
+            ),
+            SizedBox(height: height * 0.02),
+
+            // Height Range Slider
+            Text('Height', style: AppTextstyle.blacksmall),
+            SizedBox(height: height / 90),
+
+        Obx(() =>    Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text('Min ${controller.minHeightRange.value.toStringAsFixed(1)}"'),
+                Text('Max ${controller.maxHeightRange.value.toStringAsFixed(1)}"'),
+              ],
+            ),),
+            Obx(
+                  () => RangeSlider(
+                values: RangeValues(controller.minHeightRange.value, controller.maxHeightRange.value),
+                min: 4.0,
+                max: 6.5,
+                divisions: 25,
+                labels: RangeLabels(
+                  'Min ${controller.minHeightRange.value.toStringAsFixed(1)}"',
+                  'Max ${controller.maxHeightRange.value.toStringAsFixed(1)}"',
+                ),
+                onChanged: (values) {
+                  controller.updateHeightRange(values.start, values.end);
+                },
+                activeColor:  kbuttionColour,
+                inactiveColor: Colors.grey[300],
+              ),
+            ),
+
+            SizedBox(height: height * 0.02),
+
+            // Marital Status Dropdown
+            CustomMultiSelectDropdown(
+              label: 'Marital Status',
+              items: ['Single', 'Married', 'Divorced', 'Separated', 'Widow'],
+              selectedValues: controller.selectedMaritalStatus, // This is an RxList<String>
+            ),
+            SizedBox(height: height * 0.02),
+
+            // Country Dropdown
+            AppTextRoboto(
+              text: "Country of Residence",
+              style: AppTextstyle.blacksmall,
+            ),
+            Obx(() {
+              return CustomCountryPickerDropdown(
+                hintText: "Select Country",
+                selectedCountry: controller.countryOfResidence.value,
+                onCountrySelected: (selectedCountry) {
+                  controller.countryOfResidence.value = selectedCountry;
+                  // controller.printSelected("Country of Residence: $selectedCountry");
+                },
+              );
+            }),
+            SizedBox(height: height * 0.02),
+
+            // Education Dropdown
+            CustomMultiSelectDropdown(
+              label: 'Education',
+              items: ['High School', 'Bachelor\'s', 'Master\'s', 'PHD',],
+              selectedValues: controller.selectedEducationStatus, // This is an RxList<String>
+            ),
+            // _buildDropdown(
+            //   'Education',
+            //   ['High School', 'Bachelor\'s', 'Master\'s', 'PhD'],
+            //   controller.education,
+            // ),
+            SizedBox(height: height * 0.02),
+
+            // Body Type Checkboxes
+            Text('Body Type', style:  AppTextstyle.blacksmall),
+            Wrap(
+              children: [
+                _buildCheckbox('Petite', controller.selectedBodyTypes),
+                _buildCheckbox('Slim to thin', controller.selectedBodyTypes),
+                _buildCheckbox('Thin to medium', controller.selectedBodyTypes),
+                _buildCheckbox('Medium to curvy', controller.selectedBodyTypes),
+                _buildCheckbox('Curvy plus', controller.selectedBodyTypes),
+              ],
+            ),
+            SizedBox(height: height * 0.03),
+
+            // Search Button
+            Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  // Perform search or save action
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: kPrimaryColor,
+                  padding: EdgeInsets.symmetric(horizontal: width * 0.3, vertical: 15),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                child: Text('Search', style: TextStyle(fontSize: 18,color: Colors.white)),
+              ),
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildRangeSlider(String label, double minValue, double maxValue, void Function(double, double) onChanged, String minLabel, String maxLabel) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(fontSize: 16, color: Colors.purple)),
-        SizedBox(height: 10),
-        RangeSlider(
-          values: RangeValues(minValue, maxValue),
-          min: 0,
-          max: 100,
-          labels: RangeLabels(minLabel, maxLabel),
-          activeColor: Colors.orange,
-          inactiveColor: Colors.grey[300],
-          onChanged: (RangeValues values) {
-            onChanged(values.start, values.end);
-          },
+  // Multi-Select Dialog
+  Widget _buildDropdown(String label, List<String> items, RxString selectedValue) {
+    return Obx(
+          () => DropdownButtonFormField<String>(
+        value: selectedValue.value.isEmpty ? null : selectedValue.value,
+        decoration: InputDecoration(
+          labelText: label,
+          border: OutlineInputBorder(borderSide: BorderSide(color: Colors.orange)),
         ),
-      ],
+        items: items.map((String item) {
+          return DropdownMenuItem<String>(
+            value: item,
+            child: Text(item),
+          );
+        }).toList(),
+        onChanged: (String? newValue) {
+          selectedValue.value = newValue!;
+        },
+      ),
     );
   }
 
-  Widget _buildDropdown(String label, List<String> items, String? selectedValue, Function(String) onSelected) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(fontSize: 16, color: Colors.purple)),
-        SizedBox(height: 10),
-        DropdownButtonFormField<String>(
-          value: selectedValue,
-          decoration: InputDecoration(
-            border: OutlineInputBorder(borderSide: BorderSide(color: Colors.orange)),
+  Widget _buildCheckbox(String label, RxList<String> selectedItems) {
+    return Obx(
+          () => Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Checkbox(
+            value: selectedItems.contains(label),
+            onChanged: (bool? isSelected) {
+              if (isSelected == true) {
+                selectedItems.add(label);
+              } else {
+                selectedItems.remove(label);
+              }
+            },
+            activeColor: Colors.orange,
+            side: BorderSide(
+              color: kbuttionColour
+            ),
           ),
-          items: items.map((String item) {
-            return DropdownMenuItem<String>(
-              value: item,
-              child: Text(item),
-            );
-          }).toList(),
-          onChanged: (String? newValue) {
-            onSelected(newValue!);
-          },
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTextField(String label, TextEditingController controller) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(fontSize: 16, color: Colors.purple)),
-        SizedBox(height: 10),
-        TextFormField(
-          controller: controller,
-          decoration: InputDecoration(
-            hintText: 'Enter your $label',
-            border: OutlineInputBorder(borderSide: BorderSide(color: Colors.orange)),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildCheckboxes(String label, List<String> items, RxList<String> selectedItems) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(label, style: TextStyle(fontSize: 16, color: Colors.purple)),
-        SizedBox(height: 10),
-        Wrap(
-          children: items.map((String item) {
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Obx(() {
-                  return Checkbox(
-                    value: selectedItems.contains(item),
-                    onChanged: (bool? isSelected) {
-                      if (isSelected == true) {
-                        selectedItems.add(item);
-                      } else {
-                        selectedItems.remove(item);
-                      }
-                    },
-                    activeColor: Colors.orange,
-                  );
-                }),
-                Text(item),
-              ],
-            );
-          }).toList(),
-        ),
-      ],
+          Text(label),
+        ],
+      ),
     );
   }
 }
