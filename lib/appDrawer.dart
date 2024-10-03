@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/partner/PartnerPrefrence.dart';
+import 'package:inloveandmercy/app/modules/partner/PartnerPrefrenceController.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/notificationScreen.dart';
+import 'app/modules/MyScheduled/myScheduleCallScreen.dart';
 import 'app/modules/myMatchesScreen/views/my_matches_screen_view.dart';
+import 'app/modules/mySubcriptionScreen/views/my_subcription_screen_view.dart';
 
 class CustomDrawer extends StatefulWidget {
   @override
@@ -58,6 +62,12 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   text: 'Partner Preferences',
                   onTap: () {
                     // Navigate to Partner Preferences screen
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PartnerprefrenceView(), // Navigate to Partner Preferences screen
+                      ),
+                    );
                   },
                 ),
                 _buildDrawerItem(
@@ -65,6 +75,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   icon: SvgPicture.asset(Appimages.sheduleCalls, height: 24),
                   text: 'My Scheduled Calls',
                   onTap: () {
+                    Get.to(MyScheduleCallScreen());
                     // Navigate to Scheduled Calls screen
                   },
                 ),
@@ -111,6 +122,12 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   text: 'My Subscription',
                   onTap: () {
                     // Navigate to Subscription screen
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => MySubcriptionScreenView(), // Navigate to Subscription screen
+                      ),
+                    );
                   },
                 ),
                 _buildDrawerItem(

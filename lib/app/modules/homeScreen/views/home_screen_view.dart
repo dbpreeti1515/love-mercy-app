@@ -10,6 +10,7 @@ import '../../../../appDrawer.dart';
 import '../../../../notificationScreen.dart';
 import '../../../utils/appColour.dart';
 import '../../myMatchesScreen/views/my_matches_screen_view.dart';
+import '../../partner/PartnerPrefrence.dart';
 import '../controllers/home_screen_controller.dart';
 
 class HomeScreenView extends GetView<HomeScreenController> {
@@ -183,7 +184,13 @@ class HomeScreenView extends GetView<HomeScreenController> {
                   ),
                   SizedBox(width: w/30,),
                   GestureDetector(onTap: (){
-                    Get.to(MatchPreferencesScreen());
+                    // Get.to(MatchPreferencesScreen());
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) =>PartnerprefrenceView(),
+                      ),
+                    );
                   },
                     child: Container(width: w/3.5,
                       padding: EdgeInsets.symmetric(horizontal: w/40,vertical: h/70),

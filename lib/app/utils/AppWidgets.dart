@@ -7,7 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:inloveandmercy/app/utils/appColour.dart';
-import 'package:inloveandmercy/app/utils/appStyle.dart'; // Import the appColour file
+import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:table_calendar/table_calendar.dart'; // Import the appColour file
 
 // final h = MediaQuery.of(context).size.height;
 class CustomTextField extends StatefulWidget {
@@ -168,7 +169,7 @@ class _CustomMultiSelectDropdownState extends State<CustomMultiSelectDropdown> {
                                   mainAxisSize: MainAxisSize
                                       .min, // Ensure the row takes minimal space
                                   children: [
-                                    Text(value, style: AppTextstyle.blacksmallnormal),
+                                    Text(value, style: AppTextstyle.blacksmall),
                                     SizedBox(
                                         width:
                                             5), // Add some space between the text and the circle
@@ -274,12 +275,15 @@ class _CustomMultiSelectDropdownState extends State<CustomMultiSelectDropdown> {
 // Country Picker Modal Trigger
 class CustomCountryPickerDropdown extends StatelessWidget {
   final String? hintText;
+  final TextStyle? hintStyle;
+
   final String? selectedCountry;
   final Function(String)? onCountrySelected;
 
   const CustomCountryPickerDropdown({
     Key? key,
     this.hintText,
+    this.hintStyle,
     this.selectedCountry,
     this.onCountrySelected,
   }) : super(key: key);
@@ -300,10 +304,13 @@ class CustomCountryPickerDropdown extends StatelessWidget {
           height: 40,
           child: TextFormField(
             decoration: InputDecoration(
-              hintText: selectedCountry ?? hintText ?? "Select Country",
+              hintStyle: AppTextstyle.blacksmall,
+              hintText: selectedCountry != null && selectedCountry!.isNotEmpty
+                  ? selectedCountry
+                  : hintText ?? "Select Country",
               suffixIcon: const Icon(Icons.arrow_drop_down), // Dropdown icon
               contentPadding:
-                  const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+              const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
               enabledBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: kSecondaryColor),
               ),
@@ -338,6 +345,7 @@ class CustomCountryPickerDropdown extends StatelessWidget {
         ),
         inputDecoration: InputDecoration(
           labelText: 'Search',
+          labelStyle: AppTextstyle.blacksmall,
           hintText: 'Start typing to search',
           prefixIcon: const Icon(Icons.search),
           border: OutlineInputBorder(
@@ -629,6 +637,7 @@ String? validatePassword(String? value) {
 
 class CustomTextFormField extends StatelessWidget {
   final IconData? SufixIcon;
+  final IconData? PrefixIcon;
   final String? labelText;
   final String hintText;
   final TextStyle? labelStyle;
@@ -639,23 +648,32 @@ class CustomTextFormField extends StatelessWidget {
   final bool? readOnly;
   final VoidCallback? onTap;
   final TextInputType? keyboardType;
+  final String? value; // Optional initial value for the field
+
   const CustomTextFormField(
       {Key? key,
-      this.labelStyle,
-      required this.hintText,
-      this.controller,
-      this.validator,
-      this.SufixIcon,
-      this.enabled,
-      this.readOnly,
-      this.onTap,
-      this.isPassword = false,
-      this.labelText,
-      this.keyboardType})
+        this.labelStyle,
+        required this.hintText,
+        this.controller,
+        this.validator,
+        this.PrefixIcon,
+        this.SufixIcon,
+        this.enabled,
+        this.readOnly,
+        this.onTap,
+        this.isPassword = false,
+        this.labelText,
+        this.keyboardType,
+        this.value}) // Include value in the constructor
       : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    // Set initial value if provided
+    if (value != null && controller != null) {
+      controller!.text = value!;
+    }
+
     return SizedBox(
       height: 40,
       child: TextFormField(
@@ -663,33 +681,33 @@ class CustomTextFormField extends StatelessWidget {
         keyboardType: keyboardType ?? TextInputType.text,
         onTap: onTap, // Execute the onTap callback directly
         readOnly: readOnly ?? false,
-        obscureText:
-            isPassword, // This is for hiding the text if it's a password field
+        obscureText: isPassword, // Hide the text if it's a password field
         decoration: InputDecoration(
-          // contentPadding: EdgeInsets.symmetric(vertical: 0), // Adjust vertical padding here
-
-          // contentPadding: EdgeInsets.symmetric(vertical: 15, horizontal: 5),
+          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
           suffixIcon: SufixIcon != null ? Icon(SufixIcon) : null,
+          prefixIcon: PrefixIcon != null ? Icon(PrefixIcon) : null,
           labelText: labelText,
-          labelStyle: labelStyle,
+          labelStyle: AppTextstyle.blacksmall ?? labelStyle,
           hintText: hintText,
           enabledBorder: const UnderlineInputBorder(
             borderSide: BorderSide(
-                color: Colors.orange,
-                width: 1), // Bottom border color when not focused
+              color: Colors.orange,
+              width: 1, // Bottom border color when not focused
+            ),
           ),
           focusedBorder: const UnderlineInputBorder(
             borderSide: BorderSide(
-                color: Colors.orange,
-                width: 1), // Bottom border color when focused
+              color: Colors.orange,
+              width: 1, // Bottom border color when focused
+            ),
           ),
           border: const UnderlineInputBorder(
             borderSide: BorderSide(
-                color: Colors.orange, width: 1), // Default bottom border color
+              color: Colors.orange, width: 1, // Default bottom border color
+            ),
           ),
         ),
-        validator:
-            validator, // Apply the custom validation logic passed to the widget
+        validator: validator, // Apply the custom validation logic passed to the widget
       ),
     );
   }
@@ -1090,3 +1108,8 @@ class _DynamicSearchBarState extends State<DynamicSearchBar> {
     );
   }
 }
+
+
+
+
+

@@ -74,6 +74,13 @@ class AppTextstyle {
       color: kwhiteColor,
     ),
   );
+  static final TextStyle whitelarge = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w800,
+      fontSize:24,
+      color: kwhiteColor,
+    ),
+  );
   static final TextStyle whiteverysmall = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,

@@ -37,6 +37,14 @@ class Appimages{
   static const ImammProfile = 'assets/images/imaamProfile.png';
   static const callIcon = 'assets/images/call.svg';
   static const heartFrame = 'assets/images/Frame.svg';
+  static const threedots = 'assets/images/menu.png';
+  static const vcall = 'assets/images/vcaaldummy.png';
+  static const vcall1 = 'assets/images/vcall1.png';
+  static const vcall2 = 'assets/images/vcall2.png';
+  static const vcall3 = 'assets/images/vcall3.png';
+  static const vcall4 = 'assets/images/vcall4.png';
+  static const vcallmeetinactive = 'assets/images/meetings.svg';
+  static const vcallmeetactive = 'assets/images/activemeetingd.svg';
 
 
 }

@@ -48,6 +48,9 @@ dependencies:
   swipe_cards: any
   country_list_pick: any
   country_picker: any
+  timezone_dropdown: any
+  timezone_button_dropdown: any
+  table_calendar: any
 
 
 dev_dependencies:

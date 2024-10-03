@@ -41,9 +41,9 @@ class ProfileCreationScreenView
         titleSpacing: 0,
         leading: IconButton(
           onPressed: () {
-            Get.back();
+            // Get.back();
           },
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
+          icon: const Icon(Icons.person_outline, color: Colors.white),
         ),
       ),
       body: SingleChildScrollView(
