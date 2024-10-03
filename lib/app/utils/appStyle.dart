@@ -74,6 +74,13 @@ class AppTextstyle {
       color: kwhiteColor,
     ),
   );
+  static final TextStyle whitelarge = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w800,
+      fontSize:24,
+      color: kwhiteColor,
+    ),
+  );
   static final TextStyle whiteverysmall = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
@@ -261,6 +268,13 @@ class AppTextstyle {
       fontSize: 16,
       fontWeight: FontWeight.w400,
       color: Colors.black, // Add your color
+      decoration: TextDecoration.underline,
+    ),);
+  static final TextStyle greysmallunderline = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w400,
+      color: Colors.grey, // Add your color
       decoration: TextDecoration.underline,
     ),);
   static final TextStyle blacklight18 = GoogleFonts.roboto(

@@ -5,6 +5,7 @@ import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import '../../requestCallUser/requestUserCallView.dart';
 import '../controllers/user_profile_detail_screen_controller.dart';
 
 class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenController> {
@@ -32,7 +33,7 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildProfileHeader(width, height,),
+            _buildProfileHeader(width, height,context),
             const SizedBox(height: 20),
             _buildSectionTitle('About Bio'),
             Text(
@@ -95,12 +96,12 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
                         ],
                       ),
                       child: CircleAvatar(
-                        radius: height / 20,
+                        radius: height / 25,
                         backgroundColor: kwhiteColor, // Background color of the CircleAvatar
                         child: SvgPicture.asset(
                           "assets/images/cross.svg",
-                          height: height / 20, // Adjust height of the SVG to fit inside the CircleAvatar
-                          width: height / 20, // Adjust width of the SVG to fit inside the CircleAvatar
+                          height: height / 25, // Adjust height of the SVG to fit inside the CircleAvatar
+                          width: height / 25, // Adjust width of the SVG to fit inside the CircleAvatar
                         ),
                       ),
                     ),
@@ -129,12 +130,12 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
                         ],
                       ),
                       child: CircleAvatar(
-                        radius: height / 20,
+                        radius: height / 25,
                         backgroundColor: kwhiteColor, // Background color of the CircleAvatar
                         child: Image.asset(
                           "assets/images/heart.png",
-                          height: height / 20, // Adjust height of the SVG to fit inside the CircleAvatar
-                          width: height / 20, // Adjust width of the SVG to fit inside the CircleAvatar
+                          height: height / 25, // Adjust height of the SVG to fit inside the CircleAvatar
+                          width: height / 25, // Adjust width of the SVG to fit inside the CircleAvatar
                         ),
                       ),
                     ),
@@ -142,7 +143,7 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
                     AppTextNunito(
                       text: "Interested",
                       style: const TextStyle(
-                        color: Colors.red,
+                        color: kPrimaryColor,
                         height: 1.2, // Adjust this value to control the distance between text lines
                       ),
                     ),
@@ -160,7 +161,7 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
   }
 
   // Widget for profile header with image and basic info
-  Widget _buildProfileHeader(double width, double height,) {
+  Widget _buildProfileHeader(double width, double height,context) {
     // var height = MediaQuery.of(context).size.height;
     // var width = MediaQuery.of(context).size.width;
     return Stack(
@@ -237,10 +238,15 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
                         ),
                       ],
                     ),
-                    CircleAvatar(
-                      radius: height/30,
-                      backgroundColor: Colors.white,
-                      child:SvgPicture.asset(Appimages.calender),
+                    GestureDetector(onTap: (){
+                      Navigator.push(context, MaterialPageRoute(builder: (context) => RequestUserCallView()));
+                    },
+
+                      child: CircleAvatar(
+                        radius: height/30,
+                        backgroundColor: Colors.white,
+                        child:SvgPicture.asset(Appimages.calender),
+                      ),
                     )
                   ],
                 ),

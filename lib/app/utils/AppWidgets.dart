@@ -7,7 +7,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:inloveandmercy/app/utils/appColour.dart';
-import 'package:inloveandmercy/app/utils/appStyle.dart'; // Import the appColour file
+import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:table_calendar/table_calendar.dart'; // Import the appColour file
 
 // final h = MediaQuery.of(context).size.height;
 class CustomTextField extends StatefulWidget {
@@ -168,7 +169,7 @@ class _CustomMultiSelectDropdownState extends State<CustomMultiSelectDropdown> {
                                   mainAxisSize: MainAxisSize
                                       .min, // Ensure the row takes minimal space
                                   children: [
-                                    Text(value, style: AppTextstyle.blacksmallnormal),
+                                    Text(value, style: AppTextstyle.blacksmall),
                                     SizedBox(
                                         width:
                                             5), // Add some space between the text and the circle
@@ -274,12 +275,15 @@ class _CustomMultiSelectDropdownState extends State<CustomMultiSelectDropdown> {
 // Country Picker Modal Trigger
 class CustomCountryPickerDropdown extends StatelessWidget {
   final String? hintText;
+  final TextStyle? hintStyle;
+
   final String? selectedCountry;
   final Function(String)? onCountrySelected;
 
   const CustomCountryPickerDropdown({
     Key? key,
     this.hintText,
+    this.hintStyle,
     this.selectedCountry,
     this.onCountrySelected,
   }) : super(key: key);
@@ -300,10 +304,13 @@ class CustomCountryPickerDropdown extends StatelessWidget {
           height: 40,
           child: TextFormField(
             decoration: InputDecoration(
-              hintText: selectedCountry ?? hintText ?? "Select Country",
+              hintStyle: AppTextstyle.blacksmall,
+              hintText: selectedCountry != null && selectedCountry!.isNotEmpty
+                  ? selectedCountry
+                  : hintText ?? "Select Country",
               suffixIcon: const Icon(Icons.arrow_drop_down), // Dropdown icon
               contentPadding:
-                  const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+              const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
               enabledBorder: const UnderlineInputBorder(
                 borderSide: BorderSide(color: kSecondaryColor),
               ),
@@ -338,6 +345,7 @@ class CustomCountryPickerDropdown extends StatelessWidget {
         ),
         inputDecoration: InputDecoration(
           labelText: 'Search',
+          labelStyle: AppTextstyle.blacksmall,
           hintText: 'Start typing to search',
           prefixIcon: const Icon(Icons.search),
           border: OutlineInputBorder(
@@ -629,6 +637,7 @@ String? validatePassword(String? value) {
 
 class CustomTextFormField extends StatelessWidget {
   final IconData? SufixIcon;
+  final IconData? PrefixIcon;
   final String? labelText;
   final String hintText;
   final TextStyle? labelStyle;
@@ -639,23 +648,32 @@ class CustomTextFormField extends StatelessWidget {
   final bool? readOnly;
   final VoidCallback? onTap;
   final TextInputType? keyboardType;
+  final String? value; // Optional initial value for the field
+
   const CustomTextFormField(
       {Key? key,
-      this.labelStyle,
-      required this.hintText,
-      this.controller,
-      this.validator,
-      this.SufixIcon,
-      this.enabled,
-      this.readOnly,
-      this.onTap,
-      this.isPassword = false,
-      this.labelText,
-      this.keyboardType})
+        this.labelStyle,
+        required this.hintText,
+        this.controller,
+        this.validator,
+        this.PrefixIcon,
+        this.SufixIcon,
+        this.enabled,
+        this.readOnly,
+        this.onTap,
+        this.isPassword = false,
+        this.labelText,
+        this.keyboardType,
+        this.value}) // Include value in the constructor
       : super(key: key);
 
   @override
   Widget build(BuildContext context) {
+    // Set initial value if provided
+    if (value != null && controller != null) {
+      controller!.text = value!;
+    }
+
     return SizedBox(
       height: 40,
       child: TextFormField(
@@ -663,33 +681,33 @@ class CustomTextFormField extends StatelessWidget {
         keyboardType: keyboardType ?? TextInputType.text,
         onTap: onTap, // Execute the onTap callback directly
         readOnly: readOnly ?? false,
-        obscureText:
-            isPassword, // This is for hiding the text if it's a password field
+        obscureText: isPassword, // Hide the text if it's a password field
         decoration: InputDecoration(
-          // contentPadding: EdgeInsets.symmetric(vertical: 0), // Adjust vertical padding here
-
-          // contentPadding: EdgeInsets.symmetric(vertical: 15, horizontal: 5),
+          contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
           suffixIcon: SufixIcon != null ? Icon(SufixIcon) : null,
+          prefixIcon: PrefixIcon != null ? Icon(PrefixIcon) : null,
           labelText: labelText,
-          labelStyle: labelStyle,
+          labelStyle: AppTextstyle.blacksmall ?? labelStyle,
           hintText: hintText,
           enabledBorder: const UnderlineInputBorder(
             borderSide: BorderSide(
-                color: Colors.orange,
-                width: 1), // Bottom border color when not focused
+              color: Colors.orange,
+              width: 1, // Bottom border color when not focused
+            ),
           ),
           focusedBorder: const UnderlineInputBorder(
             borderSide: BorderSide(
-                color: Colors.orange,
-                width: 1), // Bottom border color when focused
+              color: Colors.orange,
+              width: 1, // Bottom border color when focused
+            ),
           ),
           border: const UnderlineInputBorder(
             borderSide: BorderSide(
-                color: Colors.orange, width: 1), // Default bottom border color
+              color: Colors.orange, width: 1, // Default bottom border color
+            ),
           ),
         ),
-        validator:
-            validator, // Apply the custom validation logic passed to the widget
+        validator: validator, // Apply the custom validation logic passed to the widget
       ),
     );
   }
@@ -1090,3 +1108,552 @@ class _DynamicSearchBarState extends State<DynamicSearchBar> {
     );
   }
 }
+
+
+class ScheduledCallCard extends StatelessWidget {
+  final String initial;
+  final String name;
+  final String role;
+  final String date;
+  final String time;
+  final List<dynamic> participants;
+  final VoidCallback onStartCall;
+  final VoidCallback onCancelCall;
+
+  const ScheduledCallCard({
+    Key? key,
+    required this.initial,
+    required this.name,
+    required this.role,
+    required this.date,
+    required this.time,
+    required this.participants,
+    required this.onStartCall,
+    required this.onCancelCall,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final h = MediaQuery.of(context).size.height;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                CircleAvatar(
+                  backgroundColor: kPrimaryColor,
+                  radius: h * 0.04,
+                  child: Text(
+                    initial,
+                    style: AppTextstyle.whitemidlarge,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        role,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        '$date, $time',
+                        style: const TextStyle(
+                            fontSize: 14, color: Colors.black87),
+                      ),
+                      const SizedBox(height: 5),
+                      // Overlapping Participants Avatar List
+                      _buildParticipantsAvatars(participants, context),
+                      const SizedBox(height: 10),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          TextButton.icon(
+                            icon: const Icon(Icons.video_call_sharp,
+                                color: kPrimaryColor),
+                            label: Text(
+                              'Start call',
+                              style: AppTextstyle.primarysmall,
+                            ),
+                            onPressed: onStartCall,
+                          ),
+                          TextButton.icon(
+                            icon: const Icon(Icons.cancel, color: Colors.red),
+                            label: const Text(
+                              'Cancel call',
+                              style: TextStyle(color: Colors.red),
+                            ),
+                            onPressed: onCancelCall,
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Function to create overlapping participant avatars
+  Widget _buildParticipantsAvatars(List<dynamic> participants, BuildContext context) {
+    final displayLimit = 3; // Show up to 3 participants directly
+    List<Widget> avatarWidgets = [];
+
+    for (int i = 0; i < participants.length && i < displayLimit; i++) {
+      avatarWidgets.add(Positioned(
+        left: i * 25, // Adjust the overlap spacing
+        child: GestureDetector(
+          onTap: () {
+            // Show popup near avatar
+            _showParticipantPopup(participants[i] as String, context);
+          },
+          child: CircleAvatar(
+            radius: 20,
+            backgroundColor: Colors.purple.shade200,
+            child: Text(
+              participants[i].substring(0, 1), // Display the initial
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      ));
+    }
+
+    if (participants.length > displayLimit) {
+      avatarWidgets.add(Positioned(
+        left: displayLimit * 25, // Adjust overlap spacing for the "+N" circle
+        child: GestureDetector(
+          onTap: () {
+            _showMoreParticipantsPopup(
+                participants.skip(displayLimit).toList(), context);
+          },
+          child: CircleAvatar(
+            radius: 20,
+            backgroundColor: Colors.purple.shade100,
+            child: Text(
+              '+${participants.length - displayLimit}',
+              style: const TextStyle(color: Colors.black),
+            ),
+          ),
+        ),
+      ));
+    }
+
+    return Container(
+        height: 40, // Adjust height to fit your design
+        width: (displayLimit * 25) + 40,
+        child: Stack(children: avatarWidgets));
+  }
+
+  // Function to show a popup with participant name near avatar
+  void _showParticipantPopup(String participant, BuildContext context) {
+    final RenderBox overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+
+    // Ensure the context is directly associated with a RenderBox
+    final RenderBox box = context.findRenderObject() as RenderBox;
+
+    if (box is RenderBox) {
+      final Offset position = box.localToGlobal(Offset.zero, ancestor: overlay);
+
+      Get.dialog(
+        Positioned(
+          top: position.dy - 50, // Adjust popup position as necessary
+          left: position.dx + 30,
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+              child: Text(participant, style: TextStyle(fontSize: 16)),
+            ),
+          ),
+        ),
+      );
+    } else {
+      // Fallback in case the context is not found as expected
+      Get.snackbar('Error', 'Could not determine the position for the popup.');
+    }
+  }
+
+  // Function to show a popup with extra participants
+  void _showMoreParticipantsPopup(
+      List<dynamic> extraParticipants, BuildContext context) {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Additional Participants'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: extraParticipants.map((participant) {
+            return ListTile(
+              title: Text(participant as String),
+            );
+          }).toList(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Get.back();
+            },
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+
+
+class AvailabilityScheduleCard extends StatelessWidget {
+  final String sessionType;
+  final String? sessionSubType;
+  final String? Heading;
+  final List<Map<String, dynamic>> availableDates; // List of dates and times
+  final VoidCallback? onEditTap; // Optional callback for "Edit" action
+  final VoidCallback? onViewAllTap; // Optional callback for "View All" action
+
+  const AvailabilityScheduleCard({
+    Key? key,
+    required this.sessionType,
+    this.Heading,
+    this.sessionSubType,
+    required this.availableDates,
+    this.onEditTap,
+    this.onViewAllTap,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final h = MediaQuery.of(context).size.height;
+    final w = MediaQuery.of(context).size.width;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: h / 90),
+        Container(
+          height: h / 20,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            gradient: LinearGradient(
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
+              colors: [
+                Colors.purple.shade50,
+                Colors.white,
+              ],
+            ),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                sessionSubType ?? "", // Use the session subtype or empty string
+                style: AppTextstyle.black17normal,
+              ),
+              // Conditionally show "View All" if `onViewAllTap` is provided
+              if (onViewAllTap != null)
+                GestureDetector(
+                  onTap: onViewAllTap,
+                  child: Text('View All', style: AppTextstyle.greysmallunderline),
+                ),
+            ],
+          ),
+        ),
+        SizedBox(height: h / 90),
+        Container(
+          padding: EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.1),
+                blurRadius: 10,
+                spreadRadius: 2,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 10),
+              // List of Available Dates and Times with a divider after each date
+              Column(
+                children: availableDates.map((date) {
+                  return Column(
+                    children: [
+                      _buildDateRow(
+                        date['date'],
+                        date['times'],
+                        onEditTap,
+                      ),
+                      if (availableDates.indexOf(date) != availableDates.length - 1)
+                        Divider(thickness: 1, color: Colors.grey.shade300),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Method to build each date row
+  Widget _buildDateRow(String date, List<String> times, VoidCallback? onEditTap) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                date,
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              GestureDetector(
+                onTap: onEditTap,
+                child: Text('Edit', style: TextStyle(color: Colors.grey, decoration: TextDecoration.underline)),
+              ),
+            ],
+          ),
+          SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 0,
+            children: times.map((time) {
+              return Chip(
+                label: Text(time, style: TextStyle(color: Colors.deepOrange)),
+                backgroundColor: Colors.white,
+                shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class WaliScheduleCard extends StatelessWidget {
+  final String sessionType;
+  final String sessionSubType;
+  final List<Map<String, dynamic>> availableDates; // List of dates and times
+  final VoidCallback? onEditTap; // Optional callback for "Edit" action
+  final VoidCallback? onViewAllTap; // Optional callback for "View All" action
+
+  const WaliScheduleCard({
+    Key? key,
+    required this.sessionType,
+    required this.sessionSubType,
+    required this.availableDates,
+    this.onEditTap,
+    this.onViewAllTap,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final h = MediaQuery.of(context).size.height;
+    final w = MediaQuery.of(context).size.width;
+
+    return Column(
+      children: [ Container(
+        height: h / 18,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(10),
+          gradient: LinearGradient(
+            begin: Alignment.centerLeft,
+            end: Alignment.centerRight,
+            colors: [
+              Colors.orange.shade50,
+              Colors.white,
+            ],
+          ),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              sessionSubType,
+              style: AppTextstyle.black17normal,
+            ),
+            if (onViewAllTap != null)
+              GestureDetector(
+                onTap: onViewAllTap,
+                child: Text('View All', style: AppTextstyle.greysmallunderline),
+              ),
+          ],
+        ),
+      ),
+        SizedBox(height: h/90),
+
+        Container(
+          padding: EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.1),
+                blurRadius: 10,
+                spreadRadius: 2,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Sub Session Type with View All
+
+              SizedBox(height: h/90),
+
+              // List of Available Dates and Times in the same container with a line after each date
+              Column(
+                children: availableDates.map((date) {
+                  return Column(
+                    children: [
+                      _buildDateRow(
+                        date['date'],
+                        date['times'],
+                        onEditTap,
+                      ),
+                      // Add a divider after each date row
+                      if (availableDates.indexOf(date) != availableDates.length - 1)
+                        Divider(thickness: 1, color: Colors.grey.shade300),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Method to build each date row without separation
+  Widget _buildDateRow(String date, List<String> times, VoidCallback? onEditTap) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Date and Edit Button
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                date,
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              GestureDetector(
+                onTap: onEditTap,
+                child: Text('Edit', style: TextStyle(color: Colors.grey, decoration: TextDecoration.underline)),
+              ),
+            ],
+          ),
+          SizedBox(height: 10),
+
+          // Times as Chips
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: times.map((time) {
+              return Chip(
+                label: Text(time, style: TextStyle(color: Colors.deepOrange)),
+                backgroundColor: Colors.white,
+                shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+// Create a reusable button widget
+// Reusable CustomButton widget with exact gradient and shape
+// Reusable CustomButton widget with exact gradient and shape
+class CustomButton extends StatelessWidget {
+  final String text;
+  final VoidCallback onTap;
+  final double height;
+  final double width;
+  final TextStyle textStyle;
+
+  const CustomButton({
+    Key? key,
+    required this.text,
+    required this.onTap,
+    required this.height,
+    required this.width,
+    required this.textStyle,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Center(
+        child: Container(
+          height: height,
+          width: width,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF712C91), Color(0xFF9B1E59), Color(0xFF562E72)], // Updated to match second image
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+            ),
+            borderRadius: BorderRadius.circular(15), // Slightly rounded corners
+          ),
+          child: Center(
+            child: Text(text, style: textStyle),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+

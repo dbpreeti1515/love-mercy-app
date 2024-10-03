@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/ImmamScreens/ProfileCreation/ImmamProfileCreation.dart';
 import 'package:inloveandmercy/app/modules/forgotpassword/views/forgotpassword_view.dart';
 import 'package:inloveandmercy/app/utils/AppColour.dart';
 
@@ -10,6 +11,7 @@ import '../../../utils/appStyle.dart';
 import '../../../utils/applanguage.dart';
 import '../../PrivacyPolicy/views/privacy_policy_view.dart';
 import '../../otpinputscrenn/views/otpinputscrenn_view.dart';
+import '../../profileCreationScreen/views/profile_creation_screen_view.dart';
 import '../controllers/usersigninscreen_controller.dart';
 
 class UsersigninscreenView extends GetView<UsersigninscreenController> {
@@ -130,13 +132,16 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
                           AppButtonlarge(
                             text: AppLanguage.signinbuttion[AppLanguage.language],
                             onPress: () {
-                              if (_formKey.currentState!.validate()
-                                 ) {
-                                print("Form is valid, proceed with signup.");
-                                Get.toNamed('/profile-creation-screen');
+                              if (_formKey.currentState!.validate()) {
+                                // Form is valid, proceed with navigation
+                                print("Form is valid, proceed with signin.");
+                                if (userType == 'Imam') {
+                                  Get.to(ImmamProfileCreationScreen());
+                                } else if (userType == 'User') {
+                                  Get.to(ProfileCreationScreenView());
+                                }
                               } else {
-                                // Show a message to accept terms and conditions
-                                print("Please accept the terms and conditions.");
+                                print("Form validation failed.");
                               }
                             },
                             style: AppTextstyle.whitemid,

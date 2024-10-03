@@ -79,7 +79,7 @@ class _CustomNavigationBarState extends State<CustomNavigationBar> {
         items: <Widget>[
           SvgPicture.asset(_selectedIndex != 0 ? Appimages.home : Appimages.homeactive, height: 30),
           SvgPicture.asset(_selectedIndex != 1 ? Appimages.search : Appimages.searchactive, height: 30),
-          SvgPicture.asset(_selectedIndex != 2 ? Appimages.chat : Appimages.chatactive, height: 30),
+          SvgPicture.asset(_selectedIndex != 2 ? Appimages.vcallmeetinactive : Appimages.vcallmeetactive, height: 30),
           SvgPicture.asset(_selectedIndex != 3 ? Appimages.imamm : Appimages.imammactive, height: 30),
         ],
         onTap: (index) {

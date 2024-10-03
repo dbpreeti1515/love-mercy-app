@@ -48,6 +48,11 @@ dependencies:
   swipe_cards: any
   country_list_pick: any
   country_picker: any
+  timezone_dropdown: any
+  timezone_button_dropdown: any
+  table_calendar: any
+  flutter_time_picker_spinner: any
+#  zego_uikit_prebuilt_call: ^4.16.2
 
 
 dev_dependencies:

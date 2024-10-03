@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 
+import '../../waliCall/needaWali.dart';
+
 class ImammProfileDetailScreenView extends GetView<ImammProfileDetailScreenController> {
   const ImammProfileDetailScreenView({super.key});
 
@@ -67,22 +69,26 @@ class ImammProfileDetailScreenView extends GetView<ImammProfileDetailScreenContr
                 'Assistance with Wali services for marriage proposals and discussions.',
                 buttonText: 'Request Now',
                 onPressed: () {
-                  // Handle request now action
+                  Get.to(() => waliRequest(requestType: 'Wali'));  // Pass "wali" as the request type
                 },
               ),
               const SizedBox(height: 10),
-              _buildServiceCardWithMultipleButtons(
-                title: 'Premarital Consultation',
-                description:
-                'Guidance sessions for couples preparing for marriage.',
-                buttonText: '30 Minutes - \$30',
-                secondButtonText: '50 Minutes - \$50',
-                onFirstButtonPressed: () {
-                  // Handle consultation booking for 30 minutes
+              InkWell(onTap: (){
+                Get.to(() => waliRequest(requestType: 'Premarital'));  // Pass "premarital" as the request type
                 },
-                onSecondButtonPressed: () {
-                  // Handle consultation booking for 50 minutes
-                },
+                child: _buildServiceCardWithMultipleButtons(
+                  title: 'Premarital Consultation',
+                  description:
+                  'Guidance sessions for couples preparing for marriage.',
+                  buttonText: '30 Minutes - \$30',
+                  secondButtonText: '50 Minutes - \$50',
+                  onFirstButtonPressed: () {
+                    // Handle consultation booking for 30 minutes
+                  },
+                  onSecondButtonPressed: () {
+                    // Handle consultation booking for 50 minutes
+                  },
+                ),
               ),
             ],
           ),
