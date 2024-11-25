@@ -65,13 +65,12 @@ class _GetStartViewState extends State<GetStartView>
     final double w = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      backgroundColor: Colors.white, // Optional: Background color
+      // backgroundColor: Colors.white, // Optional: Background color
       body: Stack(
         children: [
-          Positioned.fill(
-            child: Image.asset(
-              Appimages.background, // Replace with your background image path
-              fit: BoxFit.cover, // Makes sure the image covers the entire screen
+          Container(
+            decoration: BoxDecoration(
+              image: DecorationImage(image: AssetImage(Appimages.background),fit: BoxFit.fill)
             ),
           ),
           Center(

@@ -38,8 +38,8 @@ class ImammProfileDetailScreenView extends GetView<ImammProfileDetailScreenContr
                 children: [
                   CircleAvatar(
                     radius: height * 0.05,
-                    backgroundImage: imamData['profilePictureUrl'] != null && imamData['profilePictureUrl'].isNotEmpty
-                        ? NetworkImage(imamData['profilePictureUrl'])
+                    backgroundImage: imamData['profileImageUrl'] != null && imamData['profileImageUrl'].isNotEmpty
+                        ? NetworkImage(imamData['profileImageUrl'])
                         : AssetImage(Appimages.ImammProfile) as ImageProvider,
                   ),
                   const SizedBox(width: 10),
@@ -79,20 +79,25 @@ class ImammProfileDetailScreenView extends GetView<ImammProfileDetailScreenContr
 
               // Service Cards based on provided services
               if (imamData['offersWaliService'] == true)
-                _buildServiceCard(
-                  title: 'Need a Wali',
-                  description: 'Assistance with Wali services for marriage proposals and discussions.',
-                  buttonText: 'Request Now',
-                  onPressed: () {
-                    Get.to(() => waliRequest(requestType: 'Wali',imamData: imamData));
-                  },
+                InkWell(onTap: (){
+                  Get.to(() => waliRequest(requestType: 'Wali',imamData: imamData));
+
+                },
+                  child: _buildServiceCard(
+                    title: 'Need a Wali',
+                    description: 'Assistance with Wali services for marriage proposals and discussions.',
+                    buttonText: 'Request Now',
+                    onPressed: () {
+                      Get.to(() => waliRequest(requestType: 'Wali',imamData: imamData));
+                    },
+                  ),
                 ),
               const SizedBox(height: 10),
 
               if (imamData['offersPremaritalConsultations'] == true)
                 InkWell(
                   onTap: () {
-                    Get.to(() => waliRequest(requestType: 'Premarital',imamData: imamData,));
+                    Get.to(() => waliRequest(requestType: 'Premarital Consultation',imamData: imamData,));
                   },
                   child: _buildServiceCardWithMultipleButtons(
                     width: width,
@@ -102,9 +107,13 @@ class ImammProfileDetailScreenView extends GetView<ImammProfileDetailScreenContr
                     buttonText: '30 Minutes - \$30',
                     secondButtonText: '50 Minutes - \$50',
                     onFirstButtonPressed: () {
+                      Get.to(() => waliRequest(requestType: 'Premarital Consultation',imamData: imamData,));
+
                       // Handle consultation booking for 30 minutes
                     },
                     onSecondButtonPressed: () {
+                      Get.to(() => waliRequest(requestType: 'Premarital Consultation',imamData: imamData,));
+
                       // Handle consultation booking for 50 minutes
                     },
                   ),

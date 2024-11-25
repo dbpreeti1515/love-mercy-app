@@ -12,6 +12,7 @@ class VerifyMobileScreenController extends GetxController {
   final resendCodeTime = 30.obs; // Countdown time (in seconds)
   final isResendEnabled = false.obs; // Controls whether the "Resend Code" is enabled
   late Timer _timer;
+  final focusNodes = List.generate(4, (_) => FocusNode()); // Add this line
 
   @override
   void onInit() {

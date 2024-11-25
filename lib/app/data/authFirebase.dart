@@ -5,12 +5,14 @@ import 'package:get/get.dart';
 import '../modules/otpinputscrenn/views/otpinputscrenn_view.dart';
 import 'Model/ImmamModel.dart';
 import 'Model/userSignupModel.dart';
+int? _resendToken; // Store the resend token here
 
 class SignupService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   String? _verificationId;
+  String? contactNumber;
   var isLoading = false.obs; // Observable to control loading overlay
 
   Future<void> signUpUser({
@@ -54,9 +56,18 @@ class SignupService {
         },
         verificationFailed: (FirebaseAuthException e) {
           print('Phone number verification failed: ${e.message}');
+          Get.snackbar(
+            "Invalid Phone Number",
+            "The phone number entered is invalid. Please enter a valid phone number in E.164 format.",
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+            snackPosition: SnackPosition.BOTTOM,
+          );
         },
         codeSent: (String verificationId, int? resendToken) {
-          Get.to(() => OtpinputscrennView(), arguments: {
+          verificationId = verificationId; // Save verification ID
+          _resendToken = resendToken; // Save resend token
+          Get.off(() => OtpinputscrennView(), arguments: {
             'name': name,
             'email': email,
             'contactNumber': contactNumber,
@@ -66,8 +77,10 @@ class SignupService {
           });
           print('Verification ID stored: $verificationId');
         },
-        codeAutoRetrievalTimeout: (String verificationId) {
+        codeAutoRetrievalTimeout: (String verificationId,) {
           _verificationId = verificationId;
+          // _resendToken = resendToken; // Save resend token
+
         },
       );
     } on FirebaseAuthException catch (e) {
@@ -121,6 +134,8 @@ class SignupService {
           email: email,
           contactNumber: contactNumber,
           userType: userType,
+          status: 'active',
+          profileStatus: 'Incomplete'
           // Add other Imam-specific fields here if needed
         );
         await saveUserData(newUser);
@@ -131,7 +146,8 @@ class SignupService {
           email: email,
           contactNumber: contactNumber,
           userType: userType,
-          status: 'Not verify',
+          govt_Idstatus: 'Not verify',
+          profileStatus: 'Incomplete'
         );
         await saveUserData(newUser);
       }
@@ -175,6 +191,60 @@ class SignupService {
     }
   }
 
+  Future<void> resendOtp(String contactNumber) async {
+    try {
+      isLoading.value = true; // Show loading overlay
+      print("Resending OTP for number: $contactNumber");
+
+      await _auth.verifyPhoneNumber(
+        phoneNumber: contactNumber!,
+        timeout: const Duration(seconds: 60),
+        forceResendingToken: _resendToken, // Use the stored resend token
+        verificationCompleted: (PhoneAuthCredential credential) async {
+          print("Phone number automatically verified.");
+        },
+        verificationFailed: (FirebaseAuthException e) {
+          print('Phone number verification failed: ${e.message}');
+          Get.snackbar(
+            'Verification Error',
+            'Failed to resend OTP. ${e.message}',
+            backgroundColor: Colors.red,
+            colorText: Colors.white,
+            snackPosition: SnackPosition.BOTTOM,
+          );
+        },
+        codeSent: (String verificationId, int? newResendToken) {
+          _verificationId = verificationId; // Update verification ID
+          _resendToken = newResendToken; // Update resend token
+          print('New Verification ID stored: $verificationId');
+          print('New Resend Token stored: $newResendToken');
+
+          Get.snackbar(
+            'OTP Resent',
+            'A new OTP has been sent to your phone number.',
+            snackPosition: SnackPosition.BOTTOM,
+            backgroundColor: Colors.green,
+            colorText: Colors.white,
+          );
+        },
+        codeAutoRetrievalTimeout: (String verificationId) {
+          _verificationId = verificationId;
+          print("Auto retrieval timeout. Verification ID: $verificationId");
+        },
+      );
+    } catch (e) {
+      print("Error in resendOtp: $e");
+      Get.snackbar(
+        'Error',
+        'Failed to resend OTP. Please try again later.',
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false; // Hide loading overlay
+    }
+  }
 
   // Function to save user data based on userType
   Future<void> saveUserData(dynamic user) async {

@@ -19,12 +19,14 @@ class ImmamProfileCreationScreen extends GetView<ImmamProfileController> {
 
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      appBar: AppBar(
+      appBar: AppBar(centerTitle: true,
         title: Text('Profile Creation', style: AppTextstyle.whitemid),
         backgroundColor: kPrimaryColor,
         leading: IconButton(
-          onPressed: () {},
-          icon: Icon(Icons.person, color: Colors.white),
+          onPressed: () {
+            Get.back();
+          },
+          icon: Icon(Icons.arrow_back_ios, color: Colors.white),
         ),
       ),
       body: Stack(

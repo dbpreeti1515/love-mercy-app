@@ -222,7 +222,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.MY_SUBCRIPTION_SCREEN,
-      page: () => const MySubcriptionScreenView(),
+      page: () =>  MySubcriptionScreenView(),
       binding: MySubcriptionScreenBinding(),
     ),
   ];

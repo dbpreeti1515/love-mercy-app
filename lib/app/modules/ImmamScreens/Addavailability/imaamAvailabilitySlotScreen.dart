@@ -21,7 +21,7 @@ class ImaamAvailabilityScreen extends StatelessWidget {
     final w = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppBar(centerTitle: true,
         title: Text("My Availability", style: AppTextstyle.whitemidlarge),
         backgroundColor: kPrimaryColor,
         leading: IconButton(

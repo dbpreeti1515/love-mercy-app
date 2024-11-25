@@ -10,7 +10,7 @@ class NotificationSettings extends GetView<NotificationSettingController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppBar(centerTitle: true,
         title: Text('Notifications', style: AppTextstyle.whitelarge),
         backgroundColor: kPrimaryColor, // Match the purple color in the image
         leading: IconButton(

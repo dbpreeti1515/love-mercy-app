@@ -10,6 +10,7 @@ import 'package:inloveandmercy/app/modules/disclaimerscreen/views/disclaimerscre
 import 'package:inloveandmercy/app/utils/appColour.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
 import '../../../data/authFirebase.dart';
 import '../../../utils/AppWidgets.dart';
 import '../../acceptableuserpolicyscreen/views/acceptableuserpolicyscreen_view.dart';
@@ -23,13 +24,15 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
   final TextEditingController emailController = TextEditingController();
   final TextEditingController contactController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-  final TextEditingController confirmPasswordController = TextEditingController();
+  final TextEditingController confirmPasswordController =
+      TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
   final SignupService _signupService = SignupService();
 
-  final String userType = Get.arguments != null && Get.arguments['userType'] != null
-      ? Get.arguments['userType']
-      : 'User';
+  final String userType =
+      Get.arguments != null && Get.arguments['userType'] != null
+          ? Get.arguments['userType']
+          : 'User';
 
   @override
   Widget build(BuildContext context) {
@@ -88,11 +91,20 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                           SizedBox(height: 30),
                           CustomTextField(
                             hintText: 'Name',
+                            maxlength: 25,
+
                             icon: Icons.person,
                             controller: nameController,
                             validator: (value) {
-                              if (value == null || value.isEmpty) return 'Please enter your name';
+                              if (value == null || value.isEmpty)
+                                return 'Please enter your name';
                               return null;
+                            },
+                            onchanged: (value) {
+                              // Clear validation error as user types
+                              if (_formKey.currentState != null) {
+                                _formKey.currentState!.validate();
+                              }
                             },
                           ),
                           SizedBox(height: 20),
@@ -101,21 +113,63 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                             icon: Icons.email,
                             controller: emailController,
                             validator: (value) {
-                              if (value == null || value.isEmpty) return 'Please enter your email address';
-                              if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) return 'Please enter a valid email address';
+                              if (value == null || value.isEmpty)
+                                return 'Please enter your email address';
+                              if (!RegExp(r'^[^@]+@[^@]+\.[^@]+')
+                                  .hasMatch(value))
+                                return 'Please enter a valid email address';
                               return null;
+                            },
+                            onchanged: (value) {
+                              // Clear validation error as user types
+                              if (_formKey.currentState != null) {
+                                _formKey.currentState!.validate();
+                              }
                             },
                           ),
                           SizedBox(height: 20),
-                          CustomTextField(
-                            hintText: 'Contact Number',
-                            icon: Icons.phone,
-                            controller: contactController,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) return 'Please enter your contact number';
-                              return null;
+                          IntlPhoneField(
+                            // controller: contactController, // Bind the controller
+                            style: TextStyle(color: kblackColor),
+                            dropdownTextStyle: TextStyle(color: kPrimaryColor),
+                            showCountryFlag: false,
+                            keyboardType: TextInputType.phone,
+                            decoration: InputDecoration(
+
+                              // labelText: 'Enter Phone No.',
+                              labelStyle: TextStyle(color: kPrimaryColor),
+                              border: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: kPrimaryColor, width: 2),
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: kPrimaryColor, width: 2),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: kPrimaryColor, width: 2),
+                              ),
+                              errorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: Colors.red, width: 2),
+                              ),
+                              focusedErrorBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(10),
+                                borderSide: BorderSide(color: Colors.red, width: 2),
+                              ),
+                            ),
+                            initialCountryCode: 'IN',
+                            onChanged: (phone) {
+                              contactController.text = phone.completeNumber; // Update controller text
+                              print(phone.completeNumber);
+                              print(contactController);
+
                             },
                           ),
+
+
+
                           SizedBox(height: 20),
                           CustomTextField(
                             hintText: 'Password',
@@ -125,6 +179,12 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                             validator: (value) {
                               return validatePassword(value);
                             },
+                            onchanged: (value) {
+                              // Clear validation error as user types
+                              if (_formKey.currentState != null) {
+                                _formKey.currentState!.validate();
+                              }
+                            },
                           ),
                           SizedBox(height: 20),
                           CustomTextField(
@@ -133,9 +193,17 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                             obscureText: true,
                             controller: confirmPasswordController,
                             validator: (value) {
-                              if (value == null || value.isEmpty) return 'Please confirm your password';
-                              if (value != passwordController.text) return 'Passwords do not match';
+                              if (value == null || value.isEmpty)
+                                return 'Please confirm your password';
+                              if (value != passwordController.text)
+                                return 'Passwords do not match';
                               return null;
+                            },
+                            onchanged: (value) {
+                              // Clear validation error as user types
+                              if (_formKey.currentState != null) {
+                                _formKey.currentState!.validate();
+                              }
                             },
                           ),
                           SizedBox(height: 20),
@@ -144,7 +212,8 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                               children: [
                                 Checkbox(
                                   value: controller.termsAccepted.value,
-                                  onChanged: (value) => controller.toggleTermsAccepted(),
+                                  onChanged: (value) =>
+                                      controller.toggleTermsAccepted(),
                                   activeColor: kPrimaryColor,
                                   checkColor: Colors.white,
                                 ),
@@ -157,15 +226,24 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                         TextSpan(
                                           text: 'Terms & Conditions',
                                           style: TextStyle(
-                                              color: AppColor.lightpurple, fontWeight: FontWeight.bold),
-                                          recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => TermsandconditionsView()),
+                                              color: AppColor.lightpurple,
+                                              fontWeight: FontWeight.bold),
+                                          recognizer: TapGestureRecognizer()
+                                            ..onTap = () => Get.to(
+                                                () => TermsandconditionsView()),
                                         ),
-                                        TextSpan(text: ' and ', style: TextStyle(color: Colors.grey)),
+                                        TextSpan(
+                                            text: ' and ',
+                                            style:
+                                                TextStyle(color: Colors.grey)),
                                         TextSpan(
                                           text: 'Privacy Policy.',
                                           style: TextStyle(
-                                              color: AppColor.lightpurple, fontWeight: FontWeight.bold),
-                                          recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => PrivacyPolicyView()),
+                                              color: AppColor.lightpurple,
+                                              fontWeight: FontWeight.bold),
+                                          recognizer: TapGestureRecognizer()
+                                            ..onTap = () => Get.to(
+                                                () => PrivacyPolicyView()),
                                         ),
                                       ],
                                     ),
@@ -180,7 +258,8 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                               children: [
                                 Checkbox(
                                   value: controller.privacyPolicyAccepted.value,
-                                  onChanged: (value) => controller.togglePrivacyAcceptedAccepted(),
+                                  onChanged: (value) => controller
+                                      .togglePrivacyAcceptedAccepted(),
                                   activeColor: kPrimaryColor,
                                   checkColor: Colors.white,
                                 ),
@@ -193,32 +272,47 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                         TextSpan(
                                           text: 'License agreement, ',
                                           style: TextStyle(
-                                              color: AppColor.lightpurple, fontWeight: FontWeight.bold),
-                                          recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => LicenseAgreementView()),
+                                              color: AppColor.lightpurple,
+                                              fontWeight: FontWeight.bold),
+                                          recognizer: TapGestureRecognizer()
+                                            ..onTap = () => Get.to(
+                                                () => LicenseAgreementView()),
                                         ),
                                         TextSpan(
                                           text: 'Return Policy, ',
                                           style: TextStyle(
-                                              color: AppColor.lightpurple, fontWeight: FontWeight.bold),
-                                          recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => ReturnPolicyView()),
+                                              color: AppColor.lightpurple,
+                                              fontWeight: FontWeight.bold),
+                                          recognizer: TapGestureRecognizer()
+                                            ..onTap = () => Get.to(
+                                                () => ReturnPolicyView()),
                                         ),
                                         TextSpan(
                                           text: 'Acceptable Use Policy, ',
                                           style: TextStyle(
-                                              color: AppColor.lightpurple, fontWeight: FontWeight.bold),
-                                          recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => AcceptableuserpolicyscreenView()),
+                                              color: AppColor.lightpurple,
+                                              fontWeight: FontWeight.bold),
+                                          recognizer: TapGestureRecognizer()
+                                            ..onTap = () => Get.to(() =>
+                                                AcceptableuserpolicyscreenView()),
                                         ),
                                         TextSpan(
                                           text: 'Consent cookie banner, ',
                                           style: TextStyle(
-                                              color: AppColor.lightpurple, fontWeight: FontWeight.bold),
-                                          recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => ConsentCookieBannerScreenView()),
+                                              color: AppColor.lightpurple,
+                                              fontWeight: FontWeight.bold),
+                                          recognizer: TapGestureRecognizer()
+                                            ..onTap = () => Get.to(() =>
+                                                ConsentCookieBannerScreenView()),
                                         ),
                                         TextSpan(
                                           text: 'Disclaimer',
                                           style: TextStyle(
-                                              color: AppColor.lightpurple, fontWeight: FontWeight.bold),
-                                          recognizer: TapGestureRecognizer()..onTap = () => Get.to(() => DisclaimerscreenView()),
+                                              color: AppColor.lightpurple,
+                                              fontWeight: FontWeight.bold),
+                                          recognizer: TapGestureRecognizer()
+                                            ..onTap = () => Get.to(
+                                                () => DisclaimerscreenView()),
                                         ),
                                       ],
                                     ),
@@ -232,7 +326,8 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                             text: 'Sign Up',
                             onPress: () async {
                               if (_formKey.currentState!.validate()) {
-                                if (!controller.termsAccepted.value || !controller.privacyPolicyAccepted.value) {
+                                if (!controller.termsAccepted.value ||
+                                    !controller.privacyPolicyAccepted.value) {
                                   Get.snackbar(
                                     "Terms and Conditions",
                                     "Please accept the terms and conditions to proceed",
@@ -240,8 +335,23 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                     colorText: Colors.white,
                                     snackPosition: SnackPosition.BOTTOM,
                                   );
+
+                                  final bool isEmailRegistered = await controller.checkIfEmailAlreadyRegistered(emailController.text);
+                                  if (isEmailRegistered) {
+                                    Get.snackbar(
+                                      "Email Already Registered",
+                                      "This email is already registered. Please sign in or use another email.",
+                                      backgroundColor: Colors.red,
+                                      colorText: Colors.white,
+                                      snackPosition: SnackPosition.BOTTOM,
+                                    );
+                                    return; // Exit if email is already registered
+                                  }
                                 } else {
                                   try {
+                                    controller.isLoading.value = true;
+                                    controller.checkIfEmailAlreadyRegistered(emailController.text);
+                                    controller.checkIfEmailExists(emailController.text);
                                     await _signupService.signUpUser(
                                       context: context,
                                       name: nameController.text,
@@ -251,16 +361,16 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                       userType: userType,
                                     );
 
-                                    // Get.to(
-                                    //       () => OtpinputscrennView(),
-                                    //   arguments: {
-                                    //     'name': nameController.text,
-                                    //     'email': emailController.text,
-                                    //     'contactNumber': contactController.text,
-                                    //     'password': passwordController.text,
-                                    //     'userType': userType,
-                                    //   },
-                                    // );
+                                    // await
+                              // Get.to(() => OtpinputscrennView(), arguments: {
+                              //   'name': nameController.text,
+                              //   'email': emailController.text,
+                              //   'contactNumber': contactController.text,
+                              //   'password': passwordController.text,
+                              //   'userType': userType,
+                              //   'verificationId': verificationid,
+                              // });
+
                                   } catch (e) {
                                     Get.snackbar(
                                       "Signup Error",
@@ -269,19 +379,24 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                       colorText: Colors.white,
                                       snackPosition: SnackPosition.BOTTOM,
                                     );
+                                  }finally{
+                                    controller.isLoading.value = false;
                                   }
                                 }
                               }
                             },
+
                           ),
                           SizedBox(height: h / 90),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text("Already a member?", style: AppTextstyle.blackmid),
+                              Text("Already a member?",
+                                  style: AppTextstyle.blackmid),
                               GestureDetector(
                                 onTap: () => Get.toNamed('/usersigninscreen'),
-                                child: Text(" Sign In", style: AppTextstyle.primarysmall),
+                                child: Text(" Sign In",
+                                    style: AppTextstyle.primarysmall),
                               ),
                             ],
                           ),
@@ -297,14 +412,16 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
           Obx(() {
             return controller.isLoading.value
                 ? Container(
-              color: Colors.black.withOpacity(0.5), // Slightly dark background
-              child: Center(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(kPrimaryColor),
-                  strokeWidth: 6,
-                ),
-              ),
-            )
+                    color: Colors.black
+                        .withOpacity(0.5), // Slightly dark background
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        valueColor:
+                            AlwaysStoppedAnimation<Color>(kPrimaryColor),
+                        strokeWidth: 6,
+                      ),
+                    ),
+                  )
                 : SizedBox.shrink();
           }),
         ],

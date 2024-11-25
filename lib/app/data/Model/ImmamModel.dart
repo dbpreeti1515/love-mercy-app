@@ -13,6 +13,8 @@ class ImamModel {
   bool offersPremaritalConsultations;
   bool offersWaliService;
   String? profilePictureUrl;
+  String? status;
+  String? profileStatus;
 
   ImamModel({
     this.uid,
@@ -29,6 +31,8 @@ class ImamModel {
     this.offersPremaritalConsultations = false,
     this.offersWaliService = false,
     this.profilePictureUrl,
+    this.status,
+    this.profileStatus
   });
 
   // Converts from a Map to an ImamModel object
@@ -48,6 +52,8 @@ class ImamModel {
       offersPremaritalConsultations: data['offersPremaritalConsultations'] ?? false,
       offersWaliService: data['offersWaliService'] ?? false,
       profilePictureUrl: data['profilePictureUrl'] ?? '',
+      status: data['status'] ?? '',
+      profileStatus: data['profileStatus'] ?? '',
     );
   }
 
@@ -67,6 +73,8 @@ class ImamModel {
       'offersPremaritalConsultations': offersPremaritalConsultations,
       'offersWaliService': offersWaliService,
       'profilePictureUrl': profilePictureUrl,
+      'status': status,
+      'profileStatus': profileStatus
     };
   }
 }

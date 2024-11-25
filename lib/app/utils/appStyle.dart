@@ -22,6 +22,13 @@ class AppTextstyle {
       color: kPrimaryColor,
     ),
   );
+  static final TextStyle WhiteMid24 = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.bold,
+      fontSize: 24, // Use dynamic font size
+      color: Colors.white,
+    ),
+  );
   static final TextStyle primaryMidlarge = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.bold,
@@ -43,6 +50,13 @@ class AppTextstyle {
       fontWeight: FontWeight.w600,
       fontSize: 16,
       color: kwhiteColor,
+    ),
+  );
+  static final TextStyle primarysmall16 = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w600,
+      fontSize: 16,
+      color: kPrimaryColor,
     ),
   );
 
@@ -101,6 +115,13 @@ class AppTextstyle {
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
       fontSize: 18,
+      color: kPrimaryColor,
+    ),
+  );
+  static final TextStyle primarysmall10 = GoogleFonts.roboto(
+    textStyle: TextStyle(
+      fontWeight: FontWeight.w600,
+      fontSize: 10,
       color: kPrimaryColor,
     ),
   );

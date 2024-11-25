@@ -14,7 +14,7 @@ class ProfileVerifyBadgeScreenController extends GetxController {
       isAvatarVisible.value = true; // Make the avatar visible
     });
     Future.delayed(const Duration(seconds: 4), () {
-    Get.to(() =>  CustomNavigationBar());
+    Get.offAll(() =>  CustomNavigationBar());
     });
   }
 }

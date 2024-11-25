@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:inloveandmercy/navbar.dart';
 
 import 'app/utils/AppWidgets.dart';
 import 'app/utils/appColour.dart';
@@ -14,6 +15,7 @@ class MatchPreferencesScreen extends StatefulWidget {
 
 class _MatchPreferencesScreenState extends State<MatchPreferencesScreen> {
   final controller = Get.put(MatchPreferencesController());
+  String searchQuery = '';  // Declare the search query variable
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +40,10 @@ class _MatchPreferencesScreenState extends State<MatchPreferencesScreen> {
               child: DynamicSearchBar(
                 hintOptions: ['Last Name', 'First Name', 'Profession', 'ProfileId'],
                 onChanged: (value) {
-                  // Handle search input
+                  // Store the search query in the variable
+                  setState(() {
+                    searchQuery = value;
+                  });
                   print("Search input: $value");
                 },
               ),
@@ -77,7 +82,7 @@ class _MatchPreferencesScreenState extends State<MatchPreferencesScreen> {
                 values: RangeValues(controller.minAgeRange.value, controller.maxAgeRange.value),
                 min: 18,
                 max: 60,
-                divisions: 42,
+                // divisions: ,
                 labels: RangeLabels(
                   'Min ${controller.minAgeRange.value.round()} yrs',
                   'Max ${controller.maxAgeRange.value.round()} yrs',
@@ -107,9 +112,9 @@ class _MatchPreferencesScreenState extends State<MatchPreferencesScreen> {
             Obx(
                   () => RangeSlider(
                 values: RangeValues(controller.minHeightRange.value, controller.maxHeightRange.value),
-                min: 4.0,
+                min: 1.0,
                 max: 6.5,
-                divisions: 25,
+                // divisions: 25,
                 labels: RangeLabels(
                   'Min ${controller.minHeightRange.value.toStringAsFixed(1)}"',
                   'Max ${controller.maxHeightRange.value.toStringAsFixed(1)}"',
@@ -179,6 +184,26 @@ class _MatchPreferencesScreenState extends State<MatchPreferencesScreen> {
             Center(
               child: ElevatedButton(
                 onPressed: () {
+                  Map<String, dynamic> partnerPreferences = {
+                    "minAge": controller.minAgeRange.value,
+                    "maxAge": controller.maxAgeRange.value,
+                    "minHeight": controller.minHeightRange.value,
+                    "maxHeight": controller.maxHeightRange.value,
+                    "selectedMaritalStatus": controller.selectedMaritalStatus,
+                    "selectedEducationStatus": controller.selectedEducationStatus,
+                    "countryOfResidence": controller.countryOfResidence.value,
+                    // "occupation": controller.occupation.text,
+                    "selectedBodyTypes": controller.selectedBodyTypes,
+                    "searchQuery": searchQuery,  // Add the search query to the partner preferences
+
+                    // "selectedEyesColor": controller.selectedEyesColor,
+                  };
+                  // Navigator.of(context).push(MaterialPageRoute(
+                  //   builder: (_) => CustomNavigationBar(initialIndex: 1,),
+                  // ));
+                  Get.to(CustomNavigationBar(initialIndex: 1,),arguments: partnerPreferences);
+
+
                   // Perform search or save action
                 },
                 style: ElevatedButton.styleFrom(

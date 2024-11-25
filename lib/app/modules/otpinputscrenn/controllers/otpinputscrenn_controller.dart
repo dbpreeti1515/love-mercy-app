@@ -2,10 +2,13 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../../data/authFirebase.dart';
+
 class OtpinputscrennController extends GetxController {
   // List of TextEditingControllers for OTP input
   List<TextEditingController> otpControllers = List.generate(6, (_) => TextEditingController());
   var isLoading = false.obs; // Loading indicator
+  final focusNodes = List.generate(6, (_) => FocusNode()); // Add this line
 
   // Timer-related variables
   final resendCodeTime = 30.obs; // Countdown time (in seconds)
@@ -59,4 +62,26 @@ class OtpinputscrennController extends GetxController {
     resendCodeTime.value = 30; // Reset the countdown to 30 seconds
     startTimer(); // Start the timer again
   }
+  // Future<void> resendOtp() async {
+  //   try {
+  //     isLoading.value = true;
+  //     // Call your service to resend OTP
+  //     print("Resending OTP...");
+  //     final response = await SignupService().resendOtp(contactNumber);
+  //
+  //     // Example: Call a service to resend OTP (replace with actual logic)
+  //     await SignupService.resendOtp(contactNumber);
+  //
+  //   } catch (e) {
+  //     Get.snackbar(
+  //       'Error',
+  //       'Failed to resend OTP. Please try again later.',
+  //       snackPosition: SnackPosition.BOTTOM,
+  //       backgroundColor: Colors.red,
+  //       colorText: Colors.white,
+  //     );
+  //   } finally {
+  //     isLoading.value = false;
+  //   }
+  // }
 }

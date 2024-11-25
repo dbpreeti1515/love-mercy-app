@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
@@ -9,7 +10,8 @@ import '../../../match_preference_screen.dart';
 import '../../data/Model/Profiles.dart';
 import '../../utils/appColour.dart';
 import '../../utils/appStyle.dart';
-import '../session Management/sessionManagement.dart';
+import '../session_Management/sessionManagement.dart';
+
 class SearchProfileVieww extends StatefulWidget {
   const SearchProfileVieww({super.key});
 
@@ -24,7 +26,18 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
   String currentUserGender = '';
   final SessionManager sessionManager = SessionManager();
   bool isLoading = true;
+  late Map<String, dynamic> partnerPreferences =
+      {}; // Initialize with an empty map
+  late String searchQuery = ''; // Declare searchQuery variable
+
   void resetProfileStack() {
+    // Get the partner preferences passed via arguments, if any
+    partnerPreferences = Get.arguments ??
+        {}; // Defaults to an empty map if no arguments are passed.
+    searchQuery = partnerPreferences['searchQuery'] ??
+        ''; // Get the search query from partnerPreferences
+
+    // Fetch profiles based on whether partnerPreferences are provided or not
     initializeSwipeItems(); // Reinitialize swipe items with the same profiles
   }
 
@@ -32,6 +45,8 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
   void initState() {
     super.initState();
     fetchCurrentUserGender();
+
+    resetProfileStack();
   }
 
   Future<void> fetchCurrentUserGender() async {
@@ -46,9 +61,19 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
           .get();
 
       if (userSnapshot.exists) {
-        currentUserGender = userSnapshot.data()?['gender'] ?? '';
+        // Fetch user data from Firestore
+        final userData = userSnapshot.data() as Map<String, dynamic>;
+
+        // Fetch gender from the user document
+        currentUserGender = userData['gender'] ?? '';
+
+        // Fetch passedIds to exclude specific profiles
+        List<String> passedIds = List<String>.from(userData['passedIds'] ?? []);
+        print("Passed IDs to exclude: $passedIds");
         print("Current User Gender: $currentUserGender");
-        await fetchProfiles();
+
+        // Pass the excluded passedIds to fetchProfiles function
+        await fetchProfiles(passedIds);
       } else {
         print("User document does not exist");
       }
@@ -57,21 +82,141 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
     }
   }
 
-  Future<void> fetchProfiles() async {
+
+
+  Future<void> fetchProfiles(List<String> passedIds) async {
     String preferredGender = currentUserGender == 'Male' ? 'Female' : 'Male';
+    partnerPreferences.remove('userId');
+    partnerPreferences.remove('userType');
 
     try {
-      final querySnapshot = await FirebaseFirestore.instance
-          .collection('users')
-          .where('gender', isEqualTo: preferredGender)
-          .get();
+      print("Partner Preferences: $partnerPreferences");
 
-      print("Fetched ${querySnapshot.docs.length} profiles");
+      bool hasValidPreferences = partnerPreferences != null &&
+          partnerPreferences.isNotEmpty &&
+          partnerPreferences is Map;
 
-      // Map Firestore data to Profile objects using the fromMap factory constructor
-      profiles = querySnapshot.docs
-          .map((doc) => Profile.fromMap(doc.data(), doc.id))
-          .toList();
+      List<Profile> profilesFromQueries = [];
+      if (searchQuery.isNotEmpty) {
+        final profilesBySearch =
+        await fetchProfilesBySearchQuery(searchQuery, preferredGender);
+        profilesFromQueries.addAll(profilesBySearch);
+        print("Profiles by Search Query: ${profilesBySearch.length}");
+      }
+
+      // Step 1: If preferences are empty or invalid, fetch all profiles
+      if (partnerPreferences == null || partnerPreferences.isEmpty) {
+        final allProfiles = await fetchAllProfiles(preferredGender,passedIds);
+        profilesFromQueries.addAll(allProfiles);
+        print("Fetched all profiles because no preferences were provided.");
+      } else {
+        // Step 2: Query based on Age Range (If Provided)
+        if (partnerPreferences['minAge'] != null &&
+            partnerPreferences['maxAge'] != null) {
+          final profilesByAge = await fetchProfilesByAge(
+            partnerPreferences['minAge'].toInt(), // Casting to int
+            partnerPreferences['maxAge'].toInt(), // Casting to int
+          );
+          profilesFromQueries.addAll(profilesByAge);
+          print("Profiles by Age Range: ${profilesByAge.length}");
+        } else {
+          print("No age range provided in preferences.");
+        }
+
+        // Step 3: Query based on Height Range (If Provided)
+        if (partnerPreferences['minHeight'] != null &&
+            partnerPreferences['maxHeight'] != null) {
+          final profilesByHeight = await fetchProfilesByHeight(
+              partnerPreferences['minHeight'], partnerPreferences['maxHeight']);
+          profilesFromQueries.addAll(profilesByHeight);
+          print("Profiles by Height Range: ${profilesByHeight.length}");
+        }
+
+        // Step 4: Query based on Marital Status (If Provided)
+        if (partnerPreferences['selectedMaritalStatus'] != null &&
+            partnerPreferences['selectedMaritalStatus'].isNotEmpty) {
+          final maritalStatuses = partnerPreferences[
+          'selectedMaritalStatus']; // Get selected marital statuses
+          for (var maritalStatus in maritalStatuses) {
+            final profilesByMaritalStatus = await fetchProfilesByMaritalStatus(
+                preferredGender, maritalStatus);
+            profilesFromQueries.addAll(profilesByMaritalStatus);
+            print(
+                "Profiles by Marital Status ($maritalStatus): ${profilesByMaritalStatus.length}");
+          }
+        }
+
+        // Step 5: Query based on Body Type (If Provided)
+        if (partnerPreferences['selectedBodyTypes'] != null &&
+            partnerPreferences['selectedBodyTypes'].isNotEmpty) {
+          final profilesByBodyType = await fetchProfilesByBodyType(
+              preferredGender, partnerPreferences['selectedBodyTypes']);
+          profilesFromQueries.addAll(profilesByBodyType);
+          print("Profiles by Body Type: ${profilesByBodyType.length}");
+        }
+
+        // Step 6: Query based on Eye Color (If Provided)
+        if (partnerPreferences['selectedEyesColor'] != null &&
+            partnerPreferences['selectedEyesColor'].isNotEmpty) {
+          final profilesByEyeColor = await fetchProfilesByEyeColor(
+              preferredGender, partnerPreferences['selectedEyesColor']);
+          profilesFromQueries.addAll(profilesByEyeColor);
+          print("Profiles by Eye Color: ${profilesByEyeColor.length}");
+        }
+
+        // Step 7: Query based on Country of Residence (If Provided)
+        if (partnerPreferences['countryOfResidence'] != null &&
+            partnerPreferences['countryOfResidence'].isNotEmpty) {
+          final profilesByCountry = await fetchProfilesByCountryOfResidence(
+              preferredGender, partnerPreferences['countryOfResidence']);
+          profilesFromQueries.addAll(profilesByCountry);
+          print(
+              "Profiles by Country of Residence: ${profilesByCountry.length}");
+        }
+
+        // Step 8: Query based on Occupation (If Provided)
+        if (partnerPreferences['occupation'] != null &&
+            partnerPreferences['occupation'].isNotEmpty) {
+          final occupationKeywords = partnerPreferences['occupation']
+          [0]; // assuming occupation is passed as a string
+          final profilesByOccupation = await fetchProfilesByOccupation(
+              preferredGender, occupationKeywords);
+          profilesFromQueries.addAll(profilesByOccupation);
+          print("Profiles by Occupation: ${profilesByOccupation.length}");
+        }
+
+        // Step 9: Query based on Education Status (If Provided)
+        if (partnerPreferences['selectedEducationStatus'] != null &&
+            partnerPreferences['selectedEducationStatus'].isNotEmpty) {
+          final educationStatus = partnerPreferences[
+          'selectedEducationStatus']; // Get selected education statuses
+          for (var education in educationStatus) {
+            final profilesByEducation =
+            await fetchProfilesByEducation(preferredGender, education);
+            profilesFromQueries.addAll(profilesByEducation);
+            print(
+                "Profiles by Education Status ($education): ${profilesByEducation.length}");
+          }
+        }
+      }
+
+      // Step 10: Combine and remove duplicates (Set will remove duplicates)
+      final uniqueProfiles = <Profile>{};
+      for (var profile in profilesFromQueries) {
+        // Exclude profiles with IDs that are in the passedIds list
+        if (!passedIds.contains(profile.userID)) {
+          uniqueProfiles.add(profile);
+        }
+      }
+
+      profiles = uniqueProfiles.toList();
+
+      if (profiles.isEmpty) {
+        print("No profiles found with the selected preferences.");
+      }
+
+      print("Total profiles fetched: ${profiles.length}");
+      // print(profiles); // Print final profiles list
 
       initializeSwipeItems();
     } catch (e) {
@@ -82,6 +227,225 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
       });
     }
   }
+
+  Future<List<Profile>> fetchAllProfiles(String gender, List<String> passedIds) async {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .where('gender', isEqualTo: gender)
+        .get();
+
+    List<Profile> profiles = querySnapshot.docs
+        .map((doc) => Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+        .toList();
+
+    // Filter out the profiles whose IDs are in passedIds
+    profiles = profiles.where((profile) => !passedIds.contains(profile.userID)).toList();
+
+    return profiles;
+  }
+
+
+  Future<List<Profile>> fetchProfilesByCountryOfResidence(
+      String gender, String countryOfResidence) async {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .where('gender', isEqualTo: gender)
+        .where('countryOfResidence', isEqualTo: countryOfResidence)
+        .get();
+
+    return querySnapshot.docs
+        .map((doc) =>
+            Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+        .toList();
+  }
+
+  Future<List<Profile>> fetchProfilesByOccupation(
+      String gender, String occupation) async {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .where('gender', isEqualTo: gender)
+        .get(); // No occupation filter at Firebase level
+
+    // Filter locally by checking if the occupation contains any of the keywords
+    List<Profile> profiles = querySnapshot.docs
+        .map((doc) =>
+            Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+        .where((profile) {
+      // If occupation contains any of the partner's occupation keywords
+      for (var keyword in occupation.split(' ')) {
+        if (profile.occupation.toLowerCase().contains(keyword.toLowerCase())) {
+          return true;
+        }
+      }
+      return false;
+    }).toList();
+
+    return profiles;
+  }
+
+  Future<List<Profile>> fetchProfilesByAge(int minAge, int maxAge) async {
+    final DateTime currentDate = DateTime.now();
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .where('age', isGreaterThanOrEqualTo: minAge)
+        .where('age', isLessThanOrEqualTo: maxAge)
+        .get();
+
+    return querySnapshot.docs
+        .map((doc) =>
+            Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+        .toList();
+  }
+
+  Future<List<Profile>> fetchProfilesByHeight(
+      double minHeight, double maxHeight) async {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .where('height', isGreaterThanOrEqualTo: minHeight)
+        .where('height', isLessThanOrEqualTo: maxHeight)
+        .get();
+
+    return querySnapshot.docs
+        .map((doc) =>
+            Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+        .toList();
+  }
+
+  Future<List<Profile>> fetchProfilesByMaritalStatus(
+      String gender, String maritalStatus) async {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .where('gender', isEqualTo: gender)
+        .where('maritalStatus', isEqualTo: maritalStatus)
+        .get();
+
+    return querySnapshot.docs
+        .map((doc) =>
+            Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+        .toList();
+  }
+
+  Future<List<Profile>> fetchProfilesByEducation(
+      String gender, String educationStatus) async {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .where('gender', isEqualTo: gender)
+        .where('education', isEqualTo: educationStatus)
+        .get();
+
+    return querySnapshot.docs
+        .map((doc) =>
+            Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+        .toList();
+  }
+
+  Future<List<Profile>> fetchProfilesByBodyType(
+      String gender, List<String> bodyTypes) async {
+    List<Profile> allProfiles = [];
+
+    // Loop through each selected body type and fetch profiles for each one
+    for (var bodyType in bodyTypes) {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('gender', isEqualTo: gender)
+          .where('bodyType',
+              isEqualTo: bodyType) // Query for each selected body type
+          .get();
+
+      // Add the profiles to the list
+      allProfiles.addAll(querySnapshot.docs
+          .map((doc) =>
+              Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+          .toList());
+    }
+
+    return allProfiles;
+  }
+
+  Future<List<Profile>> fetchProfilesByEyeColor(
+      String gender, List<String> selectedEyeColors) async {
+    List<Profile> allProfiles = [];
+
+    // Loop through each selected eye color and fetch profiles for each one
+    for (var eyeColor in selectedEyeColors) {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('gender', isEqualTo: gender)
+          .where('eyeColor',
+              isEqualTo: eyeColor) // Query for each selected eye color
+          .get();
+
+      // Add the profiles to the list
+      allProfiles.addAll(querySnapshot.docs
+          .map((doc) =>
+              Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+          .toList());
+    }
+
+    return allProfiles;
+  }
+
+  Future<List<Profile>> fetchProfilesBySearchQuery(
+      String searchQuery, String gender) async {
+    final querySnapshot = await FirebaseFirestore.instance
+        .collection('users')
+        .where('gender',
+            isEqualTo: gender) // Filter by gender (opposite gender)
+        .where('name', isGreaterThanOrEqualTo: searchQuery) // Search by name
+        .where('name',
+            isLessThanOrEqualTo:
+                '$searchQuery\uf8ff') // Range query for name matching
+        .get();
+
+    List<Profile> profiles = querySnapshot.docs
+        .map((doc) =>
+            Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+        .toList();
+
+    if (profiles.isEmpty) {
+      // If no profiles found by name, try searching in occupation or other fields
+      final querySnapshotOccupation = await FirebaseFirestore.instance
+          .collection('users')
+          .where('gender',
+              isEqualTo: gender) // Filter by gender (opposite gender)
+          .where('occupation',
+              isGreaterThanOrEqualTo: searchQuery) // Search by occupation
+          .where('occupation',
+              isLessThanOrEqualTo:
+                  '$searchQuery\uf8ff') // Range query for occupation matching
+          .get();
+
+      profiles = querySnapshotOccupation.docs
+          .map((doc) =>
+              Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+          .toList();
+    }
+
+    if (profiles.isEmpty) {
+      // If no profiles found by occupation, search by other fields like countryOfResidence
+      final querySnapshotCountry = await FirebaseFirestore.instance
+          .collection('users')
+          .where('gender',
+              isEqualTo: gender) // Filter by gender (opposite gender)
+          .where('countryOfResidence',
+              isGreaterThanOrEqualTo: searchQuery) // Search by country
+          .where('countryOfResidence',
+              isLessThanOrEqualTo:
+                  '$searchQuery\uf8ff') // Range query for country matching
+          .get();
+
+      profiles = querySnapshotCountry.docs
+          .map((doc) =>
+              Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+          .toList();
+    }
+
+    return profiles;
+  }
+
+  // profiles = querySnapshot.docs
+  //     .map((doc) => Profile.fromMap(doc.data(), doc.id))
+  //     .toList();
   Future<void> addToRecentViews(String viewedUserId) async {
     try {
       // Get the current user session
@@ -94,8 +458,13 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
       }
 
       // Update the recentViews array in the viewed user's document
-      await FirebaseFirestore.instance.collection('users').doc(viewedUserId).update({
-        'recentViews': FieldValue.arrayUnion([userId]) // Add the current user to the recent views of the viewed user
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(viewedUserId)
+          .update({
+        'recentViews': FieldValue.arrayUnion([
+          userId
+        ]) // Add the current user to the recent views of the viewed user
       });
 
       print("Added $userId to recent views of user $viewedUserId.");
@@ -103,6 +472,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
       print("Error adding to recent views: $e");
     }
   }
+
   Future<void> addToMatches(String swipedUserId) async {
     try {
       // Get the current user session to retrieve the userId
@@ -115,13 +485,41 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
       }
 
       // Add current user's ID to the swiped user's `matchedBy` array
-      await FirebaseFirestore.instance.collection('users').doc(swipedUserId).update({
-        'matchedBy': FieldValue.arrayUnion([userId]) // Add current user's ID to swiped user's matchedBy
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(swipedUserId)
+          .update({
+        'matchedBy': FieldValue.arrayUnion(
+            [userId]) // Add current user's ID to swiped user's matchedBy
       });
 
       print("Added $userId to $swipedUserId's matchedBy list.");
     } catch (e) {
       print("Error adding to matchedBy: $e");
+    }
+  }
+
+  Future<void> addToPassedProfiles(String viewedUserId) async {
+    try {
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      if (userId == null) {
+        print("Current user ID is null. Cannot add to passes.");
+        return;
+      }
+
+      // Add the viewed user's ID to the current user's 'passedIds' array
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(userId)
+          .update({
+        'passedIds': FieldValue.arrayUnion([viewedUserId]),  // Add the passed profile ID
+      });
+
+      print("Added $viewedUserId to $userId's passed profiles list.");
+    } catch (e) {
+      print("Error adding to passed profiles: $e");
     }
   }
 
@@ -136,6 +534,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
             addToMatches(profile.userID);
           },
           nopeAction: () {
+            addToPassedProfiles(profile.userID);
             print("Passed ${profile.name}");
           },
         ),
@@ -187,7 +586,8 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                        Container(height: height/1.8,
+                        Container(
+                          height: height / 1.8,
                           child: SwipeCards(
                             matchEngine: matchEngine,
                             itemBuilder: (BuildContext context, int index) {
@@ -205,7 +605,6 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                             fillSpace: true,
                           ),
                         ),
-
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -223,6 +622,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                         )
                       ]));
   }
+
   Future<void> navigateToUserProfile(dynamic profile) async {
     // Fetch the uid and check if it exists
     final userId = profile.userID;
@@ -233,6 +633,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
       print("Error: User ID is null.");
     }
   }
+
   Widget _buildActionButton(
       IconData icon, Color color, String label, VoidCallback onPressed) {
     return Column(
@@ -241,7 +642,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
           style: ElevatedButton.styleFrom(
             shape: const CircleBorder(),
             backgroundColor: Colors.white,
-            padding:  EdgeInsets.all(5),
+            padding: EdgeInsets.all(5),
             shadowColor: Colors.transparent,
           ),
           onPressed: onPressed,
@@ -279,13 +680,32 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: Image.asset(
+                child: profile.image.startsWith('http') || profile.image.startsWith('https')
+                    ? Image.network(
+                  profile.image,
+                  height: height / 2.0,
+                  width: width / 1.2,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    Icons.broken_image,
+                    size: 50,
+                    color: Colors.grey,
+                  ),
+                )
+                    : Image.asset(
                   profile.image,
                   height: height / 2.0,
                   width: width / 1.2,
                   fit: BoxFit.cover,
                 ),
               ),
+
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
@@ -312,20 +732,24 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Expanded(  // Wrap Column in Expanded
+                      Expanded(
+                        // Wrap Column in Expanded
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               '${profile.name}, ${profile.age} yrs',
                               style: AppTextstyle.whitemidlarge,
-                              maxLines: 1, // Limit name line to prevent overflow
-                              overflow: TextOverflow.ellipsis, // Handle text overflow
+                              maxLines:
+                                  1, // Limit name line to prevent overflow
+                              overflow:
+                                  TextOverflow.ellipsis, // Handle text overflow
                             ),
                             const SizedBox(height: 5),
                             Text(
                               profile.details,
-                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 14),
                               maxLines: 1, // Limit detail lines
                               overflow: TextOverflow.ellipsis,
                             ),
@@ -336,7 +760,8 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                       InkWell(
                         onTap: () async {
                           // Use the currently displayed profile for navigation
-                          final currentProfile = matchEngine.currentItem?.content as Profile?;
+                          final currentProfile =
+                              matchEngine.currentItem?.content as Profile?;
                           if (currentProfile != null) {
                             await navigateToUserProfile(currentProfile);
                           } else {
@@ -344,7 +769,8 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                           }
                         },
                         child: Container(
-                          padding: EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+                          padding:
+                              EdgeInsets.symmetric(vertical: 5, horizontal: 10),
                           decoration: BoxDecoration(
                             border: Border.all(color: Colors.white),
                           ),
@@ -357,8 +783,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                         ),
                       ),
                     ],
-                  )
-                  ,
+                  ),
                 ),
               ),
             ],

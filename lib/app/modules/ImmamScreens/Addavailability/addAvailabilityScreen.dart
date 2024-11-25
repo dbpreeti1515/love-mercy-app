@@ -7,7 +7,7 @@ import 'package:timezone_dropdown/timezone_dropdown.dart';
 import '../../../utils/AppColour.dart';
 import '../../../utils/AppWidgets.dart';
 import '../../../utils/appStyle.dart';
-import '../../session Management/sessionManagement.dart';
+import '../../session_Management/sessionManagement.dart';
 import '../../waliCall/needaWali.dart';
 
 class AddAvailabilityScreen extends GetView<AddAvailabilityController> {
@@ -210,6 +210,11 @@ class AddAvailabilityScreen extends GetView<AddAvailabilityController> {
             return SizedBox.shrink();
           }),
           SizedBox(height: h / 30),
+          AppTextNunito(text: "Select Time Zone:", style: AppTextstyle.blackmid),
+
+          _buildTimezoneDropdown(),
+          SizedBox(height: h / 30),
+
           // Add Slot Button
           Center(
             child: CustomButton(
@@ -224,6 +229,22 @@ class AddAvailabilityScreen extends GetView<AddAvailabilityController> {
       ),
     );
   }
+  Widget _buildTimezoneDropdown() {
+    return Row(
+      children: [
+        Expanded(
+          child: TimezoneDropdown(
+            hintText: 'Select Timezone',
+            // inputLineColor: Colors.orange,
+            onTimezoneSelected: (String timeZone) {
+              controller.selectedTimeZone.value = timeZone;
+            },
+          ),
+        )
+      ],
+    );
+  }
+
 }
 
 

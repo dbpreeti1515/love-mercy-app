@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 import 'package:intl/intl.dart';
 import '../../data/Model/Profiles.dart';
-import '../session Management/sessionManagement.dart';
+import '../session_Management/sessionManagement.dart';
 
 class RecentProfileController extends GetxController {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;

@@ -7,11 +7,13 @@ import 'package:inloveandmercy/app/modules/partner/PartnerPrefrence.dart';
 import 'package:inloveandmercy/app/modules/partner/PartnerPrefrenceController.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/notificationScreen.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'app/modules/MyScheduled/myScheduleCallScreen.dart';
 import 'app/modules/myMatchesScreen/views/my_matches_screen_view.dart';
 import 'app/modules/mySubcriptionScreen/views/my_subcription_screen_view.dart';
+import 'app/modules/mySubcriptionScreen/views/subcribedPlan.dart';
 import 'app/modules/profileCreationScreen/views/profile_creation_screen_view.dart';
-import 'app/modules/session Management/sessionManagement.dart';
+import 'app/modules/session_Management/sessionManagement.dart';
 
 class CustomDrawer extends StatefulWidget {
   @override
@@ -26,130 +28,157 @@ class _CustomDrawerState extends State<CustomDrawer> {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
 
-    return Drawer(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          // Drawer Header (Logo)
-          DrawerHeader(
-            decoration: const BoxDecoration(
-              color: Colors.white, // Adjust based on your app's color scheme
-            ),
-            child: Center( // Align logo at the center
-              child: Image.asset(
-                Appimages.meshgradient, // Your app logo or header image here
-                height: h / 5,  // Adjusted height
-                width: w / 1.5,
+    return Container(width: w/1.3,
+      child: Drawer(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            // Drawer Header (Logo)
+            DrawerHeader(
+              decoration: const BoxDecoration(
+                color: Colors.white, // Adjust based on your app's color scheme
+              ),
+              child: Center( // Align logo at the center
+                child: Image.asset(
+                  Appimages.meshgradient, // Your app logo or header image here
+                  height: h / 5,  // Adjusted height
+                  width: w / 1.5,
+                ),
               ),
             ),
-          ),
 
-          // Drawer Items
-          Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: <Widget>[
-                _buildDrawerItem(
-                  context,
-                  icon: SvgPicture.asset(Appimages.myMatches, height: 24), // Adjust icon size as needed
-                  text: 'My Matches',
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MyMatchesScreenView(), // For new matches
-                      ),
-                    );
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  icon: SvgPicture.asset(Appimages.partnerPreffrence, height: 24),
-                  text: 'Partner Preferences',
-                  onTap: () {
-                    // Navigate to Partner Preferences screen
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => PartnerprefrenceView(), // Navigate to Partner Preferences screen
-                      ),
-                    );
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  icon: SvgPicture.asset(Appimages.sheduleCalls, height: 24),
-                  text: 'My Scheduled Calls',
-                  onTap: () {
-                    Get.to(MyScheduleCallScreen());
-                    // Navigate to Scheduled Calls screen
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  icon: SvgPicture.asset(Appimages.notification, height: 24), // Corrected image for Notifications
-                  text: 'Notifications',
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => NotificationScreen(), // Navigate to Notifications
-                      ),
-                    );
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  icon: SvgPicture.asset(Appimages.editprofile, height: 24),
-                  text: 'Edit Profile',
-                  onTap: () {
-                    Get.to(ProfileCreationScreenView());
-                    // Get.toNamed('/profile-creation-screen');
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  icon: SvgPicture.asset(Appimages.privacyPolicy, height: 24),
-                  text: 'Privacy Policy',
-                  onTap: () {
-                    Get.toNamed('/privacy-policy');
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  icon: SvgPicture.asset(Appimages.AccountSetting, height: 24),
-                  text: 'Account Settings',
-                  onTap: () {
-                    Get.to(AccountSettings());
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  icon: SvgPicture.asset(Appimages.subcriptions, height: 24),
-                  text: 'My Subscription',
-                  onTap: () {
-                    // Navigate to Subscription screen
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => MySubcriptionScreenView(), // Navigate to Subscription screen
-                      ),
-                    );
-                  },
-                ),
-                _buildDrawerItem(
-                  context,
-                  icon: SvgPicture.asset(Appimages.logout, height: 24),
-                  text: 'Logout',
-                  onTap: () async{
-                    await _logout();
-                    // Get.toNamed('/usersigninscreen');
-                  },
-                ),
-              ],
+            // Drawer Items
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: <Widget>[
+                  _buildDrawerItem(
+                    context,
+                    icon: SvgPicture.asset(Appimages.myMatches, height: 24), // Adjust icon size as needed
+                    text: 'My Matches',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => MyMatchesScreenView(), // For new matches
+                        ),
+                      );
+                    },
+                  ),
+                  _buildDrawerItem(
+                    context,
+                    icon: SvgPicture.asset(Appimages.partnerPreffrence, height: 24),
+                    text: 'Partner Preferences',
+                    onTap: () {
+                      // Navigate to Partner Preferences screen
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => PartnerprefrenceView(), // Navigate to Partner Preferences screen
+                        ),
+                      );
+                    },
+                  ),
+                  _buildDrawerItem(
+                    context,
+                    icon: SvgPicture.asset(Appimages.sheduleCalls, height: 24),
+                    text: 'My Scheduled Calls',
+                    onTap: () {
+                      Get.to(MyScheduleCallScreen());
+                      // Navigate to Scheduled Calls screen
+                    },
+                  ),
+                  _buildDrawerItem(
+                    context,
+                    icon: SvgPicture.asset(Appimages.notification, height: 24), // Corrected image for Notifications
+                    text: 'Notifications',
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => NotificationScreen(), // Navigate to Notifications
+                        ),
+                      );
+                    },
+                  ),
+                  _buildDrawerItem(
+                    context,
+                    icon: SvgPicture.asset(Appimages.editprofile, height: 24),
+                    text: 'Edit Profile',
+                      onTap: () async {
+                        final sessionManager = SessionManager();
+                        final session = await sessionManager.getUserSession();
+
+                        final userId = session?['userId'] ?? '';
+                        final userType = session?['userType'] ?? '';
+
+                        if (userId.isNotEmpty) {
+                          print("Navigating to ProfileCreationScreenView with userId: $userId");
+
+                          Get.to(
+                                () => ProfileCreationScreenView(),
+                            arguments: {
+                              'userId': userId,
+                              'userType': userType,
+                            },
+                          );
+                        } else {
+                          print("Error: User ID is empty or session is null");
+                          Get.snackbar(
+                            "Error",
+                            "Failed to retrieve user session. Please log in again.",
+                            backgroundColor: Colors.red,
+                            colorText: Colors.white,
+                          );
+                        }
+                      },
+
+                  ),
+                  _buildDrawerItem(
+                    context,
+                    icon: SvgPicture.asset(Appimages.privacyPolicy, height: 24),
+                    text: 'Privacy Policy',
+                    onTap: () {
+                      Get.toNamed('/privacy-policy');
+                    },
+                  ),
+                  _buildDrawerItem(
+                    context,
+                    icon: SvgPicture.asset(Appimages.AccountSetting, height: 24),
+                    text: 'Account Settings',
+                    onTap: () {
+                      Get.to(AccountSettings());
+                    },
+                  ),
+                  _buildDrawerItem(
+                    context,
+                    icon: SvgPicture.asset(Appimages.subcriptions, height: 24),
+                    text: 'My Subscription',
+                    onTap: () {
+                      // Navigate to Subscription screen
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => MyPlanView(), // Navigate to Subscription screen
+                        ),
+                      );
+                    },
+                  ),
+                  _buildDrawerItem(
+                    context,
+                    icon: SvgPicture.asset(Appimages.logout, height: 24),
+                    text: 'Logout',
+                    onTap: () async{
+                      ZegoUIKitPrebuiltCallInvitationService().uninit();
+                      await _logout();
+                      // Get.toNamed('/usersigninscreen');
+                    },
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

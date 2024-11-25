@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 2.0.0+2
 
 environment:
   sdk: '>=3.4.4 <4.0.0'
@@ -43,7 +43,10 @@ dependencies:
   google_fonts: any
   image: any
   intl: any
-  flutter_card_swiper: any
+#  intl_phone_number_input: ^0.7.0+2
+  intl_phone_field: ^3.2.0
+
+  #  flutter_card_swiper: any
   card_swiper: any
   swipe_cards: any
   country_list_pick: any
@@ -61,22 +64,37 @@ dependencies:
   fluttertoast: any
   random_string: any
   cloud_firestore: any
-  firebase_core: any
+  firebase_core: 3.8.1
   firebase_auth: any
   firebase_messaging: any
   flutter_local_notifications: any
+  stream_transform: any
+  rxdart: ^0.27.0
+  async: any
+
 
   # Session management
   shared_preferences: any
-
-#  skeletonizer: any
   image_picker: any
-  zego_uikit_prebuilt_video_conference: ^2.9.5
+
+  # Zego dependencies
+  zego_uikit_prebuilt_call: ^4.16.15
+  zego_uikit_signaling_plugin: any
+  audioplayers: any
+  zego_uikit_prebuilt_video_conference: ^2.9.6
+  zego_express_engine: ^3.18.0
+  permission_handler: ^11.3.1
+#  zego_uikit: ^2.27.17
+
+  # stripe
+  flutter_stripe: ^11.3.0
+  http: ^1.2.2
+
+  # flutter_Screenshot restriction
+  no_screenshot: ^0.3.1
 
 
-#  sound_mode: ^3.0.0
 
-#  zego_uikit_prebuilt_call: ^4.16.2
 
 
 dev_dependencies:
@@ -107,6 +125,7 @@ flutter:
     - assets/images/
     - assets/hobby/
     - assets/video/
+    - assets/audio/
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

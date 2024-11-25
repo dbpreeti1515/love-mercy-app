@@ -2,17 +2,17 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/mySubcriptionScreen/views/my_subcription_screen_view.dart';
 import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import 'package:intl/intl.dart';
 import '../../requestCallUser/requestUserCallView.dart';
-import '../../session Management/sessionManagement.dart';
 import '../controllers/user_profile_detail_screen_controller.dart';
 
-
-class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenController> {
+class UserProfileDetailScreenView
+    extends GetView<UserProfileDetailScreenController> {
   const UserProfileDetailScreenView({super.key});
 
   @override
@@ -25,9 +25,9 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
       appBar: AppBar(
         backgroundColor: kPrimaryColor,
         title: Obx(() => Text(
-          controller.user['name'] ?? 'Profile',
-          style: AppTextstyle.whitemidlarge,
-        )),
+              controller.user['name'] ?? 'Profile',
+              style: AppTextstyle.whitemidlarge,
+            )),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
@@ -39,6 +39,10 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
         }
+        // controller.membershipStatus.value == 'inactive'
+        if (controller.membershipStatus.value == 'inactive') {
+          return _buildInactiveMembershipScreen(height, width);
+        }
 
         final user = controller.user.value as Map<String, dynamic>;
         int age = 0;
@@ -48,7 +52,8 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
             age = _calculateAge(birthDate);
           } else if (user['dateOfBirth'] is String) {
             try {
-              DateTime birthDate = DateFormat('MM/dd/yyyy').parse(user['dateOfBirth']);
+              DateTime birthDate =
+                  DateFormat('MM/dd/yyyy').parse(user['dateOfBirth']);
               age = _calculateAge(birthDate);
             } catch (e) {
               print("Error parsing date string: $e");
@@ -56,7 +61,8 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
           }
         }
         return SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: width * 0.05, vertical: height * 0.02),
+          padding: EdgeInsets.symmetric(
+              horizontal: width * 0.05, vertical: height * 0.02),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -67,16 +73,39 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
                 user['personalSummary'] ?? 'No bio available.',
                 style: AppTextstyle.blacksmallnormal,
               ),
+              SizedBox(height: height * 0.02,),
+              if (user['gender'] == 'Female' && user['hijabStatus'] != null)
+                Row(
+                  children: [
+                    Text(
+                      "Are you wearing a Hijab?:",
+                      style: AppTextstyle.primarysmall,
+                    ),
+                    SizedBox(width: width * 0.02,),
+                    Text(
+                      user['hijabStatus'] ?? 'Not provided',
+                      style: AppTextstyle.blackmid,
+                    ),
+                  ],
+                ),
+
               const SizedBox(height: 20),
               _buildSectionTitle('Basic Details'),
               _buildDetailRow(Appimages.femaleicon, user['gender'] ?? 'N/A'),
               _buildDetailRow(Appimages.calendericon, '${age} yrs'),
               _buildDetailRow(Appimages.single, user['maritalStatus'] ?? 'N/A'),
-              _buildDetailRow(Appimages.children, '${user['numberOfChildren'] ?? 'N/A'} children'),
+              _buildDetailRow(Appimages.children,
+                  '${user['numberOfChildren'] ?? 'N/A'} children'),
               _buildDetailRow(Appimages.eyes, user['eyeColor'] ?? 'N/A'),
+              if (user['bodyType'] != null && user['bodyType'] != '')
+              _buildDetailRow(Appimages.editprofile, user['bodyType'] ?? 'N/A'),
+              // if (user['gender'] == 'Female' && user['hijabStatus'] != null)
+              // _buildDetailRow(Appimages.hijab, user['hijabStatus'] ?? 'N/A'),
+
               const SizedBox(height: 20),
               _buildSectionTitle('Location'),
-              _buildDetailRow(Appimages.residence, 'Country of Residence: ${user['countryOfResidence'] ?? 'N/A'}'),
+              _buildDetailRow(Appimages.residence,
+                  'Country of Residence: ${user['countryOfResidence'] ?? 'N/A'}'),
               const SizedBox(height: 20),
               _buildSectionTitle('Education & Occupation'),
               _buildDetailRow(Appimages.bachlor, user['education'] ?? 'N/A'),
@@ -85,7 +114,7 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
               _buildSectionTitle('Lifestyle'),
               _buildLifestyleChips(height, user),
               const SizedBox(height: 20),
-              _buildActionButtons(context, height, width,user['uid']),
+              _buildActionButtons(context, height, width, user['uid']),
             ],
           ),
         );
@@ -93,8 +122,8 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
     );
   }
 
-
-  Widget _buildProfileHeader(Map<String, dynamic> user, double width, double height, BuildContext context) {
+  Widget _buildProfileHeader(Map<String, dynamic> user, double width,
+      double height, BuildContext context) {
     // Initialize age variable
     int age = 0;
 
@@ -105,7 +134,8 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
         age = _calculateAge(birthDate);
       } else if (user['dateOfBirth'] is String) {
         try {
-          DateTime birthDate = DateFormat('MM/dd/yyyy').parse(user['dateOfBirth']);
+          DateTime birthDate =
+              DateFormat('MM/dd/yyyy').parse(user['dateOfBirth']);
           age = _calculateAge(birthDate);
         } catch (e) {
           print("Error parsing date string: $e");
@@ -114,21 +144,42 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
     }
 
     // Set profile image based on gender
-    String profileImage = (user['gender']?.toLowerCase() == 'male')
-        ? Appimages.maleBadge
-        : Appimages.FemaleBadge;
+    String profileImage = (user['userAvtarUrl'] != null && user['userAvtarUrl'].isNotEmpty)
+        ? user['userAvtarUrl'] // Use the network image if available
+        : (user['gender']?.toLowerCase() == 'male'
+        ? Appimages.maleBadge // Default male avatar
+        : Appimages.FemaleBadge); // Default female avatar
 
     return Stack(
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: Image.asset(
+          child: profileImage.startsWith('http') || profileImage.startsWith('https')
+              ? Image.network(
+            user['userAvtarUrl'],
+            height: height / 1.8,
+            width: double.infinity,
+            fit: BoxFit.cover,
+            loadingBuilder: (context, child, loadingProgress) {
+              if (loadingProgress == null) return child;
+              return Center(
+                child: CircularProgressIndicator(),
+              );
+            },
+            errorBuilder: (context, error, stackTrace) => Icon(
+              Icons.broken_image,
+              size: 50,
+              color: Colors.grey,
+            ),
+          )
+              : Image.asset(
             profileImage,
             height: height / 1.8,
             width: double.infinity,
             fit: BoxFit.cover,
           ),
         ),
+
         Positioned.fill(
           child: Container(
             decoration: BoxDecoration(
@@ -155,27 +206,33 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${user['name'] ?? 'User'}, ${age} yrs', style: AppTextstyle.whitemidlarge),
+                Text('${user['name'] ?? 'User'}, ${age} yrs',
+                    style: AppTextstyle.whitemidlarge),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('${user['height'] ?? 'N/A'} ${user['heightUnit'] ?? ''}, ${user['ethnicity'] ?? ''}',
-                            style: TextStyle(color: Colors.white, fontSize: 14)),
+                        Text(
+                            '${user['height'] ?? 'N/A'} ${user['heightUnit'] ?? ''}, ${user['ethnicity'] ?? ''}',
+                            style:
+                                TextStyle(color: Colors.white, fontSize: 14)),
                         // Text('${user['city'] ?? 'N/A'}, ${user['state'] ?? ''}',
                         //     style: TextStyle(color: Colors.white, fontSize: 14)),
                         Text('${user['countryOfResidence'] ?? 'N/A'}',
-                            style: TextStyle(color: Colors.white, fontSize: 14)),
+                            style:
+                                TextStyle(color: Colors.white, fontSize: 14)),
                       ],
                     ),
                     if (user['gender']?.toLowerCase() == 'female')
                       GestureDetector(
                         onTap: () {
-                          Navigator.push(context, MaterialPageRoute(builder: (context) => RequestUserCallView(
-                              user['uid']
-                          )));
+                          Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (context) =>
+                                      RequestUserCallView(user['uid'])));
                         },
                         child: CircleAvatar(
                           radius: height / 30,
@@ -197,7 +254,8 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
   int _calculateAge(DateTime birthDate) {
     DateTime today = DateTime.now();
     int age = today.year - birthDate.year;
-    if (today.month < birthDate.month || (today.month == birthDate.month && today.day < birthDate.day)) {
+    if (today.month < birthDate.month ||
+        (today.month == birthDate.month && today.day < birthDate.day)) {
       age--;
     }
     return age;
@@ -275,11 +333,11 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
       "Shopping": Appimages.shopping,
       "Board Games": Appimages.boardgame,
       "Video Games": Appimages.videogame,
-      "Card Game" : Appimages.card,
-      "Long Drive" : Appimages.longdrive,
-      "Music" : Appimages.music,
-      "Trading" : Appimages.trading,
-      "Writing" : Appimages.writting,
+      "Card Game": Appimages.card,
+      "Long Drive": Appimages.longdrive,
+      "Music": Appimages.music,
+      "Trading": Appimages.trading,
+      "Writing": Appimages.writting,
     };
 
     // Get the icon for the hobby
@@ -305,7 +363,10 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
             ),
           Text(
             hobby,
-            style: TextStyle(color: Colors.orange, fontSize: 12, fontWeight: FontWeight.bold),
+            style: TextStyle(
+                color: Colors.orange,
+                fontSize: 12,
+                fontWeight: FontWeight.bold),
           ),
         ],
       ),
@@ -337,15 +398,17 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
           ),
           Text(
             smokingStatus == "Yes" ? "Smoker" : "Non-Smoker",
-            style: TextStyle(color: Colors.orange, fontSize: 12, fontWeight: FontWeight.bold),
+            style: TextStyle(
+                color: Colors.orange,
+                fontSize: 12,
+                fontWeight: FontWeight.bold),
           ),
         ],
       ),
     );
   }
 
-
-  Widget _buildChips(double height,  String text) {
+  Widget _buildChips(double height, String text) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
@@ -367,31 +430,43 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
     );
   }
 
-  Widget _buildActionButtons(BuildContext context, double height, double width,String swipedUserId) {
+  Widget _buildActionButtons(
+      BuildContext context, double height, double width, String swipedUserId) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
         Column(
           children: [
-            Container(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.2),
-                    spreadRadius: 2,
-                    blurRadius: 5,
-                    offset: const Offset(0, 3),
+            InkWell(
+              onTap: () async {
+                await addToPassedProfiles(
+                  swipedUserId,
+                  controller.loggedInUserId.value,
+                  controller.loggedInUserName.value,
+                  controller.loggedInUserGender.value,
+                );
+                Navigator.of(context).pop(); // Close the bottom sheet
+              },
+              child: Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.2),
+                      spreadRadius: 2,
+                      blurRadius: 5,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                child: CircleAvatar(
+                  radius: height / 25,
+                  backgroundColor: kwhiteColor,
+                  child: SvgPicture.asset(
+                    "assets/images/cross.svg",
+                    height: height / 25,
+                    width: height / 25,
                   ),
-                ],
-              ),
-              child: CircleAvatar(
-                radius: height / 25,
-                backgroundColor: kwhiteColor,
-                child: SvgPicture.asset(
-                  "assets/images/cross.svg",
-                  height: height / 25,
-                  width: height / 25,
                 ),
               ),
             ),
@@ -421,7 +496,8 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
               ),
               child: InkWell(
                 onTap: () {
-                  _showInterestedBottomSheet(context, height, width, swipedUserId);
+                  _showInterestedBottomSheet(
+                      context, height, width, swipedUserId);
                   // addToMatches( user['personalSummary']);
                 },
                 child: CircleAvatar(
@@ -449,10 +525,14 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
     );
   }
 
-  Future<void> addToMatches(String swipedUserId, String loggedInUserId, String loggedInUserName, String loggedInUserGender) async {
+  Future<void> addToMatches(String swipedUserId, String loggedInUserId,
+      String loggedInUserName, String loggedInUserGender) async {
     try {
       // Retrieve the user's document
-      DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(swipedUserId).get();
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(swipedUserId)
+          .get();
 
       // Cast the document data to a Map<String, dynamic> and check if messageRequests exists
       Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
@@ -461,7 +541,8 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
           : [];
 
       // Check if an interest request from this user already exists
-      bool alreadySent = messageRequests.any((request) => request['senderId'] == loggedInUserId);
+      bool alreadySent = messageRequests
+          .any((request) => request['senderId'] == loggedInUserId);
 
       if (alreadySent) {
         // Display the "Interest Already Sent" message and exit the function
@@ -477,15 +558,21 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
       }
 
       // Prepare the interest message
-      String interestMessage =
-          "Alsalamoalikon I am interested to talk to you for marriage inshaAllah. "
-          "Please provide dates and times for a video call and make sure you bring your Wali with you in the meeting. - $loggedInUserName";
+      String interestMessage = controller.loggedInUserGender.value == "Male"
+          ? "Alsalamoalikon I am interested to talk to you for marriage inshaAllah. "
+          "Please provide dates and times for a video call and make sure you bring your Wali with you in the meeting. - $loggedInUserName"
+          : "Asalaamu Alaikum I am interested in your profile and would like to speak with you for the intention of marriage insha’Allah. View my profile  "
+          " - $loggedInUserName";
 
       // Get current date and time as a formatted string
-      String formattedDateTime = DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
+      String formattedDateTime =
+          DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
 
       // Add the interest if not already sent
-      await FirebaseFirestore.instance.collection('users').doc(swipedUserId).update({
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(swipedUserId)
+          .update({
         'matchedBy': FieldValue.arrayUnion([loggedInUserId]),
         'messageRequests': FieldValue.arrayUnion([
           {
@@ -496,11 +583,24 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
             'message': interestMessage,
             'dateTimeSent': formattedDateTime,
             'status': "Pending",
+            'type': "Interest"
           }
         ])
       });
+      final notificationData = {
+        'toUserId': swipedUserId,
+        'requestedBy': loggedInUserId,
+        'RequestSentByUsername ': loggedInUserName,
+        'message': interestMessage,
+        'timestamp': FieldValue.serverTimestamp(),
+        'status': 'MessageWaiting',
+        // 'status': "Pending", // Reference to the call request
+      };
+      await FirebaseFirestore.instance
+          .collection('Notifications')
+          .add(notificationData);
 
-      // Show success message after sending the interest
+      print("Notification created successfully.");
       Get.snackbar(
         "Interest Sent",
         "You have shown interest in this profile.",
@@ -509,38 +609,46 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
         colorText: Colors.white,
         icon: Icon(Icons.check_circle, color: Colors.white),
       );
-
-      print("Added $loggedInUserId to $swipedUserId's matchedBy list and sent a message request.");
-
-    } on FirebaseException catch (e) {
-      // Handle Firebase-specific exceptions
-      print("Firebase error adding to matchedBy and sending message request: $e");
-      Get.snackbar(
-        "Error",
-        "Something went wrong while processing your request. Please try again later.",
-        snackPosition: SnackPosition.BOTTOM,
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-        icon: Icon(Icons.error, color: Colors.white),
-      );
-
     } catch (e) {
-      // Handle any other unexpected exceptions
-      print("Unexpected error adding to matchedBy and sending message request: $e");
+      print("Error sending call request: $e");
       Get.snackbar(
         "Error",
-        "An unexpected error occurred. Please try again later.",
-        snackPosition: SnackPosition.BOTTOM,
+        "Failed to send call request.",
         backgroundColor: Colors.red,
         colorText: Colors.white,
-        icon: Icon(Icons.error, color: Colors.white),
       );
+
+      print(
+          "Added $loggedInUserId to $swipedUserId's matchedBy list and sent a message request.");
     }
   }
 
-  void _showInterestedBottomSheet(BuildContext context, double height, double width,String swipedUserId) {
+  Future<void> addToPassedProfiles(String swipedUserId, String loggedInUserId,
+      String loggedInUserName, String loggedInUserGender) async {
+    try {
+      // Add the viewed user's ID to the current user's 'passedIds' array
+      await FirebaseFirestore.instance
+          .collection('users')
+          .doc(loggedInUserId)
+          .update({
+        'passedIds':
+            FieldValue.arrayUnion([swipedUserId]), // Add the passed profile ID
+      });
+
+      print("Added $swipedUserId to $loggedInUserId's passed profiles list.");
+    } catch (e) {
+      print("Error adding to passed profiles: $e");
+    }
+  }
+
+  void _showInterestedBottomSheet(
+      BuildContext context, double height, double width, String swipedUserId) {
     final controller = Get.find<UserProfileDetailScreenController>();
-    print([controller.loggedInUserGender,controller.loggedInUserName,controller.loggedInUserId]);
+    print([
+      controller.loggedInUserGender,
+      controller.loggedInUserName,
+      controller.loggedInUserId
+    ]);
 
     showModalBottomSheet(
       shape: const RoundedRectangleBorder(
@@ -555,7 +663,8 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
             children: [
               Text(
                 "This message will be sent to your interested connections.",
-                style: AppTextstyle.primaryMid.copyWith(fontWeight: FontWeight.bold),
+                style: AppTextstyle.primaryMid
+                    .copyWith(fontWeight: FontWeight.bold),
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 20),
@@ -573,26 +682,33 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Alsalamoalikon I am interested to talk to you for marriage inshaAllah. Please provide dates and times for a video call and make sure you bring your Wali with you in the meeting.",
+                          controller.loggedInUserGender.value == "Male"
+                              ? "Asalaamu Alaikum I am interested to talk to you for marriage inshaAllah. Please provide dates and times for a video call and make sure you bring your Wali with you in the meeting."
+                              : "Asalaamu Alaikum I am interested in your profile and would like to speak with you for the intention of marriage insha’Allah. View my profile ",
                           style: AppTextstyle.blacksmallnormal,
                           textAlign: TextAlign.justify,
                         ),
+
                         const SizedBox(height: 10),
                         Obx(() => Text(
-                          "- ${controller.loggedInUserName.value}",
-                          style: AppTextstyle.blacksmallnormal.copyWith(fontStyle: FontStyle.italic),
-                        )),
+                              "- ${controller.loggedInUserName.value}",
+                              style: AppTextstyle.primarysmall16
+                                  .copyWith(fontStyle: FontStyle.italic),
+                            )),
                       ],
                     ),
                   ),
                   Positioned(
                     bottom: -15,
                     right: -10,
-                    child: CircleAvatar(radius: 20,
-                      backgroundImage:  AssetImage(
+                    child: CircleAvatar(
+                      radius: 20,
+                      backgroundImage: AssetImage(
                         controller.loggedInUserGender.value == 'Male'
-                            ? Appimages.maleBadge  // Male avatar if gender is male
-                            : Appimages.FemaleBadge, // Female avatar if gender is female
+                            ? Appimages
+                                .maleBadge // Male avatar if gender is male
+                            : Appimages
+                                .FemaleBadge, // Female avatar if gender is female
                         // height: 60,
                         // width: 60,
                       ),
@@ -604,60 +720,65 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  InkWell(onTap: (){
-                    Navigator.of(context).pop();
-                  },
+                  InkWell(
+                    onTap: () {
+                      Navigator.of(context).pop();
+                    },
                     child: Container(
-                      height: height/20,
-                      width: width/3.2,
+                      height: height / 20,
+                      width: width / 3.2,
                       decoration: BoxDecoration(
-                        border: Border.all(color: kPrimaryColor,width: 2),
+                        border: Border.all(color: kPrimaryColor, width: 2),
                         color: Colors.transparent,
                         borderRadius: BorderRadius.circular(15),
-
                       ),
-                      child: Center(child: Text("Cancel",style:   AppTextstyle.primaryMid,)),
+                      child: Center(
+                          child: Text(
+                        "Cancel",
+                        style: AppTextstyle.primaryMidsmall,
+                      )),
+                    ),
+                  ),
+                  InkWell(
+                    onTap: () async {
+                      await addToMatches(
+                        swipedUserId,
+                        controller.loggedInUserId.value,
+                        controller.loggedInUserName.value,
+                        controller.loggedInUserGender.value,
+                      );
+                      Navigator.of(context).pop(); // Close the bottom sheet
+                    },
+                    child: Container(
+                      height: height / 20,
+                      width: width / 2.5,
+                      decoration: BoxDecoration(
+                        border: Border.all(color: kPrimaryColor, width: 2),
+                        color: kPrimaryColor,
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: Center(
+                          child: Text(
+                        "Send Interest",
+                        style: AppTextstyle.whitesmallmid,
+                      )),
                     ),
                   ),
                   // CustomButton(
                   //   textStyle: AppTextstyle.whitemid,
-                  //   text: "Cancel",
-                  //   onTap: () {
+                  //   text: "Send Interest",
+                  //   onTap: () async {
+                  //     await addToMatches(
+                  //       swipedUserId,
+                  //       controller.loggedInUserId.value,
+                  //       controller.loggedInUserName.value,
+                  //       controller.loggedInUserGender.value,
+                  //     );
+                  //     Navigator.of(context).pop(); // Close the bottom sheet
                   //   },
                   //   width: width / 3.2,
                   //   height: height / 20,
                   // ),
-                  CustomButton(
-                    textStyle: AppTextstyle.whitemid,
-                    text: "Send Interest",
-                    onTap: () async {
-                      await addToMatches(swipedUserId,controller.loggedInUserId.value,
-                        controller.loggedInUserName.value,
-                        controller.loggedInUserGender.value,);
-                      Navigator.of(context).pop();  // Close the bottom sheet
-                      // Get.snackbar(
-                      //   "Interest Sent",
-                      //   "You have shown interest in this profile.",
-                      //   snackPosition: SnackPosition.BOTTOM,
-                      //   backgroundColor: Colors.green,
-                      //   colorText: Colors.white,  // Set text color to white
-                      //   borderRadius: 8,
-                      //   margin: EdgeInsets.all(10),
-                      //   icon: Icon(Icons.check_circle, color: Colors.white),
-                      //   titleText: const Text(
-                      //     "Success",
-                      //     style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-                      //   ),
-                      //   messageText: const Text(
-                      //     "You have shown interest in this profile.",
-                      //     style: TextStyle(color: Colors.white),
-                      //   ),
-                      // );
-
-                    },
-                    width: width / 3.2,
-                    height: height / 20,
-                  ),
                 ],
               ),
             ],
@@ -666,4 +787,43 @@ class UserProfileDetailScreenView extends GetView<UserProfileDetailScreenControl
       },
     );
   }
+}
+
+Widget _buildInactiveMembershipScreen(double height, double width) {
+  return Center(
+    child: Padding(
+      padding: EdgeInsets.symmetric(horizontal: width * 0.1),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Image.asset(
+            Appimages.meshgradient, // Replace with actual image path
+            height: height / 4,
+          ),
+          const SizedBox(height: 20),
+          Text(
+            'Access Denied',
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Your membership plan is inactive. Please upgrade to view this profile.',
+            style: TextStyle(fontSize: 16),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 30),
+          CustomButton(
+            text: "Upgrade Membership",
+            onTap: () {
+              Get.to(() => MySubcriptionScreenView());
+            },
+            height: height / 15,
+            width: width / 2,
+            textStyle: AppTextstyle.whitemid,
+          ),
+        ],
+      ),
+    ),
+  );
 }

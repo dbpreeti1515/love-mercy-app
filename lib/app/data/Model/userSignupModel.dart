@@ -1,10 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
 class UserModel {
   final String? uid;
   final String? name;
   final String? email;
   final String? contactNumber;
   final String? userType;
-  final String? status;
+  final String? govt_Idstatus;
   final String? dateOfBirth;
   final String? gender;
   final String? maritalStatus;
@@ -28,6 +30,14 @@ class UserModel {
   final bool? isWaliAgreementChecked;
   String? govtIdImageUrl;
   String? selfieUrl;
+  final String? subscriptionPlan;
+  final double? subscriptionPrice;
+  final String? subscriptionDuration;
+  final Timestamp? subscriptionBuyDate;
+  final Timestamp? subscriptionExpiryDate;
+  final String? subscriptionStatus;
+  final int? subscriptionMaxProfileVisit;
+  String? profileStatus;
 
 
   UserModel({
@@ -36,7 +46,7 @@ class UserModel {
     this.email,
     this.contactNumber,
     this.userType,
-    this.status,
+    this.govt_Idstatus,
     this.dateOfBirth,
     this.gender,
     this.maritalStatus,
@@ -60,6 +70,15 @@ class UserModel {
     this.isWaliAgreementChecked,
     this.govtIdImageUrl,
     this.selfieUrl,
+    //======Subcription==//
+    this.subscriptionPlan,
+    this.subscriptionPrice = 0.0,
+    this.subscriptionDuration,
+    this.subscriptionBuyDate,
+    this.subscriptionExpiryDate,
+    this.subscriptionStatus = 'inactive', // default status is 'inactive'
+    this.subscriptionMaxProfileVisit = 10, // default value for max profile visit
+    this.profileStatus
   });
 
   Map<String, dynamic> toMap() {
@@ -69,7 +88,7 @@ class UserModel {
       'email': email,
       'contactNumber': contactNumber,
       'userType': userType,
-      'status': status,
+      'status': govt_Idstatus,
       'dateOfBirth': dateOfBirth,
       'gender': gender,
       'maritalStatus': maritalStatus,
@@ -93,6 +112,16 @@ class UserModel {
       'isWaliAgreementChecked': isWaliAgreementChecked,
       'govtIdImageUrl': govtIdImageUrl,
       'selfieUrl': selfieUrl,
+
+      //==========//
+      'subscription_plan': subscriptionPlan,
+      'subscription_price': subscriptionPrice,
+      'subscription_duration': subscriptionDuration,
+      'subscription_buy_date': subscriptionBuyDate,
+      'subscription_expiry_date': subscriptionExpiryDate,
+      'subscription_status': subscriptionStatus,
+      'subscription_max_profile_visit': subscriptionMaxProfileVisit,
+      'profileStatus': profileStatus
     };
   }
 
@@ -103,7 +132,7 @@ class UserModel {
       email: map['email'],
       contactNumber: map['contactNumber'],
       userType: map['userType'],
-      status: map['status'],
+      govt_Idstatus: map['status'],
       dateOfBirth: map['dateOfBirth'],
       gender: map['gender'],
       maritalStatus: map['maritalStatus'],
@@ -127,6 +156,15 @@ class UserModel {
       isWaliAgreementChecked: map['isWaliAgreementChecked'],
       govtIdImageUrl: map['govtIdImageUrl'],
       selfieUrl: map['selfieUrl'],
+      //======//
+      subscriptionPlan: map['subscription_plan'],
+      subscriptionPrice: map['subscription_price'] ?? 0.0,
+      subscriptionDuration: map['subscription_duration'],
+      subscriptionBuyDate: map['subscription_buy_date'],
+      subscriptionExpiryDate: map['subscription_expiry_date'],
+      subscriptionStatus: map['subscription_status'] ?? 'inactive',
+      subscriptionMaxProfileVisit: map['subscription_max_profile_visit'] ?? 10,
+      profileStatus: map['profileStatus']
     );
   }
 }

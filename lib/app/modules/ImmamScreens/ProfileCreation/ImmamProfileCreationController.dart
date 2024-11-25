@@ -1,12 +1,13 @@
 import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_storage/firebase_storage.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../data/Model/ImmamModel.dart';
-import '../../session Management/sessionManagement.dart';
+import '../../session_Management/sessionManagement.dart';
 import '../navBar/ImmamNavBar/NavBaar.dart';
 
 class ImmamProfileController extends GetxController {
@@ -26,6 +27,7 @@ class ImmamProfileController extends GetxController {
     fetchLoggedInUserData();
     print("User ID: $userId, User Type: $userType");
   } // Image picker method
+
   Future<void> pickImage() async {
     // Show options to the user
     final ImageSource? source = await showDialog<ImageSource>(
@@ -61,22 +63,36 @@ class ImmamProfileController extends GetxController {
     }
   }
 
-
   // Upload profile image to Firestore or storage (requires implementation)
   Future<void> uploadProfileImage(File imageFile) async {
     try {
-      // Upload logic to Firebase Storage goes here, which will set `profileImageUrl` once uploaded
-      // e.g., final url = await FirebaseStorage.instance.ref('your-path').putFile(imageFile).getDownloadURL();
-      profileImageUrl.value = 'url'; // Replace with actual uploaded URL
-      Get.snackbar("Success", "Profile image updated successfully.");
+      final storageRef = FirebaseStorage.instance.ref().child(
+          'profile_images/${userId}_${DateTime.now().millisecondsSinceEpoch}.jpg');
+
+      // Upload the file to Firebase Storage
+      final uploadTask = storageRef.putFile(imageFile);
+      final snapshot = await uploadTask;
+
+      // Get the download URL of the uploaded image
+      final downloadUrl = await snapshot.ref.getDownloadURL();
+
+      // Update `profileImageUrl` with the downloaded URL
+      profileImageUrl.value = downloadUrl;
+
+      // Optionally save the URL to Firestore for persistent storage
+      await _firestore.collection('imams').doc(userId).update({
+        'profileImageUrl': downloadUrl,
+      });
+
+      Get.snackbar("Success", "Profile image updated successfully.",backgroundColor: Colors.green);
     } catch (e) {
       print("Error uploading profile image: $e");
-      Get.snackbar("Error", "Failed to upload profile image.");
+      Get.snackbar("Error", "$e.");
     } finally {
       isLoading.value = false; // Stop loading indicator
     }
-  }
-  // Form fields
+  } // Form fields
+
   var selectedGender = ''.obs;
   var isPremaritalChecked = false.obs;
   var isWaliChecked = false.obs;
@@ -93,10 +109,12 @@ class ImmamProfileController extends GetxController {
 
     isLoading.value = false;
   }
+
   // Select Gender
   void selectGender(String gender) {
     selectedGender.value = gender;
   }
+
   Future<void> fetchLoggedInUserData() async {
     try {
       final SessionManager sessionManager = SessionManager();
@@ -108,9 +126,17 @@ class ImmamProfileController extends GetxController {
         if (userDoc.exists) {
           final data = userDoc.data();
           if (data != null) {
+            // Populate the reactive fields with data
             loggedInImmamName.value = data['name'] ?? '';
-
-
+            profileImageUrl.value = data['profileImageUrl'] ?? '';
+            selectedGender.value = data['gender'] ?? '';
+            locationController.text = data['location'] ?? '';
+            accreditationController.text = data['accreditation'] ?? '';
+            languagesSpokenController.text = data['languagesSpoken'] ?? '';
+            specialtyServiceController.text = data['specialtyService'] ?? '';
+            yearsAsImamController.text = data['yearsAsImam']?.toString() ?? '';
+            isPremaritalChecked.value = data['offersPremaritalConsultations'] ?? false;
+            isWaliChecked.value = data['offersWaliService'] ?? false;
           }
         }
       }
@@ -120,30 +146,32 @@ class ImmamProfileController extends GetxController {
       isLoading.value = false;
     }
   }
+
   // Validate form fields
   bool validateForm() {
     if (selectedGender.value.isEmpty) {
-      Get.snackbar("Error", "Please select a gender");
+      Get.snackbar("Error", "Please select a gender",backgroundColor: Colors.red,colorText: Colors.white);
       return false;
     }
     if (locationController.text.isEmpty) {
-      Get.snackbar("Error", "Please enter your location");
+      Get.snackbar("Error", "Please enter your location",backgroundColor: Colors.red,colorText: Colors.white);
       return false;
     }
     if (accreditationController.text.isEmpty) {
-      Get.snackbar("Error", "Please enter your accreditation details");
+      Get.snackbar("Error", "Please enter your accreditation details",backgroundColor: Colors.red,colorText: Colors.white);
       return false;
     }
     if (languagesSpokenController.text.isEmpty) {
-      Get.snackbar("Error", "Please enter languages spoken");
+      Get.snackbar("Error", "Please enter languages spoken",backgroundColor: Colors.red,colorText: Colors.white);
       return false;
     }
     if (specialtyServiceController.text.isEmpty) {
-      Get.snackbar("Error", "Please enter your specialty service");
+      Get.snackbar("Error", "Please enter your specialty service",backgroundColor: Colors.red,colorText: Colors.white);
       return false;
     }
-    if (yearsAsImamController.text.isEmpty || int.tryParse(yearsAsImamController.text) == null) {
-      Get.snackbar("Error", "Please enter valid years as an Imam");
+    if (yearsAsImamController.text.isEmpty ||
+        int.tryParse(yearsAsImamController.text) == null) {
+      Get.snackbar("Error", "Please enter valid years as an Imam",backgroundColor: Colors.red,colorText: Colors.white);
       return false;
     }
     return true;
@@ -151,37 +179,70 @@ class ImmamProfileController extends GetxController {
 
   // Save profile data to Firestore
   Future<void> saveProfileData() async {
-    if (validateForm()) {
-      try {
-        int yearsAsImam = int.parse(yearsAsImamController.text);
+    if (!validateForm()) {
+      return; // Prevent saving if validation fails
+    }
+    try {
+      int yearsAsImam = int.parse(yearsAsImamController.text);
 
-        // Update only the fields provided, keeping the rest intact
-        await _firestore.collection('imams').doc(userId).update({
-          "gender": selectedGender.value,
-          "location": locationController.text,
-          "accreditation": accreditationController.text,
-          "languagesSpoken": languagesSpokenController.text,
-          "specialtyService": specialtyServiceController.text,
-          "yearsAsImam": yearsAsImam,
-          "offersPremaritalConsultations": isPremaritalChecked.value,
-          "offersWaliService": isWaliChecked.value,
-        });
+      await _firestore.collection('imams').doc(userId).update({
+        "gender": selectedGender.value,
+        "location": locationController.text,
+        "accreditation": accreditationController.text,
+        "languagesSpoken": languagesSpokenController.text,
+        "specialtyService": specialtyServiceController.text,
+        "yearsAsImam": yearsAsImam,
+        "offersPremaritalConsultations": isPremaritalChecked.value,
+        "offersWaliService": isWaliChecked.value,
+        "profileStatus": "complete",
 
-        Get.snackbar("Success", "Profile updated successfully.", backgroundColor: Colors.green);
-        Get.to(ImmamNavigationBar());
-      } catch (e, stacktrace) {
-        print("Error during profile update: $e");
-        print("Stacktrace: $stacktrace");
-        Get.snackbar(
-          "Error",
-          "Failed to update profile: $e",
-          backgroundColor: Colors.red,
-          colorText: Colors.white,
-          snackPosition: SnackPosition.BOTTOM,
-        );
-      }
+
+      });
+
+      Get.snackbar("Success", "Profile updated successfully.",
+          backgroundColor: Colors.green);
+      Get.to(ImmamNavigationBar());
+    } catch (e, stacktrace) {
+      print("Error during profile update: \$e");
+      print("Stacktrace: \$stacktrace");
+      Get.snackbar(
+        "Error",
+        "Failed to update profile: \$e",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
     }
   }
+
+  // bool validateForm() {
+  //   if (selectedGender.value.isEmpty) {
+  //     Get.snackbar("Error", "Please select a gender");
+  //     return false;
+  //   }
+  //   if (locationController.text.isEmpty) {
+  //     Get.snackbar("Error", "Please enter your location");
+  //     return false;
+  //   }
+  //   if (accreditationController.text.isEmpty) {
+  //     Get.snackbar("Error", "Please enter your accreditation details");
+  //     return false;
+  //   }
+  //   if (languagesSpokenController.text.isEmpty) {
+  //     Get.snackbar("Error", "Please enter languages spoken");
+  //     return false;
+  //   }
+  //   if (specialtyServiceController.text.isEmpty) {
+  //     Get.snackbar("Error", "Please enter your specialty service");
+  //     return false;
+  //   }
+  //   if (yearsAsImamController.text.isEmpty ||
+  //       int.tryParse(yearsAsImamController.text) == null) {
+  //     Get.snackbar("Error", "Please enter valid years as an Imam");
+  //     return false;
+  //   }
+  //   return true;
+  // }
 
   // Handle Form Submit
   void handleSubmit() {

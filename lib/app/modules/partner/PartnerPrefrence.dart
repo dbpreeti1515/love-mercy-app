@@ -7,6 +7,7 @@ import 'package:get/get_state_manager/src/rx_flutter/rx_obx_widget.dart';
 import 'package:get/get_state_manager/src/simple/get_view.dart';
 import 'package:inloveandmercy/app/modules/partner/PartnerPrefrenceController.dart';
 
+import '../../../navbar.dart';
 import '../../utils/AppColour.dart';
 import '../../utils/AppWidgets.dart';
 import '../../utils/appStyle.dart';
@@ -67,8 +68,8 @@ class PartnerprefrenceView extends GetView<Partnerprefrencecontroller> {
               child: RangeSlider(
                 values: RangeValues(controller.minAgeRange.value, controller.maxAgeRange.value),
                 min: 18,
-                max: 60,
-                divisions: 42,
+                max: 75,
+                // divisions: 42,
                 labels: RangeLabels(
                   'Min ${controller.minAgeRange.value.round()} yrs',
                   'Max ${controller.maxAgeRange.value.round()} yrs',
@@ -100,7 +101,7 @@ class PartnerprefrenceView extends GetView<Partnerprefrencecontroller> {
                 values: RangeValues(controller.minHeightRange.value, controller.maxHeightRange.value),
                 min: 4.0,
                 max: 6.5,
-                divisions: 25,
+                // divisions: 25,
                 labels: RangeLabels(
                   'Min ${controller.minHeightRange.value.toStringAsFixed(1)}"',
                   'Max ${controller.maxHeightRange.value.toStringAsFixed(1)}"',
@@ -143,7 +144,7 @@ class PartnerprefrenceView extends GetView<Partnerprefrencecontroller> {
             // Education Dropdown
             CustomMultiSelectDropdown(
               label: 'Education',
-              items: ['High School', 'Bachelor\'s', 'Master\'s', 'PHD',],
+              items: ['High School', 'Bachelor\'s', 'Master\'s', 'PHD','Specialty/Technical Training', 'Associate’s','MD'],
               selectedValues: controller.selectedEducationStatus, // This is an RxList<String>
             ),
             // _buildDropdown(
@@ -179,7 +180,7 @@ class PartnerprefrenceView extends GetView<Partnerprefrencecontroller> {
             Text('Eye Color', style:  AppTextstyle.blacksmall),
             Wrap(
               children: [
-                _buildCheckbox('Hazzel', controller.selectedEyesColor ),
+                _buildCheckbox('Hazel', controller.selectedEyesColor ),
                 _buildCheckbox('Brown', controller.selectedEyesColor ),
                 _buildCheckbox('Green', controller.selectedEyesColor ),
                 _buildCheckbox('Blue', controller.selectedEyesColor ),
@@ -190,7 +191,28 @@ class PartnerprefrenceView extends GetView<Partnerprefrencecontroller> {
             // Search Button
             Center(
               child: ElevatedButton(
-                onPressed: () {
+
+                  onPressed: () {
+                    Map<String, dynamic> partnerPreferences = {
+                      "minAge": controller.minAgeRange.value,
+                      "maxAge": controller.maxAgeRange.value,
+                      "minHeight": controller.minHeightRange.value,
+                      "maxHeight": controller.maxHeightRange.value,
+                      "selectedMaritalStatus": controller.selectedMaritalStatus,
+                      "selectedEducationStatus": controller.selectedEducationStatus,
+                      "countryOfResidence": controller.countryOfResidence.value,
+                      "occupation": controller.occupation.text,
+                      "selectedBodyTypes": controller.selectedBodyTypes,
+                      "selectedEyesColor": controller.selectedEyesColor,
+                    };
+                    Navigator.of(context).push(MaterialPageRoute(
+                      builder: (_) => CustomNavigationBar(initialIndex: 1,),
+                    ));
+                    Get.to(CustomNavigationBar(initialIndex: 1,),arguments: partnerPreferences);
+
+                    // Get.to(() => (), arguments: partnerPreferences);
+
+
                   // Perform search or save action
                 },
                 style: ElevatedButton.styleFrom(

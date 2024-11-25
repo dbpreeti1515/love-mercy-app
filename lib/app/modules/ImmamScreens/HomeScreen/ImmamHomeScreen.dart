@@ -21,8 +21,10 @@ class ImmamHomeScreen extends GetView<ImmamHomeController> {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
 
-    controller.reloadData();
-
+    // controller.reloadData();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      controller.reloadData();
+    });
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -31,29 +33,74 @@ class ImmamHomeScreen extends GetView<ImmamHomeController> {
         backgroundColor: kPrimaryColor,
         title: Row(
           children: [
-            CircleAvatar(
-              radius: h * 0.05,
-              backgroundImage: AssetImage(Appimages.ImammProfile),
-            ),
+            Obx(() {
+              if (controller.loggedInImmamProfilePic.isEmpty) {
+                // Show asset image if the URL is empty
+                return CircleAvatar(
+                  radius: 30,
+                  backgroundImage: AssetImage(Appimages.ImammProfile),
+                );
+              } else {
+                // Show loader until the network image is fully loaded
+                return CircleAvatar(
+                  radius: 30,
+                  child: ClipOval(
+                    child: Image.network(
+                      controller.loggedInImmamProfilePic.value,
+                      fit: BoxFit.cover,
+                      width: 60, // Adjust according to CircleAvatar radius
+                      height: 60,
+                      loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
+                        if (loadingProgress == null) {
+                          return child; // Image is fully loaded
+                        } else {
+                          return Center(
+                            child: CircularProgressIndicator(
+                              value: loadingProgress.expectedTotalBytes != null
+                                  ? loadingProgress.cumulativeBytesLoaded / (loadingProgress.expectedTotalBytes ?? 1)
+                                  : null,
+                            ),
+                          );
+                        }
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        // Fallback to asset image in case of error
+                        return Image.asset(
+                          Appimages.ImammProfile,
+                          fit: BoxFit.cover,
+                          width: 60,
+                          height: 60,
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }
+            }),
+
             const SizedBox(width: 15),
-            Expanded( // Ensure the text wraps within the available space
+            Expanded(
+              // Ensure the text wraps within the available space
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Obx(() => Text(
-                    controller.loggedInImmamName.value,
-                    style: AppTextstyle.whitelarge,
-                    maxLines: 1, // Restrict name to a single line
-                    overflow: TextOverflow.ellipsis, // Handle overflow gracefully
-                  )),
+                        controller.loggedInImmamName.value,
+                        style: AppTextstyle.whitelarge,
+                        maxLines: 1, // Restrict name to a single line
+                        overflow:
+                            TextOverflow.ellipsis, // Handle overflow gracefully
+                      )),
                   const SizedBox(height: 5),
                   Obx(() => Text(
-                    controller.loggedInImmamAddress.value,
-                    style: AppTextstyle.whitesmallmid,
-                    maxLines: 2, // Restrict address to two lines (adjust as needed)
-                    overflow: TextOverflow.ellipsis, // Ellipsis for overflowing text
-                    softWrap: true, // Allow text wrapping
-                  )),
+                        controller.loggedInImmamAddress.value,
+                        style: AppTextstyle.whitesmallmid,
+                        maxLines:
+                            2, // Restrict address to two lines (adjust as needed)
+                        overflow: TextOverflow
+                            .ellipsis, // Ellipsis for overflowing text
+                        softWrap: true, // Allow text wrapping
+                      )),
                 ],
               ),
             ),
@@ -81,175 +128,190 @@ class ImmamHomeScreen extends GetView<ImmamHomeController> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('Upcoming Appointments', style: AppTextstyle.primarysmall),
+                      Text('Upcoming Appointments',
+                          style: AppTextstyle.primarysmall),
                       TextButton(
                         onPressed: () {
                           Get.to(MyScheduleCallScreen());
                           // Handle "View All" action
                         },
-                        child: Text('View All', style: AppTextstyle.greysmallunderline),
+                        child: Text('View All',
+                            style: AppTextstyle.greysmallunderline),
                       ),
                     ],
                   ),
 
                   // Appointment Cards
-                Obx(() {
-                  if (controller.isLoading.value) {
-                    return Center(child: CircularProgressIndicator()); // Show loading indicator
-                  }
-                  if (controller.scheduledCalls.isEmpty) {
-                    return Center(child: Text('No scheduled calls available.'));
-                  }
+                  Obx(
+                    () {
+                      if (controller.isLoading.value) {
+                        return Center(
+                            child:
+                                CircularProgressIndicator()); // Show loading indicator
+                      }
+                      if (controller.scheduledCalls.isEmpty) {
+                        return Center(
+                            child: Text('No scheduled calls available.'));
+                      }
 
+                      return ListView.builder(
+                        physics: NeverScrollableScrollPhysics(),
+                        shrinkWrap: true,
+                        itemCount: controller.scheduledCalls.length,
+                        itemBuilder: (context, index) {
+                          var call = controller.scheduledCalls[index];
+                          String requestedByName =
+                              call['requestedByName'] as String? ?? 'Unknown';
+                          String initial = requestedByName.isNotEmpty
+                              ? requestedByName[0]
+                              : 'N/A';
 
-                  return
-                    ListView.builder(
-                      physics: NeverScrollableScrollPhysics(),
-                      shrinkWrap: true,
-                      itemCount: controller.scheduledCalls.length,
-                      itemBuilder: (context, index) {
-                        var call = controller.scheduledCalls[index];
-                        String requestedByName = call['requestedByName'] as String? ?? 'Unknown';
-                        String initial = requestedByName.isNotEmpty ? requestedByName[0] : 'N/A';
-
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Padding(
-                            padding: EdgeInsets.all(h/90),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  crossAxisAlignment: CrossAxisAlignment.start, // Align items to top
-                                  children: [
-                                    CircleAvatar(
-                                      backgroundColor: kPrimaryColor,
-                                      radius: 30, // Adjust size as needed
-                                      child: Text(
-                                        initial, // Display the first letter of `requestedByName`
-                                        style: AppTextstyle.whitemidlarge,
+                          return Card(
+                            margin: const EdgeInsets.only(bottom: 16),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Padding(
+                              padding: EdgeInsets.all(h / 90),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    crossAxisAlignment: CrossAxisAlignment
+                                        .start, // Align items to top
+                                    children: [
+                                      CircleAvatar(
+                                        backgroundColor: kPrimaryColor,
+                                        radius: 30, // Adjust size as needed
+                                        child: Text(
+                                          initial, // Display the first letter of `requestedByName`
+                                          style: AppTextstyle.whitemidlarge,
+                                        ),
                                       ),
-                                    ),
-                                    SizedBox(width: w/90),
-                                    Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text(
-                                            requestedByName, // Display full name
-                                            style: const TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          Text(
-                                            'Call requested by $requestedByName',
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                              color: Colors.grey,
-                                            ),
-                                          ),
-                                          SizedBox(height: h/90),
-                                          Wrap(
-                                            spacing: 5,
-                                            children: [
-                                              Text(
-                                                call['date'] as String? ?? 'No Date',
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  color: Colors.black87,
-                                                ),
+                                      SizedBox(width: w / 90),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              requestedByName, // Display full name
+                                              style: const TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.bold,
                                               ),
-                                              Text(
-                                                call['time'] as String? ?? 'No Time',
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  color: Colors.black87,
-                                                ),
+                                            ),
+                                            Text(
+                                              'Call requested by $requestedByName',
+                                              style: const TextStyle(
+                                                fontSize: 14,
+                                                color: Colors.grey,
                                               ),
-                                            ],
-                                          ),
-                                          // const SizedBox(height: 5),
-                                          // _buildParticipantsAvatars(
-                                          //   (call['participants'] as List<dynamic>? ?? []),
-                                          //   context,
-                                          // ),
-                                          SizedBox(height: h/90),
-                                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Text("Meeting ID",style: AppTextstyle.primarysmall,),
-                                              GestureDetector(
-                                                onTap: () {
-                                                  // Copy the Meeting ID to clipboard
-                                                  Clipboard.setData(ClipboardData(text: call['callerId'] as String? ?? 'No Id'));
-                                                  Get.snackbar(
-                                                    "Copied",
-                                                    "Meeting ID copied to clipboard",
-                                                    backgroundColor: Colors.orange,
-                                                    colorText: Colors.white,
-                                                    snackPosition: SnackPosition.BOTTOM,
-                                                  );
-                                                },
-                                                child: Text(
-                                                  call['callerId'] as String? ?? 'No Id',
-                                                  style: AppTextstyle.primarysmall.copyWith(
-                                                    decoration: TextDecoration.underline, // Optional underline to indicate copy action
+                                            ),
+                                            SizedBox(height: h / 90),
+                                            Wrap(
+                                              spacing: 5,
+                                              children: [
+                                                Text(
+                                                  call['date'] as String? ??
+                                                      'No Date',
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                    color: Colors.black87,
                                                   ),
                                                 ),
-                                              ),
-                                            ],
-                                          ),
-
-                                        ],
+                                                Text(
+                                                  call['time'] as String? ??
+                                                      'No Time',
+                                                  style: const TextStyle(
+                                                    fontSize: 14,
+                                                    color: Colors.black87,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            SizedBox(height: h / 90),
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment
+                                                      .spaceBetween,
+                                              children: [
+                                                Text(
+                                                  "Meeting ID",
+                                                  style:
+                                                      AppTextstyle.primarysmall,
+                                                ),
+                                                GestureDetector(
+                                                  onTap: () {
+                                                    // Copy the Meeting ID to clipboard
+                                                    Clipboard.setData(
+                                                        ClipboardData(
+                                                            text: call['callerId']
+                                                                    as String? ??
+                                                                'No Id'));
+                                                    Get.snackbar(
+                                                      "Copied",
+                                                      "Meeting ID copied to clipboard",
+                                                      backgroundColor:
+                                                          Colors.orange,
+                                                      colorText: Colors.white,
+                                                      snackPosition:
+                                                          SnackPosition.BOTTOM,
+                                                    );
+                                                  },
+                                                  child: Text(
+                                                    call['callerId']
+                                                            as String? ??
+                                                        'No Id',
+                                                    style: AppTextstyle
+                                                        .primarysmall
+                                                        .copyWith(
+                                                      decoration: TextDecoration
+                                                          .underline, // Optional underline to indicate copy action
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    TextButton.icon(
-                                      icon: const Icon(Icons.video_call_sharp, color: kPrimaryColor),
-                                      label: Text(
-                                        'Start call',
-                                        style: AppTextstyle.primarysmall,
+                                    ],
+                                  ),
+                                  Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
+                                    children: [
+                                      TextButton.icon(
+                                        icon: const Icon(Icons.cancel,
+                                            color: Colors.red),
+                                        label: const Text(
+                                          'Cancel call',
+                                          style: TextStyle(color: Colors.red),
+                                        ),
+                                        onPressed: () {
+                                          _showConfirmationDialog(
+                                            context,
+                                            title: 'Cancel Call',
+                                            content: 'Are you sure you want to cancel this call?',
+                                            confirmAction: () {
+                                              controller.cancelAndDeleteScheduledCall(call['callerId']);
+                                            },
+                                          );
+                                        },
                                       ),
-                                      onPressed: () {
-                                        print("User ID: ${controller.loggedInImmamId.value}");
-                                        print("Username: ${controller.loggedInImmamName.string}");
-                                        Get.to(VideoConferencePage(
-                                          conferenceID: call['callerId'],
-                                          userid: controller.loggedInImmamId.string,
-                                          username: controller.loggedInImmamName.string,
-                                          // username: "rav",
-                                        ));
-                                        // Start call action
-                                      },
-                                    ),
-                                    TextButton.icon(
-                                      icon: const Icon(Icons.cancel, color: Colors.red),
-                                      label: const Text(
-                                        'Cancel call',
-                                        style: TextStyle(color: Colors.red),
-                                      ),
-                                      onPressed: () {
-                                        // Cancel call action
-                                      },
-                                    ),
-                                  ],
-                                ),
-                              ],
+                                    ],
+                                  ),
+                                ],
+                              ),
                             ),
-                          ),
-                        );
-                      },
-                    );
-
-                },
-                ),
+                          );
+                        },
+                      );
+                    },
+                  ),
                   SizedBox(height: h * 0.01),
 
                   // Availability Section
@@ -257,7 +319,6 @@ class ImmamHomeScreen extends GetView<ImmamHomeController> {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Text('My Availability', style: AppTextstyle.primarysmall),
-
                     ],
                   ),
 
@@ -336,7 +397,7 @@ class ImmamHomeScreen extends GetView<ImmamHomeController> {
                         ),
                         child: Center(
                           child: AppTextNunito(
-                            text: "Edit Slots",
+                            text: "Add Slots",
                             style: AppTextstyle.whitelarge,
                           ),
                         ),
@@ -352,6 +413,7 @@ class ImmamHomeScreen extends GetView<ImmamHomeController> {
       }),
     );
   }
+
   Widget _buildAvailabilityScheduleCard({
     required String sessionType,
     required String sessionSubType,
@@ -388,4 +450,33 @@ class ImmamHomeScreen extends GetView<ImmamHomeController> {
       onViewAllTap: onViewAllTap,
     );
   }
+}
+void _showConfirmationDialog(BuildContext context,
+    {required String title,
+      required String content,
+      required VoidCallback confirmAction}) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(title),
+        content: Text(content),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop(); // Close the dialog
+            },
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).pop(); // Close the dialog
+              confirmAction(); // Execute the confirmed action
+            },
+            child: const Text('Confirm'),
+          ),
+        ],
+      );
+    },
+  );
 }

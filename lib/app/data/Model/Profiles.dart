@@ -12,6 +12,7 @@ class Profile {
   final String image;
   final String details;
   final String gender;
+  final String occupation;
 
   Profile({
     required this.name,
@@ -23,6 +24,7 @@ class Profile {
     required this.image,
     required this.details,
     required this.gender,
+    required this.occupation,
   });
 
   factory Profile.fromMap(Map<String, dynamic> data, String userId) {
@@ -50,8 +52,9 @@ class Profile {
       height: data['height'] ?? 'N/A',
       heightUnit: data['heightUnit'] ?? 'N/A',
       userID: userId,
-      image: profileImage,
+      image: data['userAvtarUrl'] ??profileImage,
       gender: data['gender'] ??'',
+      occupation: data['occupation'] ??'',
       details: "${data['height'] ?? 'N/A'} ${data['heightUnit'] ?? ''}, ${data['maritalStatus'] ?? 'Unknown'}, ${data['countryOfResidence'] ?? 'N/A'}",
     );
   }

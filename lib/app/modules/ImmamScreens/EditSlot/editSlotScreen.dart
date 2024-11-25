@@ -217,6 +217,7 @@ class editSlotScreen extends GetView<EditSlotController> {
               SufixIcon: Icons.keyboard_arrow_down_outlined,
             ),
 
+
             // Add Slot and Delete Slot Buttons
             SizedBox(height: h / 30),
             Center(

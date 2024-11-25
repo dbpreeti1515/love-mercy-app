@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:intl/intl.dart';  // For formatting date
+import 'package:intl/intl.dart'; // For formatting date
 import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import 'package:table_calendar/table_calendar.dart';
@@ -25,8 +25,9 @@ class waliRequest extends GetView<waliRequestController> {
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
-    Get.put(waliRequestController());
-
+    final waliRequestController controller = Get.put(
+      waliRequestController(requestType: requestType),
+    );
     // Initialize the controller with Imam data
     controller.processAvailabilityData(imamData);
 
@@ -49,7 +50,9 @@ class waliRequest extends GetView<waliRequestController> {
             children: [
               SizedBox(height: h / 40),
               Text(
-                requestType == "Wali" ? "Request a Wali" : "Premarital Consultation",
+                requestType == "Wali"
+                    ? "Request a Wali"
+                    : "Premarital Consultation",
                 style: AppTextstyle.blackmid17,
               ),
               SizedBox(height: h / 80),
@@ -89,43 +92,107 @@ class waliRequest extends GetView<waliRequestController> {
               Obx(() {
                 return controller.isCalendarVisible.value
                     ? ImamCalendarWidget(
-                  availableDates: controller.availableDates,
-                  onDateSelected: (selectedDate, _) {
-                    controller.selectedDate.value = DateFormat('yyyy-MM-dd').format(selectedDate);
-                    controller.updateTimeSlotsForSelectedDate();
-                  },
-                )
+                        availableDates: controller.availableDates,
+                        onDateSelected: (selectedDate, _) {
+                          controller.selectedDate.value =
+                              DateFormat('yyyy-MM-dd').format(selectedDate);
+                          controller.updateTimeSlotsForSelectedDate();
+                        },
+                      )
                     : Container();
               }),
 
               // Session Duration Toggle
-              Obx(() {
-                if (controller.selectedDate.value.isEmpty) return Container();
-                return Column(
-                  children: [
-                    SizedBox(height: h / 40),
-                    ToggleButtons(
-                      isSelected: controller.isSelected,
-                      selectedColor: Colors.white,
-                      color: Colors.black,
-                      fillColor: kbuttionColour,
-                      borderColor: Colors.black12,
-                      borderRadius: BorderRadius.circular(10),
-                      children: [
-                        Container(width: w / 2.4, alignment: Alignment.center, child: Text('30 Mins')),
-                        Container(width: w / 2.4, alignment: Alignment.center, child: Text('50 Mins')),
-                      ],
-                      onPressed: (int index) => controller.updateSessionSelection(index),
+            Obx(() {
+              return Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      controller.updateSessionSelection(0);
+                    },
+                    child: Container(
+                      width: w / 2.4,
+                      alignment: Alignment.center,
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: controller.isSelected[0] ? kbuttionColour : Colors.white,
+                        border: Border.all(color: Colors.black12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '30 Mins',
+                        style: TextStyle(
+                          color: controller.isSelected[0] ? Colors.white : Colors.black,
+                        ),
+                      ),
                     ),
-                    SizedBox(height: h / 40),
-                  ],
-                );
-              }),
+                  ),
+                  SizedBox(width: 10),
+                  GestureDetector(
+                    onTap: () {
+                      controller.updateSessionSelection(1);
+                    },
+                    child: Container(
+                      width: w / 2.4,
+                      alignment: Alignment.center,
+                      padding: EdgeInsets.symmetric(vertical: 12),
+                      decoration: BoxDecoration(
+                        color: controller.isSelected[1] ? kbuttionColour : Colors.white,
+                        border: Border.all(color: Colors.black12),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '50 Mins',
+                        style: TextStyle(
+                          color: controller.isSelected[1] ? Colors.white : Colors.black,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
+            SizedBox(height: h/80,),
+
+            // Obx(() {
+            //     if (controller.selectedDate.value.isEmpty) return Container();
+            //     return Column(
+            //       children: [
+            //         SizedBox(height: h / 40),
+            //         ToggleButtons(
+            //           isSelected: controller.isSelected,
+            //           selectedColor: Colors.white,
+            //           color: Colors.black,
+            //           fillColor: kbuttionColour,
+            //           borderColor: Colors.black12,
+            //           borderRadius: BorderRadius.circular(10),
+            //           children: [
+            //             Container(
+            //                 width: w / 2.4,
+            //                 alignment: Alignment.center,
+            //                 child: Text('30 Mins')),
+            //             Container(
+            //                 width: w / 2.4,
+            //                 alignment: Alignment.center,
+            //                 child: Text('50 Mins')),
+            //           ],
+            //           onPressed: (int index) {
+            //             controller.updateSessionSelection(index);
+            //             print("Toggle Index: $index, isSelected: ${controller.isSelected}"); // Debug
+            //           },
+            //         ),
+            //         SizedBox(height: h / 40),
+            //       ],
+            //     );
+            //   }),
 
               // Time Slots
               Obx(() {
                 if (controller.selectedDate.value.isEmpty) return Container();
-                final timeSlots = controller.isSelected[0] ? controller.timeSlots30Mins : controller.timeSlots50Mins;
+                final timeSlots = controller.isSelected[0]
+                    ? controller.timeSlots30Mins
+                    : controller.timeSlots50Mins;
                 return Wrap(
                   spacing: 10.0,
                   runSpacing: 10.0,
@@ -134,9 +201,12 @@ class waliRequest extends GetView<waliRequestController> {
                       onTap: () => controller.selectedTimeSlot.value = time,
                       child: Obx(() {
                         return Container(
-                          padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          padding:
+                              EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                           decoration: BoxDecoration(
-                            color: controller.selectedTimeSlot.value == time ? kbuttionColour : Colors.white,
+                            color: controller.selectedTimeSlot.value == time
+                                ? kbuttionColour
+                                : Colors.white,
                             border: Border.all(color: Colors.grey),
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -150,60 +220,56 @@ class waliRequest extends GetView<waliRequestController> {
 
               // Subscription Button for Payment
               Obx(() {
-                if (controller.selectedTimeSlot.value.isEmpty) return Container();
+                if (controller.selectedTimeSlot.value.isEmpty)
+                  return Container();
 
                 // Determine amount based on selected duration
                 final amount = controller.isSelected[0] ? 30 : 50;
 
                 return Padding(
                   padding: EdgeInsets.only(top: h / 40),
-                  child:CustomButton(
-                    text: "Subscribe and Pay \$$amount",
-                    onTap: () async {
-                      // Call the saveSubscriptionDetails function to save to Firebase
-                      await controller.saveSubscriptionDetails(amount, imamData).then((_) {
-                        // Show success snackbar after successful subscription
-                        // Get.snackbar(
-                        //   "Subscription",
-                        //   "You have subscribed to this Imam for \$$amount.",
-                        //   snackPosition: SnackPosition.BOTTOM,
-                        //   backgroundColor: Colors.green,colorText: Colors.white
-                        // );
-                      }).catchError((e) {
-                        // Show error snackbar if there was an issue
-                        Get.snackbar(
-                          "Error",
-                          "Failed to complete subscription. Please try again.",
-                          snackPosition: SnackPosition.BOTTOM,
-                          backgroundColor: Colors.red,colorText: Colors.white
-                        );
-                      });
-                    },
-                    height: h / 15,
-                    width: w / 2,
-                    textStyle: AppTextstyle.whitemid,
-                  )
-                  // ElevatedButton(
-                  //   onPressed: () {
-                  //     // Implement payment and subscription functionality here
-                  //     Get.snackbar(
-                  //       "Subscription",
-                  //       "You have subscribed to this Imam for \$$amount.",
-                  //       snackPosition: SnackPosition.BOTTOM,
-                  //     );
-                  //   },
-                  //   style: ElevatedButton.styleFrom(
-                  //     backgroundColor: kPrimaryColor,
-                  //     shape: RoundedRectangleBorder(
-                  //       borderRadius: BorderRadius.circular(10),
-                  //     ),
-                  //     padding: EdgeInsets.symmetric(vertical: 12, horizontal: 24),
-                  //   ),
-                  //   child: Text(
-                  //     "Subscribe and Pay \$$amount",
-                  //     style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold),
-                  //   ),
-                  // ),
+                  child: requestType == "Wali"
+                      ? CustomButton(
+                          text: "Request Wali",
+                          onTap: () {
+                            if (controller.selectedTimeSlot.value.isEmpty) {
+                              Get.snackbar(
+                                "Time Slot Required",
+                                "Please select a time slot before proceeding.",
+                                backgroundColor: Colors.red,
+                                colorText: Colors.white,
+                                snackPosition: SnackPosition.BOTTOM,
+                                duration: Duration(seconds: 3),
+                              );
+                              return;
+                            }
+                            controller.saveWaliRequest(imamData);
+                          },
+                          height: h / 20,
+                          width: w / 3,
+                          textStyle: AppTextstyle.whitemid,
+                        )
+                      : CustomButton(
+                          text: "Subscribe and Pay \$$amount",
+                          onTap: () async {
+                            if (controller.selectedTimeSlot.value.isEmpty) {
+                              Get.snackbar(
+                                "Time Slot Required",
+                                "Please select a time slot before proceeding.",
+                                backgroundColor: Colors.red,
+                                colorText: Colors.white,
+                                snackPosition: SnackPosition.BOTTOM,
+                                duration: Duration(seconds: 3),
+                              );
+                              return;
+                            }
+                            controller.handlePayment(
+                                imamData, amount.toString());
+                          },
+                          height: h / 15,
+                          width: w / 2,
+                          textStyle: AppTextstyle.whitemid,
+                        ),
                 );
               }),
             ],
@@ -237,7 +303,8 @@ class _ImamCalendarWidgetState extends State<ImamCalendarWidget> {
       focusedDay: _focusedDay,
       selectedDayPredicate: (day) {
         final selectedDate = widget.controller.selectedDate.value;
-        return selectedDate.isNotEmpty && isSameDay(DateTime.parse(selectedDate), day);
+        return selectedDate.isNotEmpty &&
+            isSameDay(DateTime.parse(selectedDate), day);
       },
       enabledDayPredicate: (day) {
         String formattedDay = DateFormat('yyyy-MM-dd').format(day);
@@ -248,14 +315,17 @@ class _ImamCalendarWidgetState extends State<ImamCalendarWidget> {
           _selectedDay = selectedDay;
           _focusedDay = focusedDay;
         });
-        widget.controller.selectedDate.value = DateFormat('yyyy-MM-dd').format(selectedDay);
+        widget.controller.selectedDate.value =
+            DateFormat('yyyy-MM-dd').format(selectedDay);
         if (widget.onDateSelected != null) {
           widget.onDateSelected!(selectedDay, focusedDay);
         }
       },
       calendarStyle: CalendarStyle(
-        selectedDecoration: BoxDecoration(color: Colors.orange, shape: BoxShape.circle),
-        todayDecoration: BoxDecoration(color: Colors.grey.withOpacity(0.3), shape: BoxShape.circle),
+        selectedDecoration:
+            BoxDecoration(color: Colors.orange, shape: BoxShape.circle),
+        todayDecoration: BoxDecoration(
+            color: Colors.grey.withOpacity(0.3), shape: BoxShape.circle),
         outsideDaysVisible: false,
       ),
       headerStyle: HeaderStyle(
@@ -267,14 +337,15 @@ class _ImamCalendarWidgetState extends State<ImamCalendarWidget> {
   }
 }
 
-
 class CalendarWidget extends StatelessWidget {
   final waliRequestController controller = Get.put(waliRequestController());
 
   // Optional callback for day selection
   final Function(DateTime, DateTime)? onDateSelected;
 
-  CalendarWidget({this.onDateSelected, DateTime? selectedDate}); // Add onDateSelected as an optional parameter
+  CalendarWidget(
+      {this.onDateSelected,
+      DateTime? selectedDate}); // Add onDateSelected as an optional parameter
 
   @override
   Widget build(BuildContext context) {
@@ -301,12 +372,15 @@ class CalendarWidget extends StatelessWidget {
               lastDay: DateTime.utc(2030, 12, 31),
               focusedDay: controller.selectedimmamDate.value.isEmpty
                   ? DateTime.now() // Default to today if no date is selected
-                  : DateTime.parse(controller.selectedimmamDate.value), // Correct focused day
+                  : DateTime.parse(controller
+                      .selectedimmamDate.value), // Correct focused day
               calendarFormat: CalendarFormat.month,
               selectedDayPredicate: (day) {
                 return controller.selectedimmamDate.value.isEmpty
                     ? false
-                    : isSameDay(DateTime.parse(controller.selectedimmamDate.value), day);
+                    : isSameDay(
+                        DateTime.parse(controller.selectedimmamDate.value),
+                        day);
               },
               onDaySelected: (selectedDay, focusedDay) {
                 // Update the selected date
@@ -350,95 +424,3 @@ class CalendarWidget extends StatelessWidget {
     });
   }
 }
-
-
-
-// class CustomCalendarWidget extends StatelessWidget {
-//   final DateTime? selectedDate;
-//   final Function(DateTime, DateTime)? onDateSelected;
-//
-//   CustomCalendarWidget({
-//     this.selectedDate,       // Selected date from the parent widget
-//     this.onDateSelected,     // Callback function when a date is selected
-//   });
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Column(
-//       children: [
-//         // Conditionally display selected date
-//         selectedDate != null
-//             ? Text(
-//           "Selected Date: ${DateFormat('dd MMM yyyy').format(selectedDate!)}",
-//           style: const TextStyle(
-//             fontSize: 16,
-//             fontWeight: FontWeight.bold,
-//             color: Colors.orange,
-//           ),
-//         )
-//             : const SizedBox.shrink(), // If no date is selected, hide the Text widget
-//
-//         const SizedBox(height: 16), // Space between the date text and calendar
-//
-//         Container(
-//           margin: const EdgeInsets.symmetric(vertical: 16), // Optional margin
-//           padding: const EdgeInsets.all(10), // Padding inside the container
-//           decoration: BoxDecoration(
-//             color: Colors.white, // Background color of the container
-//             borderRadius: BorderRadius.circular(10), // Rounded corners
-//             boxShadow: [
-//               BoxShadow(
-//                 color: Colors.black12.withOpacity(0.1), // Shadow color
-//                 spreadRadius: 5, // How far the shadow spreads
-//                 blurRadius: 15, // How blurry the shadow is
-//                 offset: const Offset(0, 5), // Offset of the shadow (x, y)
-//               ),
-//             ],
-//           ),
-//           child: TableCalendar(
-//             firstDay: DateTime.now(),
-//             lastDay: DateTime.utc(2030, 12, 31),
-//             focusedDay: selectedDate ?? DateTime.now(), // Focused on selected date or today
-//             calendarFormat: CalendarFormat.month,
-//             selectedDayPredicate: (day) {
-//               return selectedDate != null
-//                   ? isSameDay(selectedDate, day)
-//                   : false; // Highlight selected day
-//             },
-//             onDaySelected: (selectedDay, focusedDay) {
-//               // Trigger the onDateSelected callback
-//               if (onDateSelected != null) {
-//                 onDateSelected!(selectedDay, focusedDay);
-//               }
-//             },
-//             calendarStyle: CalendarStyle(
-//               selectedDecoration: BoxDecoration(
-//                 color: Colors.orange,
-//                 shape: BoxShape.circle,
-//               ),
-//               todayDecoration: BoxDecoration(
-//                 color: Colors.grey.withOpacity(0.3),
-//                 shape: BoxShape.circle,
-//               ),
-//               outsideDaysVisible: false,
-//             ),
-//             headerStyle: const HeaderStyle(
-//               formatButtonVisible: false,
-//               titleCentered: true,
-//               titleTextStyle: TextStyle(
-//                 fontSize: 16.0,
-//                 fontWeight: FontWeight.bold,
-//               ),
-//             ),
-//             daysOfWeekStyle: const DaysOfWeekStyle(
-//               weekendStyle: TextStyle(
-//                 color: Colors.grey,
-//               ),
-//             ),
-//             startingDayOfWeek: StartingDayOfWeek.sunday,
-//           ),
-//         ),
-//       ],
-//     );
-//   }
-// }

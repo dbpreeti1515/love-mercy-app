@@ -7,7 +7,7 @@ import 'package:get/get.dart';
 import 'package:get/get_state_manager/src/simple/get_controllers.dart';
 
 import '../MyScheduled/myScheduleCallScreen.dart';
-import '../session Management/sessionManagement.dart';
+import '../session_Management/sessionManagement.dart';
 
 class FemalevideocallController extends GetxController {
   var familyMembers = <Map<String, dynamic>>[].obs; // Family members list
@@ -53,7 +53,8 @@ class FemalevideocallController extends GetxController {
   void onInit() {
     // fetchFamilyMembers();
     fetchUserData();
-    fetchUserSubscriptionSchedule();
+    // fetchUserSubscriptionSchedule();
+    subscribeToUserSubscriptionSchedule();
     super.onInit();
   }
   String generateCallID() {
@@ -90,46 +91,42 @@ class FemalevideocallController extends GetxController {
   }
    // Function to fetch Imam list (you can customize this to fetch from Firebase or any source)
 
-  Future<void> fetchUserSubscriptionSchedule() async {
-    isLoading.value = true;
-
+  /// Subscribe to user subscription schedule in real-time
+  void subscribeToUserSubscriptionSchedule() {
     try {
-      final session = await sessionManager.getUserSession();
-      final userId = session['userId'];
-      loggedInUserid.value = session['userId']!;
-      // Access the user's document to check for a subscription section
-      final userDoc = await _firestore.collection('users').doc(loggedInUserid.value).get();
-
-      if (userDoc.exists && userDoc.data()!.containsKey('subscription')) {
-        final subscription = userDoc['subscription'];
-
-        // Set the subscription data to `imamSchedule` observable to display in the UI
-        imamSchedule.value = {
-          'imamID': subscription['imamId'] ?? 'Unknown Id',
-          'imamName': subscription['imamName'] ?? 'Unknown Imam',
-          'date': subscription['date'] ?? 'No date available',
-          'timeSlot': subscription['timeSlot'] ?? 'No time slot available',
-          'duration': subscription['duration'] ?? 0,
-          'amount': subscription['amount'] ?? 0,
-          'timeZone': subscription['timeZone'] ?? 'Unknown time zone'
-        };
-      } else {
-        // If user has no subscribed Imam in the subscription section
-        // Get.snackbar(
-        //   "No Imam Subscribed",
-        //   "Please subscribe to an Imam to view the schedule.",
-        //   snackPosition: SnackPosition.BOTTOM,
-        // );
-      }
+      final session = sessionManager.getUserSession();
+      session.then((sessionData) {
+        final userId = sessionData['userId'];
+        if (userId != null && userId.isNotEmpty) {
+          _firestore
+              .collection('users')
+              .doc(userId)
+              .snapshots()
+              .listen((DocumentSnapshot snapshot) {
+            if (snapshot.exists) {
+              final data = snapshot.data() as Map<String, dynamic>;
+              if (data.containsKey('WaliRequest')) {
+                final WaliRequest= data['WaliRequest'];
+                imamSchedule.value = {
+                  'imamID': WaliRequest['imamId'] ?? 'Unknown Id',
+                  'imamName': WaliRequest['imamName'] ?? 'Unknown Imam',
+                  'date': WaliRequest['date'] ?? 'No date available',
+                  'timeSlot': WaliRequest['timeSlot'] ?? 'No time slot available',
+                  'duration':WaliRequest['duration'] ?? 0,
+                  // 'amount': subscription['amount'] ?? 0,
+                  'timeZone': WaliRequest['timeZone'] ?? 'Unknown time zone',
+                };
+              } else {
+                imamSchedule.clear(); // Clear if no subscription exists
+              }
+            }
+          });
+        } else {
+          print("Error: No user ID found in session.");
+        }
+      });
     } catch (e) {
-      print("Error fetching subscribed Imam schedule: $e");
-      // Get.snackbar(
-      //   "Error",
-      //   "Failed to fetch the schedule. Please try again.",
-      //   snackPosition: SnackPosition.BOTTOM,
-      // );
-    } finally {
-      isLoading.value = false;
+      print("Error subscribing to user subscription schedule: $e");
     }
   }
   // Method to save scheduled call to Firebase with the generated call ID
@@ -147,6 +144,7 @@ class FemalevideocallController extends GetxController {
     // Include Imam details only if an Imam is selected
     final newCallData = {
       "scheduledById": loggedInUserid.value,
+      "scheduledByName":loggedInUserName.value,
       "requestedById": requestedById,
       "requestedByName": requestedByname,
       "callerId": callerId,
@@ -167,7 +165,7 @@ class FemalevideocallController extends GetxController {
 
       Get.snackbar("Success", "Call scheduled successfully!",
           backgroundColor: Colors.green, colorText: Colors.white);
-      Get.to(MyScheduleCallScreen());
+      Get.off(() => MyScheduleCallScreen());
     } catch (e) {
       Get.snackbar("Error", "Failed to schedule call.",
           backgroundColor: Colors.red, colorText: Colors.white);

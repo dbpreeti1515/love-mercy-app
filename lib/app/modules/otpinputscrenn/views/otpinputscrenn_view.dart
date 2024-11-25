@@ -6,7 +6,8 @@ import '../../ImmamScreens/ProfileCreation/ImmamProfileCreation.dart';
 import 'package:inloveandmercy/app/utils/appColour.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
-import '../../session Management/sessionManagement.dart';
+import '../../profileCreationScreen/views/avtarSelection.dart';
+import '../../session_Management/sessionManagement.dart';
 import '../controllers/otpinputscrenn_controller.dart';
 
 class OtpinputscrennView extends GetView<OtpinputscrennController> {
@@ -113,6 +114,7 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
                                 ? TextButton(
                               onPressed: () {
                                 controller.restartTimer();
+                                _signupService.resendOtp(contactNumber);
                               },
                               child: Text(
                                 'Resend Code',
@@ -141,6 +143,7 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
                                     contactNumber: contactNumber,
                                     password: password,
                                     userType: userType,
+                                    // profileVisits: 0, // Initialize profile visits
                                     verificationId: verificationId,
                                   );
 
@@ -149,12 +152,13 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
                                     await sessionManager.saveUserSession(userId, userType);
 
                                     if (userType.toLowerCase() == "imam") {
-                                      Get.to(
+                                      Get.offAll(
                                             () => ImmamProfileCreationScreen(),
                                         arguments: {'userId': userId, 'userType': userType},
                                       );
                                     } else {
-                                      Get.toNamed(
+                                      // Get.offAllNamed("/verify-youridentity-screen",arguments: {'userId': userId, 'userType': userType});
+                                      Get.offAllNamed(
                                         '/profile-creation-screen',
                                         arguments: {'userId': userId, 'userType': userType},
                                       );
@@ -166,7 +170,7 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
                                       backgroundColor: Colors.red,
                                       colorText: Colors.white,
                                       snackPosition: SnackPosition.BOTTOM,
-                                    );
+                                     );
                                   }
                                 } catch (e) {
                                   Get.snackbar(

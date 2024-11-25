@@ -1,11 +1,16 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:get/get.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
+import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 import '../../notificationservice/local_notification_service.dart';
-import '../../session Management/sessionManagement.dart';
 import '../../../data/Model/Profiles.dart';
+import '../../session_Management/sessionManagement.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class HomeScreenController extends GetxController {
+  static HomeScreenController get instance=> Get.find();
+
   final sessionManager = SessionManager();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -13,11 +18,14 @@ class HomeScreenController extends GetxController {
   var profileCompletion = 0.0.obs;
   var isLoading = true.obs;
   var recentViews = <Profile>[].obs;
+  var AllProfilesViews = <Profile>[].obs;
   var newMatches = <Profile>[].obs;
   var matches = <Profile>[].obs;
   String currentUserGender = '';
   String currentUserID = '';
   var selectedTimeZone = ''.obs;
+  var subcriptionPlan = ''.obs;
+  var subscriptionStatus = ''.obs; // Observable for subscription status
 
   var availability = <Map<String, dynamic>>[]
       .obs; // Observable for availability data
@@ -74,6 +82,8 @@ class HomeScreenController extends GetxController {
   void onInit() {
     super.onInit();
     fetchUserData();
+    checkAndRequestPermissions();
+
   }
 
   @override
@@ -89,7 +99,6 @@ class HomeScreenController extends GetxController {
 
     isLoading.value = false;
   }
-
   Future<void> fetchUserData() async {
     try {
       final session = await sessionManager.getUserSession();
@@ -97,25 +106,84 @@ class HomeScreenController extends GetxController {
       final userType = session['userType'];
 
       if (userId != null && userType != null) {
-        final userDoc = await _firestore.collection(
-            userType == "imam" ? 'imams' : 'users').doc(userId).get();
+        final userDoc = await _firestore
+            .collection(userType == "imam" ? 'imams' : 'users')
+            .doc(userId)
+            .get();
 
         if (userDoc.exists) {
           final userData = userDoc.data()!;
           userName.value = userData['name'] ?? 'Guest';
-          profileCompletion.value = (userData['profileCompletion'] ?? 0) / 100;
+          profileCompletion.value = (userData['profileCompletionPercentage'] ?? 0);
           currentUserGender = userData['gender'] ?? '';
           currentUserID = userId;
+          subscriptionStatus.value =userData['subscription_status'];
 
+          // Check subscription details
+          final status = userData['subscription_status'];
+          final expiryDate = userData['subscription_expiry_date'] != null
+              ? userData['subscription_expiry_date'].toDate()
+              : null;
+
+          if (status == 'active' && expiryDate != null) {
+            DateTime today = DateTime.now();
+            // If the subscription has expired today, update the status and clear subscription fields
+            if (expiryDate.isAtSameMomentAs(today) || expiryDate.isBefore(today)) {
+              await _firestore.collection(userType == "imam" ? 'imams' : 'users').doc(userId).update({
+                'subscription_status': 'inactive',
+                'subscription_plan': '',
+                'subscription_price': '',
+                'subscription_duration': '',
+                'subscription_buy_date': null,
+                'subscription_expiry_date': null,
+                'subscription_max_profile_visit': '10',
+              });
+              subcriptionPlan.value = '';
+              subscriptionStatus.value = 'inactive'; // Update status to 'inactive'
+              print("Subscription status updated to inactive");
+              print("Subscription status updated to $subscriptionStatus");
+            }
+          }
+
+          // Proceed to fetch other data
           await fetchRecentlyViewedProfiles();
           await fetchMatches();
           await fetchAvailability();
+          await fetchAllProfiles();
         }
       }
     } catch (e) {
       print("Error fetching user data: $e");
     } finally {
       isLoading.value = false;
+    }
+  }
+  Future<void> fetchAllProfiles() async {
+    try {
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+      final userDoc = await _firestore.collection('users').doc(userId).get();
+
+      if (userId == null || !userDoc.exists) return;
+
+      final currentUserGender = userDoc.data()?['gender'] ?? '';
+      final oppositeGender = currentUserGender == 'Male' ? 'Female' : 'Male';
+
+      final allProfileSnapshot = await _firestore
+          .collection('users')
+          .where('gender', isEqualTo: oppositeGender)
+          .limit(10)
+          .get();
+
+      if (allProfileSnapshot.docs.isNotEmpty) {
+        AllProfilesViews.value = allProfileSnapshot.docs.map((doc) {
+          return Profile.fromMap(doc.data(), doc.id);
+        }).toList();
+      } else {
+        AllProfilesViews.clear();
+      }
+    } catch (e) {
+      print("Error fetching opposite gender profiles: $e");
     }
   }
 
@@ -226,6 +294,43 @@ class HomeScreenController extends GetxController {
       print("Error fetching availability: $e");
       availability.clear();
     }
+  }
+  Future<void> checkAndRequestPermissions() async {
+    Map<Permission, PermissionStatus> statuses = await [
+      Permission.camera,
+      Permission.microphone,
+      Permission.notification,
+      Permission.phone, // For phone call permissions
+    ].request();
+
+    // Check individual permissions
+    if (statuses[Permission.camera]?.isDenied ?? true) {
+      await _showPermissionDialog("Camera Permission is required for video calls.");
+    }
+
+    if (statuses[Permission.microphone]?.isDenied ?? true) {
+      await _showPermissionDialog("Microphone Permission is required for audio during video calls.");
+    }
+
+    if (statuses[Permission.notification]?.isDenied ?? true) {
+      await _showPermissionDialog("Notification Permission is required to receive important updates.");
+    }
+
+    if (statuses[Permission.phone]?.isDenied ?? true) {
+      await _showPermissionDialog("Phone Permission is required for making calls.");
+    }
+  }
+
+  Future<void> _showPermissionDialog(String message) async {
+    Get.defaultDialog(
+      title: "Permission Required",
+      middleText: message,
+      textConfirm: "Go to Settings",
+      onConfirm: () {
+        openAppSettings(); // Opens the app settings page
+      },
+      textCancel: "Cancel",
+    );
   }
 
 }

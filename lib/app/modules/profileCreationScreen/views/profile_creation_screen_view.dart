@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -5,7 +6,10 @@ import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import '../../../Policies/LicenseAgreement/views/license_agreement_view.dart';
+import '../../Termsandconditions/views/termsandconditions_view.dart';
 import '../controllers/profile_creation_screen_controller.dart';
+import 'avtarSelection.dart';
 
 class ProfileCreationScreenView extends GetView<ProfileCreationScreenController> {
   ProfileCreationScreenView({super.key});
@@ -36,10 +40,13 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
         ),
         backgroundColor: kPrimaryColor,
         toolbarHeight: h / 12,
+        centerTitle: false,
         titleSpacing: 0,
         leading: IconButton(
-          onPressed: () {},
-          icon: const Icon(Icons.person_outline, color: Colors.white),
+          onPressed: () {
+            Get.back();
+          },
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
         ),
       ),
       body: Obx(() {
@@ -64,10 +71,20 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundImage: AssetImage(Appimages.useravtar),
-                    ),
+                    Obx(() {
+                      String avatarUrl = controller.userAvtarUrl.value ?? "";
+                      return CircleAvatar(
+                        radius: 30,
+                        backgroundColor: Colors.grey[300], // Background color in case of no image
+                        backgroundImage: avatarUrl.isNotEmpty
+                            ? NetworkImage(avatarUrl) // Show fetched avatar from Firestore
+                            : AssetImage(Appimages.useravtar) as ImageProvider, // Default avatar
+                        onBackgroundImageError: (exception, stackTrace) {
+                          print("Error loading avatar: $exception");
+                        },
+                      );
+                    }),
+
                     SizedBox(width: w / 20),
                     Expanded(
                       child: Column(
@@ -114,6 +131,24 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                 }),
                 SizedBox(height: h / 90),
                 AppTextRoboto(
+                  text: "Name",
+                  style: AppTextstyle.blacklight,
+                ),
+                TextFormField(
+                  controller: controller.name,
+                  decoration: InputDecoration(
+                    hintText: "Name",
+                    focusedBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: kSecondaryColor),
+                    ),
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: kSecondaryColor),
+                    ),
+                  ),
+                ),
+                SizedBox(height: h/90,),
+
+                AppTextRoboto(
                   text: "Gender",
                   style: AppTextstyle.blacklight,
                 ),
@@ -123,33 +158,39 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                     children: ["Male", "Female"]
                         .map((gender) => GestureDetector(
                       onTap: () => controller.selectGender(gender),
-                      child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: h / 90),
-                        height: h / 25,
-                        width: w / 3.5,
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: controller.selectedGender.value == gender ? Colors.orange : kSecondaryColor,
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: EdgeInsets.symmetric(horizontal: h / 90),
+                            height: h / 25,
+                            width: w / 3.5,
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: controller.selectedGender.value == gender ? Colors.orange : kSecondaryColor,
+                              ),
+                              borderRadius: BorderRadius.circular(15),
+                              color: controller.selectedGender.value == gender ? Colors.orange.shade300 : Colors.white,
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SvgPicture.asset(
+                                  gender == "Male" ? Appimages.maleicon : Appimages.femaleicon,
+                                  color: controller.selectedGender.value == gender ? Colors.white : Colors.orange,
+                                ),
+                                SizedBox(width: w / 50),
+                                AppTextRoboto(
+                                  text: gender,
+                                  style: controller.selectedGender.value == gender
+                                      ? AppTextstyle.whitesmallnormal
+                                      : AppTextstyle.blacksmallnormal,
+                                ),
+                              ],
+                            ),
                           ),
-                          borderRadius: BorderRadius.circular(15),
-                          color: controller.selectedGender.value == gender ? Colors.orange.shade300 : Colors.white,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SvgPicture.asset(
-                              gender == "Male" ? Appimages.maleicon : Appimages.femaleicon,
-                              color: controller.selectedGender.value == gender ? Colors.white : Colors.orange,
-                            ),
-                            SizedBox(width: w / 50),
-                            AppTextRoboto(
-                              text: gender,
-                              style: controller.selectedGender.value == gender
-                                  ? AppTextstyle.whitesmallnormal
-                                  : AppTextstyle.blacksmallnormal,
-                            ),
-                          ],
-                        ),
+                          SizedBox(width: 10,),
+
+                        ],
                       ),
                     ))
                         .toList(),
@@ -197,6 +238,24 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
 
                 SizedBox(height: h / 120),
                 AppTextRoboto(
+                  text: "Ethnicity",
+                  style: AppTextstyle.blacklight,
+                ),
+                TextFormField(
+                  controller: controller.ethnicity,
+                  decoration: InputDecoration(
+                    hintText: "Enter your Ethnicity",
+                    focusedBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: kSecondaryColor),
+                    ),
+                    enabledBorder: UnderlineInputBorder(
+                      borderSide: BorderSide(color: kSecondaryColor),
+                    ),
+                  ),
+                ),
+                SizedBox(height: h * 0.02),
+
+                AppTextRoboto(
                   text: "Children",
                   style: AppTextstyle.blacklight,
                 ),
@@ -208,6 +267,7 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                     onChanged: (String? newValue) {
                       controller.numberOfChildren.value = newValue ?? "";
                     },
+                    enabled: controller.maritalStatus.value != "Single", // Disable if marital status is "Single"
                   );
                 }),
                 SizedBox(height: h / 90),
@@ -324,6 +384,8 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                   text: "Do you pray 5 daily prayers?",
                   style: AppTextstyle.blacklight,
                 ),
+                SizedBox(height: h / 90),
+
                 Obx(() {
                   return Wrap(
                     spacing: 10,
@@ -339,8 +401,35 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                         onSelected: () => controller.religiousselectLabel("Working on it"),
                       ),
                     ],
+
+
                   );
                 }),
+                // Hijab question only for females
+                if (controller.selectedGender.value == "Female") ...[
+                  SizedBox(height: h / 80),
+                  AppTextRoboto(
+                    text: "Do you wear hijab?",
+                    style: AppTextstyle.blacklight,
+                  ),
+                  SizedBox(height: h / 90),
+                  Wrap(
+                    spacing: 10,
+                    children: [
+                      ChoiceChipWidget(
+                        label: "Yes",
+                        isSelected: controller.hijabStatus.value == "Yes",
+                        onSelected: () => controller.selectHijabStatus("Yes"),
+                      ),
+                      ChoiceChipWidget(
+                        label: "Working on it",
+                        isSelected: controller.hijabStatus.value == "Working on it",
+                        onSelected: () => controller.selectHijabStatus("Working on it"),
+                      ),
+                    ],
+                  ),
+                ],
+
                 SizedBox(height: h / 40),
                 AppTextRoboto(
                   text: "Physical Attributes",
@@ -384,7 +473,7 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                 ),
                 Obx(() {
                   return CustomDropdownFormField(
-                    hintText: "Select your body type",
+                    hintText: "Slim",
                     value: (controller.bodyType.value?.isEmpty?? true) ? null : controller.bodyType.value,
                     items: controller.bodyTypeItems,
                     onChanged: (String? newValue) {
@@ -433,7 +522,7 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                 _buildInviteeField(context,h,),
                 SizedBox(height: 20),
                 AppTextRoboto(
-                  text: "Personnel Summary",
+                  text: "Personal Summary",
                   style: AppTextstyle.blacklight,
                 ),
                 SizedBox(height: 10),
@@ -482,11 +571,23 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                                   TextSpan(
                                     text: "Terms & Conditions",
                                     style: TextStyle(color: Colors.blue, decoration: TextDecoration.underline),
+                                    recognizer: TapGestureRecognizer()
+                                      ..onTap = () {
+                                        // Navigate to the Privacy Policy page
+                                        // Get.toNamed('/privacy-policy');
+                                        Get.to(TermsandconditionsView());
+                                      },
                                   ),
                                   TextSpan(text: " and "),
                                   TextSpan(
                                     text: "Privacy Policy",
                                     style: TextStyle(color: Colors.blue, decoration: TextDecoration.underline),
+                                    recognizer: TapGestureRecognizer()
+                                      ..onTap = () {
+                                        // Navigate to the Privacy Policy page
+                                        // Get.toNamed('/privacy-policy');
+                                        Get.to(LicenseAgreementView());
+                                      },
                                   ),
                                 ],
                               ),
@@ -515,9 +616,21 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                 SizedBox(height: 20),
                 Center(
                   child: AppButtonlarge(
-                    text: "Submit",
+                    text: "Submit",style: AppTextstyle.whitemid,
                     onPress: () {
                       controller.handleSubmit();
+                    },
+                  ),
+                ),
+                SizedBox(height: h / 90),
+
+                Center(
+                  child: AppButtonlarge(
+                    text: "Verify ID",style: AppTextstyle.whitemid,
+                    onPress: () {
+                      Get.to(Avtarselection(userGender: "female",));
+
+                      // Get.toNamed("/verify-youridentity-screen");
                     },
                   ),
                 ),

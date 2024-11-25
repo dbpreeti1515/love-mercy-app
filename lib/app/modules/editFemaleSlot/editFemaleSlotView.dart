@@ -21,7 +21,7 @@ class EditFemaleSlotScreen extends GetView<EditFemaleSlotController> {
     final w = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppBar(centerTitle: false,
         title: Text("My Availability", style: AppTextstyle.whitemidlarge),
         backgroundColor: kPrimaryColor,
         leading: IconButton(
@@ -139,36 +139,31 @@ class EditFemaleSlotScreen extends GetView<EditFemaleSlotController> {
 
             _buildTimezoneDropdown(),
             SizedBox(height: h / 30),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                CustomButton(
-                    text: "Add Slot",
-                    onTap: () {
-                      controller.addNewSlot();
-                    },
-                    height: h / 15,
-                    width: w / 2.5,
-                    textStyle: AppTextstyle.whitemid),
-                CustomButton(
-                  text: "Save Availability",
-                  onTap: () async {
-                    try {
-                      await controller.addNewSlot();
-                      await controller.saveAvailability();
-                      // await Get.to(CustomNavigationBar());
-                      // Get.snackbar("Success", "Availability saved successfully.");
-                    } catch (e) {
-                      print(e.toString());
-                      // Get.snackbar("Error", "Failed to save availability: $e");
-                    }
-                  },
-                  height: h / 15,
-                  width: w / 2.5,
-                  textStyle: AppTextstyle.whitemid,
-                )
-
-              ],
+            CustomButton(
+              text: "Save Availability",
+              onTap: () async {
+                try {
+                  bool slotAdded = await controller.addNewSlot();
+                  if (slotAdded) {
+                    await controller.saveAvailability();
+                    // await Get.to(CustomNavigationBar());
+                    // Optional: Provide user feedback on success
+                    // Get.snackbar("Success", "Availability saved successfully.");
+                  } else {
+                    // Optional: Handle case when slot isn't added
+                    // Get.snackbar("Warning", "Failed to add new slot.");
+                  }
+                } catch (e) {
+                  print(e.toString());
+                  // Optional: Provide user feedback on error
+                  // Get.snackbar("Error", "Failed to save availability: $e");
+                }
+              },
+              height: h / 15,
+              width: w / 2.5,
+              textStyle: AppTextstyle.whitemid,
             ),
+
             SizedBox(height : h/50),
 
           ],
@@ -215,7 +210,7 @@ class EditFemaleSlotScreen extends GetView<EditFemaleSlotController> {
         Expanded(
           child: TimezoneDropdown(
             hintText: 'Select Timezone',
-            inputLineColor: Colors.orange,
+            // inputLineColor: Colors.orange,
             onTimezoneSelected: (String timeZone) {
               controller.selectedTimeZone.value = timeZone;
             },

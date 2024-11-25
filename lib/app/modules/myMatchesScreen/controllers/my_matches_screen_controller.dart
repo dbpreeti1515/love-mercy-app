@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 import '../../../data/Model/Profiles.dart';
-import '../../session Management/sessionManagement.dart';  // Import your session manager
+import '../../session_Management/sessionManagement.dart';  // Import your session manager
 
 class MyMatchesScreenController extends GetxController {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;

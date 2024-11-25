@@ -21,6 +21,33 @@ class RequestUserCallView extends StatelessWidget {
     // Register the controller with the unique userId tag
     Get.put(RequestUserCallController(userId), tag: userId);
   }
+  String _formatDate(String originalDate) {
+    try {
+      final parsedDate = DateTime.parse(originalDate);
+      // List of month names
+      const monthNames = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec'
+      ];
+
+      String monthName = monthNames[parsedDate.month - 1];
+      return "$monthName ${parsedDate.day}, ${parsedDate.year}";
+    } catch (e) {
+      print("Error parsing date: $e");
+      return originalDate; // Return the original date if parsing fails
+    }
+  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -308,90 +335,7 @@ class RequestUserCallView extends StatelessWidget {
     );
   }
 
-  Widget _buildInviteeField(
-      BuildContext context, RequestUserCallController controller, double h) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: TextFormField(
-                controller: emailController,
-                decoration: InputDecoration(
-                  prefixIcon: Icon(Icons.person),
-                  hintText: "Add Invitee",
-                  suffixIcon: IconButton(
-                    icon: Icon(Icons.add, color: kbuttionColour),
-                    onPressed: () {
-                      if (_isValidEmail(emailController.text)) {
-                        controller.addEmail(emailController.text);
-                        emailController.clear();
-                      } else {
-                        Get.snackbar(
-                          "Invalid Email",
-                          "Please enter a valid email address",
-                          backgroundColor: Colors.red,
-                          colorText: Colors.white,
-                        );
-                      }
-                    },
-                  ),
-                  enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: kbuttionColour),
-                  ),
-                  focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: kbuttionColour, width: 2),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-        SizedBox(height: h / 80),
-        Obx(
-              () => Wrap(
-            alignment: WrapAlignment.start,
-            spacing: 10.0,
-            runSpacing: 10.0,
-            children: controller.emails
-                .map(
-                  (email) => Container(
-                height: h / 22,
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.orange),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      email,
-                      style: TextStyle(fontSize: 12),
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.close, color: Colors.red, size: 12),
-                      onPressed: () {
-                        controller.removeEmail(email);
-                      },
-                    ),
-                  ],
-                ),
-              ),
-            )
-                .toList(),
-          ),
-        ),
-      ],
-    );
-  }
 
-  bool _isValidEmail(String email) {
-    final emailRegex = RegExp(r'^[^@]+@[^@]+\.[^@]+');
-    return emailRegex.hasMatch(email);
-  }
 
   Widget _buildActionButtons(
       double h, double w, RequestUserCallController controller) {

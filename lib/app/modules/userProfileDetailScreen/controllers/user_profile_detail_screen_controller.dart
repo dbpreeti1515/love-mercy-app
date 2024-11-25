@@ -1,14 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../../utils/AppImages.dart';
-import '../../session Management/sessionManagement.dart';
+import '../../session_Management/sessionManagement.dart';
 
 class UserProfileDetailScreenController extends GetxController {
-  //TODO: Implement UserProfileDetailScreenController
-
   var user = {}.obs; // Store the user data
   var isLoading = true.obs;
+  var membershipStatus = 'inactive'.obs; // New reactive variable for membership status
+
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final RxString loggedInUserName = ''.obs;
   final RxString loggedInUserGender = ''.obs;
@@ -18,12 +18,13 @@ class UserProfileDetailScreenController extends GetxController {
   void onInit() {
     super.onInit();
     final userId = Get.arguments; // Get userId from arguments
-    fetchUserProfile(userId);
+    checkMembershipStatusAndFetchProfile(userId);
     fetchLoggedInUserData();
   }
+
   Future<void> fetchLoggedInUserData() async {
     try {
-      final SessionManager sessionManager = SessionManager();
+      final sessionManager = SessionManager();
       final session = await sessionManager.getUserSession();
       final userId = session['userId'];
 
@@ -44,18 +45,78 @@ class UserProfileDetailScreenController extends GetxController {
       print("Error fetching logged-in user data: $e");
     }
   }
+
+  Future<void> checkMembershipStatusAndFetchProfile(String visitedUserId) async {
+    try {
+      final sessionManager = SessionManager();
+      final session = await sessionManager.getUserSession();
+      final loggedInUserId = session['userId'];
+
+      if (loggedInUserId != null) {
+        final loggedInUserDoc = await _firestore.collection('users').doc(loggedInUserId).get();
+
+        if (loggedInUserDoc.exists) {
+          final loggedInUserData = loggedInUserDoc.data();
+          if (loggedInUserData != null) {
+            membershipStatus.value = loggedInUserData['subscription_status'] ?? 'inactive';
+
+            if (membershipStatus.value == 'active') {
+              // Membership is active, fetch the profile details
+              fetchUserProfile(visitedUserId);
+            } else {
+              // Membership is inactive, show a message
+              isLoading.value = false;
+              // Get.snackbar(
+              //   'Access Denied',
+              //   'Your membership plan is inactive. Please upgrade to view this profile.',
+              //   backgroundColor: Colors.red,
+              //   colorText: Colors.white,
+              //   snackPosition: SnackPosition.BOTTOM,
+              //   duration: Duration(seconds: 3),
+              // );
+
+              print("Membership is inactive. Profile cannot be shown.");
+            }
+          }
+        }
+      }
+    } catch (e) {
+      print("Error checking membership status: $e");
+      isLoading.value = false;
+    }
+  }
+
   void fetchUserProfile(String userId) async {
     try {
-      final snapshot = await FirebaseFirestore.instance.collection('users').doc(userId).get();
+      isLoading.value = true;
+      final snapshot = await _firestore.collection('users').doc(userId).get();
       if (snapshot.exists) {
         user.value = snapshot.data() ?? {};
+      } else {
+        Get.snackbar(
+          'Error',
+          'User profile not found.',
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+          snackPosition: SnackPosition.BOTTOM,
+          duration: Duration(seconds: 3),
+        );
       }
     } catch (e) {
       print("Error fetching user profile: $e");
+      Get.snackbar(
+        'Error',
+        'Failed to fetch user profile.',
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+        duration: Duration(seconds: 3),
+      );
     } finally {
       isLoading.value = false;
     }
   }
+
   @override
   void onClose() {
     // Clear user data and reset loading state

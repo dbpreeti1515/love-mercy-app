@@ -1,8 +1,15 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import 'package:get/get.dart';
 import 'package:inloveandmercy/app/utils/AppColour.dart';
-import 'package:inloveandmercy/app/utils/appImages.dart';
+import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:intl/intl.dart';
+import 'package:rxdart/rxdart.dart';
+
+import 'app/modules/homeScreen/controllers/home_screen_controller.dart';
+import 'app/modules/requestCallUser/requestUserCallView.dart';
+import 'app/modules/session_Management/sessionManagement.dart';
 
 class NotificationScreen extends StatefulWidget {
   @override
@@ -10,6 +17,118 @@ class NotificationScreen extends StatefulWidget {
 }
 
 class _NotificationScreenState extends State<NotificationScreen> {
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final SessionManager _sessionManager = SessionManager();
+  final Homecontroller = HomeScreenController.instance;
+
+
+  String? userId;
+
+  @override
+  void initState() {
+    super.initState();
+    fetchUserId();
+  }
+
+  Future<void> fetchUserId() async {
+    final session = await _sessionManager.getUserSession();
+    setState(() {
+      userId = session['userId'];
+    });
+  }
+  Future<void> clearAllNotifications() async {
+    try {
+
+      final querySnapshot = await _firestore
+          .collection('Notifications')
+          .where('toUserId', isEqualTo: userId)
+          .get();
+
+      for (var doc in querySnapshot.docs) {
+        await doc.reference.delete();
+      }
+
+      Get.snackbar(
+        "Success",
+        "All notifications cleared.",
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      Get.snackbar(
+        "Error",
+        "Failed to clear notifications.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      print("Error clearing notifications: $e");
+    }
+  }
+
+  Future<void> updateNotificationStatus(String notificationId, String newStatus) async {
+    try {
+      final notificationSnapshot = await _firestore.collection('Notifications').doc(notificationId).get();
+
+      if (!notificationSnapshot.exists) {
+        print("Notification not found: $notificationId");
+        return;
+      }
+
+      final notificationData = notificationSnapshot.data()!;
+      final requestedBy = notificationData['byUserId'] ?? '';
+      final requestedByName = notificationData['RequestSentToUsername'] ?? ''; // Fixed trailing space issue
+      final toUserId = notificationData['toUserId'] ?? '';
+
+      // Update the status of the current notification
+      await _firestore.collection('Notifications').doc(notificationId).update({
+        'status': newStatus,
+      });
+
+      // Create new notification based on the updated status
+      Map<String, dynamic> newNotificationData;
+
+      if (newStatus == 'accepted') {
+        newNotificationData = {
+          'toUserId': requestedBy,
+          'message': "Asalaamu alaikum. ${requestedByName} is interested in another call. Feel free to schedule another call.",
+          'status': 'Request Accepted',
+          'timestamp': FieldValue.serverTimestamp(),
+          'requestedBy': toUserId,
+        };
+      } else if (newStatus == 'denied') {
+        newNotificationData = {
+          'toUserId': requestedBy,
+          'message': "${Homecontroller.userName.value} is no longer interested to continue, JazakAllahu khairyn for your time and May Allah bring you the best spouse.",
+          'status': 'Request Denied',
+          'timestamp': FieldValue.serverTimestamp(),
+          'requestedBy': toUserId,
+        };
+      } else {
+        return; // Exit if the status is neither 'accepted' nor 'denied'
+      }
+
+      await _firestore.collection('Notifications').add(newNotificationData);
+      print("Notification sent to requester: $requestedBy");
+
+      // Success Snackbar
+      Get.snackbar(
+        "Success",
+        "Notification status updated to $newStatus",
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      // Error Snackbar
+      Get.snackbar(
+        "Error",
+        "Failed to update notification status.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      print("Error updating notification status: $e");
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
@@ -20,9 +139,37 @@ class _NotificationScreenState extends State<NotificationScreen> {
         backgroundColor: kPrimaryColor,
         elevation: 1,
         centerTitle: true,
-        title: Text(
-          'Notifications',
-          style:AppTextstyle.whitemid,
+        title: StreamBuilder<List<QuerySnapshot>>(
+          stream: CombineLatestStream.list([
+            _firestore
+                .collection('Notifications')
+                .where('toUserId', isEqualTo: userId)
+                .orderBy('timestamp', descending: true)
+                .snapshots(),
+          ]),
+          builder: (context, snapshot) {
+            final hasNotifications = snapshot.hasData &&
+                snapshot.data!.isNotEmpty &&
+                snapshot.data!.any((qs) => qs.docs.isNotEmpty);
+
+            return Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Notifications',
+                  style: AppTextstyle.whitemid,
+                ),
+                if (hasNotifications)
+                  GestureDetector(
+                    onTap: () => clearAllNotifications(), // Add a method to clear notifications
+                    child: Text(
+                      "Clear All",
+                      style: AppTextstyle.whitemid,
+                    ),
+                  ),
+              ],
+            );
+          },
         ),
         leading: IconButton(
           icon: Icon(Icons.arrow_back_ios, color: Colors.white),
@@ -31,263 +178,185 @@ class _NotificationScreenState extends State<NotificationScreen> {
           },
         ),
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            SizedBox(height: h/30,),
-            ListView(shrinkWrap: true,
-              padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: h * 0.02),
-              children: [
-                _buildNotificationCardWithActions(
-                  context,
-                  richTitle: RichText(
-                    text: TextSpan(
-                      text: 'Fatima Rehman ',
-                      style: AppTextstyle.blackmid,
-                      children: [
-                        TextSpan(
-                          text: 'has accepted your call request on ',
-                          style: AppTextstyle.black17normal
-                        ),
-                        TextSpan(
-                          text: '2 July 2024 at 10:00 AM EST',
-                          style:  AppTextstyle.blackmid,
-                        ),
-                      ],
-                    ),
-                  ),
-                  time: 'Today, 08:00am',
-                  actions: ['Reschedule', 'Cancel'],
-        
-                  actionIcons: [Icons.schedule_outlined, Icons.cancel],
-                ),
-                SizedBox(height: h /40),
-                _buildNotificationCardWithActions(
-                  context,
-                  richTitle: RichText(
-                    text: TextSpan(
-                      text: 'You have a call request from ',
-                      style: AppTextstyle.black17normal,
-                      children: [
-                        TextSpan(
-                          text: 'Aisha Malik ',
-                          style: AppTextstyle.blackmid,
-                        ),
-                        TextSpan(
-                          text: 'on ',
-                          style:  AppTextstyle.black17normal,
-                        ),
-                        TextSpan(
-                          text: '1 July 2024 at 03:00 PM EST',
-                          style:  AppTextstyle.blackmid)
-                      ],
-                    ),
-                  ),
-                  time: 'Yesterday, 11:00am',
-                  actions: ['Accept', 'Reschedule', 'Decline'],
-                  actionIcons: [Icons.check_circle, Icons.schedule, Icons.cancel],
-                ),
-                SizedBox(height: h /40),
-                _buildTextNotificationCard(
-                  context,
-                  title: 'Zainab Ahmed responded on your interest:',
-                  message: '“JAK for your interest. Unfortunately, I don\'t feel we are a match. May Allah guide you to your best partner, Insha’Allah.”',
-                  time: 'Yesterday, 11:00am',
-                  imagePath: Appimages.heartFrame, // Pass the file path string, not the SvgPicture widget
-                ),
-                SizedBox(height: h /40),
-                _buildSimpleNotificationCard(
-                  context,
-                  title: 'You updated your profile picture',
-                  time: 'Yesterday, 11:00am',
-                  icon: Icons.person_outline,
-                ),
-                SizedBox(height: h /40),
-                _buildSimpleNotificationCard(
-                  context,
-                  title: 'You updated your password',
-                  time: '02 June 2024, 11:30am',
-                  icon: Icons.lock_outline_rounded,
-                ),
-              ],
-            ),
-          ],
-        ),
+
+      body: userId == null
+          ? Center(child: CircularProgressIndicator())
+          : StreamBuilder<List<QuerySnapshot>>(
+        stream: CombineLatestStream.list([
+          _firestore
+              .collection('Notifications')
+              .where('toUserId', isEqualTo: userId)
+              .orderBy('timestamp', descending: true)
+              .snapshots(),
+        ]),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
+          }
+
+          if (!snapshot.hasData ||
+              snapshot.data!.isEmpty ||
+              snapshot.data!
+                  .every((qs) => qs.docs.isEmpty)) { // Handle empty data
+            return Center(
+              child: Text(
+                'No notifications available.',
+                style: AppTextstyle.primaryMid,
+              ),
+            );
+          }
+
+          final combinedNotifications = snapshot.data!
+              .expand((qs) => qs.docs)
+              .toList();
+
+          combinedNotifications.sort((a, b) {
+            final aTimestamp = (a['timestamp'] as Timestamp).toDate();
+            final bTimestamp = (b['timestamp'] as Timestamp).toDate();
+            return bTimestamp.compareTo(aTimestamp);
+          });
+
+          return ListView.builder(
+            padding:
+            EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            itemCount: combinedNotifications.length,
+            itemBuilder: (context, index) {
+              final notification = combinedNotifications[index];
+              final title = notification['message'] ?? 'Notification';
+              final timestamp =
+              notification['timestamp'] as Timestamp;
+              final formattedTime =
+              DateFormat('MMM d, yyyy h:mm a')
+                  .format(timestamp.toDate());
+              final notificationId = notification.id;
+              final status = notification['status'] ?? 'unknown';
+              // Retrieve the document data as a map
+              final notificationData = notification.data() as Map<String, dynamic>;
+
+              // Check if 'requestedBy' key exists
+              final senderid = notificationData.containsKey('requestedBy')
+                  ? notificationData['requestedBy']
+                  : null;
+
+              return _buildNotificationCardWithActions(
+                context,
+                title: title,
+                time: formattedTime,
+                notificationId: notificationId,
+                status: status,
+                senderid: senderid,
+              );
+            },
+          );
+        },
       ),
     );
   }
 
-  // Method to build notification card with actions
   Widget _buildNotificationCardWithActions(
       BuildContext context, {
-        required RichText richTitle,
+        required String title,
         required String time,
-        required List<String> actions,
-        required List<IconData> actionIcons,
+        required String notificationId,
+        required String status,
+        String? senderid,
       }) {
-    final h = MediaQuery.of(context).size.height;
-    final w = MediaQuery.of(context).size.width;
-    return Column(
-      children: [
-        Row(
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12.0),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SvgPicture.asset(Appimages.callIcon,height: 28,),
-            // Icon(Icons.call_outlined, color: Colors.black, size: 28),
-            SizedBox(width: w/15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            Text(
+              title,
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
+            SizedBox(height: 8),
+            Text(
+              time,
+              style: TextStyle(color: Colors.grey),
+            ),
+            SizedBox(height: 8),
+            if (status == 'waiting')
+              Row(
                 children: [
-                  richTitle, // RichText for the title
-                  SizedBox(height: h * 0.01), // Space between the title and actions
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.start, // Align to start (left)
-                    children: actions.asMap().entries.map((entry) {
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 15),
-                        child: GestureDetector(
-                          onTap: () {
-                            // Add your logic for each action
-                          },
-                          child: Row(
-                            children: [
-                              Icon(
-                                actionIcons[entry.key],
-                                size: 18,
-                                color: entry.key == 0
-                                    ? Colors.green
-                                    : entry.key == 1
-                                    ? Colors.purple
-                                    : Colors.red,
-                              ),
-                              SizedBox(width: 5),
-                              Text(
-                                entry.value,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.black,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
+                  ElevatedButton(
+                    onPressed: () {
+                      updateNotificationStatus(notificationId, 'accepted');
+                    },
+                    child: Text(
+                      'Accept',
+                      style: AppTextstyle.primarysmall16,
+                    ),
+                  ),
+                  SizedBox(width: 8),
+                  ElevatedButton(
+                    onPressed: () {
+                      updateNotificationStatus(notificationId, 'denied');
+                    },
+                    child: Text(
+                      'Deny',
+                      style: AppTextstyle.whitemid,
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.red,
+                    ),
+                  ),
+                ],
+              ),
+            if (status == 'Request Accepted')
+              ElevatedButton(
+                onPressed: () {
+                  _firestore
+                      .collection('Notifications')
+                      .doc(notificationId)
+                      .get()
+                      .then((doc) {
+                    if (doc.exists) {
+                      final requestedByUserId = doc['requestedBy'] ?? '';
+                      Get.to(RequestUserCallView(requestedByUserId));
+                    } else {
+                      Get.snackbar(
+                        "Error",
+                        "Failed to retrieve notification details.",
+                        backgroundColor: Colors.red,
+                        colorText: Colors.white,
                       );
-                    }).toList(),
-                  ),
-                  SizedBox(height: h * 0.005),
-                  Text(
-                    time,
-                    style: AppTextstyle.greysmall15,
-                  ),
-                ],
+                    }
+                  }).catchError((error) {
+                    Get.snackbar(
+                      "Error",
+                      "Failed to retrieve user ID: $error",
+                      backgroundColor: Colors.red,
+                      colorText: Colors.white,
+                    );
+                  });
+                },
+                child: Text(
+                  'Request a Call',
+                  style: AppTextstyle.whitemid,
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                ),
               ),
-            ),
+            if (status == 'MessageWaiting')
+              ElevatedButton(
+                onPressed: () {
+                  Get.toNamed("/user-profile-detail-screen", arguments: senderid);
+                },
+                child: Text(
+                  'Visit Profile',
+                  style: AppTextstyle.whitemid,
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blue,
+                ),
+              ),
+
           ],
         ),
-        Divider(thickness: 1),
-      ],
-    );
-  }
-
-  // Method to build text-based notification card
-
-
-  Widget _buildTextNotificationCard(
-      BuildContext context, {
-        required String title,
-        required String message,
-        required String time,
-        required String imagePath, // Updated from 'Image' to 'imagePath'
-      }) {
-    final h = MediaQuery.of(context).size.height;
-    final w = MediaQuery.of(context).size.width;
-
-    return Column(
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Check if the image is SVG or another image format
-            if (imagePath.endsWith('.svg'))
-              SvgPicture.asset(
-                imagePath,
-                height: 28, // Adjust height as needed
-                width: 28,  // Adjust width as needed
-              )
-            else
-              Image.asset(
-                imagePath,
-                height: 28, // Adjust height as needed
-                width: 28,  // Adjust width as needed
-              ),
-            SizedBox(width: w/15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTextstyle.blackmid,
-                  ),
-                  SizedBox(height: h * 0.01),
-                  Text(
-                    message,
-                    style: AppTextstyle.black17normal,
-                  ),
-                  SizedBox(height: h * 0.01),
-                  Text(
-                    time,
-                    style: AppTextstyle.greysmall15,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        const Divider(thickness: 1),
-      ],
-    );
-  }
-
-
-  // Method to build simple notification card
-  Widget _buildSimpleNotificationCard(
-      BuildContext context, {
-        required String title,
-        required String time,
-        required IconData icon,
-      }) {
-    final h = MediaQuery.of(context).size.height;
-    final w = MediaQuery.of(context).size.width;
-
-    return Column(
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: Colors.black, size: 28),
-            SizedBox(width: w/15),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: AppTextstyle.blackmid
-                  ),
-                  SizedBox(height: h * 0.005),
-                  Text(
-                    time,
-                    style: AppTextstyle.greysmall15,
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-        Divider(thickness: 1),
-      ],
+      ),
     );
   }
 }

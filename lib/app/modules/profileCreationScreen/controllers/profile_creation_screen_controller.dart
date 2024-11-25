@@ -1,16 +1,24 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:inloveandmercy/navbar.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../utils/AppImages.dart';
+import '../views/avtarSelection.dart';
 
 class ProfileCreationScreenController extends GetxController {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   // Store userId and userType from arguments
   var profileCompletionPercentage = 0.0.obs; // Observable for percentage
+  var hijabStatus = "".obs;
+
+  void selectHijabStatus(String status) {
+    hijabStatus.value = status;
+  }
 
   late String userId;
   late String userType;
@@ -40,6 +48,8 @@ class ProfileCreationScreenController extends GetxController {
   var eyeColor = Rxn<String>();
   var education = Rxn<String>();
   var occupation = TextEditingController();
+  var ethnicity = TextEditingController();
+  var name = TextEditingController();
   var religiousObservance = Rxn<String>();
   var bodyType = Rxn<String>();
   var height = TextEditingController();
@@ -55,6 +65,9 @@ class ProfileCreationScreenController extends GetxController {
   TextEditingController hobbies = TextEditingController();
   RxList<String> selectedHobbies = <String>[].obs;
   RxList<String> filteredHobbies = <String>[].obs;
+  var govtIdImageUrl = Rxn<String>(); // Observable for govtIdImageUrl
+  var selfieUrl = Rxn<String>(); // Observable for selfieUrl
+  var userAvtarUrl = Rxn<String>(); // Observable for selfieUrl
 
   // Predefined list of hobbies with icons
   // Predefined list of hobbies with icons
@@ -106,6 +119,7 @@ class ProfileCreationScreenController extends GetxController {
     DropdownMenuItem(child: Text("Married"), value: "Married"),
     DropdownMenuItem(child: Text("Divorced"), value: "Divorced"),
     DropdownMenuItem(child: Text("Separated"), value: "Separated"),
+    DropdownMenuItem(child: Text("Widowed"), value: "Widowed"),
   ];
 
   final List<DropdownMenuItem<String>> numberOfChildrenItems = [
@@ -124,15 +138,20 @@ class ProfileCreationScreenController extends GetxController {
 
   final List<DropdownMenuItem<String>> educationItems = [
     DropdownMenuItem(child: Text("High School"), value: "High School"),
-    DropdownMenuItem(child: Text("Bachelor's Degree"), value: "Bachelor's Degree"),
-    DropdownMenuItem(child: Text("Master's Degree"), value: "Master's Degree"),
-    DropdownMenuItem(child: Text("PhD"), value: "PhD"),
+    DropdownMenuItem(child: Text("Some College"), value: "Some College"),
+    DropdownMenuItem(child: Text("Specialty/Technical Training"), value: "Specialty/Technical Training"),
+    DropdownMenuItem(child: Text("Associate’s"), value: "Associate’s"),
+    DropdownMenuItem(child: Text("Bachelor’s"), value: "Bachelor’s"),
+    DropdownMenuItem(child: Text("Master’s"), value: "Master’s"),
+    DropdownMenuItem(child: Text("PhD"), value: "P  ccmz.m cz x/ cxn /aVN  hD"),
+    DropdownMenuItem(child: Text("MD"), value: "MD"),
   ];
 
+
   final List<DropdownMenuItem<String>> religiousObservanceItems = [
-    DropdownMenuItem(child: Text("Strict"), value: "Strict"),
-    DropdownMenuItem(child: Text("Moderate"), value: "Moderate"),
-    DropdownMenuItem(child: Text("Occasional"), value: "Occasional"),
+    DropdownMenuItem(child: Text("Very practicing"), value: "Very practicing"),
+    DropdownMenuItem(child: Text("Mopderatly practicing"), value: "Mopderatly practicing"),
+    DropdownMenuItem(child: Text("Working on it"), value: "Working on it"),
   ];
 
   final List<DropdownMenuItem<String>> heightUnitItems = [
@@ -142,10 +161,11 @@ class ProfileCreationScreenController extends GetxController {
   ];
 
   final List<DropdownMenuItem<String>> bodyTypeItems = [
-    DropdownMenuItem(child: Text("Slim"), value: "Slim"),
-    DropdownMenuItem(child: Text("Athletic"), value: "Athletic"),
-    DropdownMenuItem(child: Text("Average"), value: "Average"),
-    DropdownMenuItem(child: Text("Heavy"), value: "Heavy"),
+    DropdownMenuItem(child: Text("Petite"), value: "Petite"),
+    DropdownMenuItem(child: Text("Slim to thin"), value: "Slim to thin"),
+    DropdownMenuItem(child: Text("Thin to medium"), value: "Thin to medium"),
+    DropdownMenuItem(child: Text("Medium to curvy"), value: "Medium to curvy"),
+    DropdownMenuItem(child: Text("Curvy plus"), value: "Curvy plus"),
   ];
 
   // Profile data selection methods (unchanged)
@@ -211,13 +231,13 @@ class ProfileCreationScreenController extends GetxController {
     return age;
   }
 
-  bool validateForm() {
-    if ( personalSummary.text.isEmpty || partnerPreferences.text.isEmpty || selectedLabel.value.isEmpty) {
-      Get.snackbar("Error", "Please complete all required fields",backgroundColor: Colors.red,colorText: Colors.white);
-      return false;
-    }
-    return true;
-  }
+  // bool validateForm() {
+  //   if ( personalSummary.text.isEmpty || partnerPreferences.text.isEmpty) {
+  //     Get.snackbar("Error", "Please complete all required fields",backgroundColor: Colors.red,colorText: Colors.white);
+  //     return false;
+  //   }
+  //   return true;
+  // }
   Future<void> fetchDataAndPopulateFields() async {
     try {
       final docSnapshot = await _firestore.collection(userType == "imam" ? 'imams' : 'users').doc(userId).get();
@@ -237,6 +257,8 @@ class ProfileCreationScreenController extends GetxController {
           eyeColor.value = data['eyeColor'] ?? '';
           education.value = data['education'] ?? '';
           occupation.text = data['occupation'] ?? '';
+          ethnicity.text = data['ethnicity'] ?? '';
+          name.text = data['name'] ?? '';
           religiousObservance.value = data['religiousObservance'] ?? '';
           bodyType.value = data['bodyType'] ?? '';
           height.text = data['height'] ?? '';
@@ -248,6 +270,12 @@ class ProfileCreationScreenController extends GetxController {
           isWaliAgreementChecked.value = data['isWaliAgreementChecked'] ?? false;
           selectedGender.value = data['gender'] ?? '';
           selectedDate.value = data['dateOfBirth'] ?? '';
+          hijabStatus.value = data['hijabStatus'] ?? ''; // Fetch hijabStatus
+          govtIdImageUrl.value = data['govtIdImageUrl'];
+          selfieUrl.value = data['selfieUrl'];
+          userAvtarUrl.value = data['userAvtarUrl']??"";
+
+
           selectedHobbies.value = List<String>.from(data['selectedHobbies'] ?? []);
         }
       }
@@ -291,49 +319,124 @@ class ProfileCreationScreenController extends GetxController {
 
 
   Future<void> handleSubmit() async {
-    if (validateForm()) {
-      isLoading.value = true; // Start the loading indicator
-      try {
-        Map<String, dynamic> profileData = {
-          "profileFor": selectedLabel.value,
-          "dailyPrayer": ReligiousselectedLabel.value,
-          "smokingStatus": smokingselected.value,
-          "countryOfResidence": countryOfResidence.value,
-          "countryOfBirth": countryOfBirth.value,
-          "citizenship": citizenship.value,
-          "maritalStatus": maritalStatus.value,
-          "numberOfChildren": numberOfChildren.value,
-          "eyeColor": eyeColor.value,
-          "education": education.value,
-          "occupation": occupation.text,
-          "religiousObservance": religiousObservance.value,
-          "bodyType": bodyType.value,
-          "height": height.text,
-          "heightUnit": heightUnit.value,
-          // "hobbies": hobbies.text,
-          "selectedHobbies": selectedHobbies.toList(),
-          "personalSummary": personalSummary.text,
-          "partnerPreferences": partnerPreferences.text,
-          "isTermsAccepted": isTermsAccepted.value,
-          "isWaliAgreementChecked": isWaliAgreementChecked.value,
-          "gender": selectedGender.value,
-          "dateOfBirth": selectedDate.value,
-        };
+    // Perform validation before submitting the form
+    if (name.text.isEmpty) {
+      Get.snackbar("Error", "Name is required.", backgroundColor: Colors.red, colorText: Colors.white);
+      return;
+    }
 
-        // Save profile data to Firestore under the correct user collection
-        await _firestore.collection(userType == "imam" ? 'imams' : 'users').doc(userId).update(profileData);
-        calculateProfileCompletion(); // Update percentage after fetching data
+    if (selectedLabel.value.isEmpty) {
+      Get.snackbar("Error", "Profile for is required.", backgroundColor: Colors.red, colorText: Colors.white);
+      return;
+    }
 
-        Get.snackbar("Success", "Profile saved successfully",backgroundColor: Colors.green,colorText: Colors.white);
-        print("Submitted Profile Data: $profileData");
+    if (selectedGender.value.isEmpty) {
+      Get.snackbar("Error", "Gender selection is required.", backgroundColor: Colors.red, colorText: Colors.white);
+      return;
+    }
 
-        // Navigate to the next screen after successful submission
+    if (selectedDate.value.isEmpty) {
+      Get.snackbar("Error", "Date of Birth is required.", backgroundColor: Colors.red, colorText: Colors.white);
+      return;
+    }
+
+    if (personalSummary.text.isEmpty) {
+      Get.snackbar("Error", "Personal Summary is required.", backgroundColor: Colors.red, colorText: Colors.white);
+      return;
+    }
+
+    if (partnerPreferences.text.isEmpty) {
+      Get.snackbar("Error", "Partner Preferences are required.", backgroundColor: Colors.red, colorText: Colors.white);
+      return;
+    }
+
+    if (!isTermsAccepted.value) {
+      Get.snackbar(
+        "Terms & Conditions",
+        "You must agree to the Terms & Conditions to proceed.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    }
+    if (selectedGender.value == "Female" && hijabStatus.value.isEmpty) {
+      Get.snackbar(
+        "Hijab Status",
+        "Please select your hijab status.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    }
+
+    if (selectedGender.value == "Female" && !isWaliAgreementChecked.value) {
+      Get.snackbar(
+        "Wali Agreement",
+        "You must agree to have a Wali during video calls to proceed.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    }
+
+    // If all validations pass, proceed with submission
+    isLoading.value = true;
+    try {
+      calculateProfileCompletion();
+      Map<String, dynamic> profileData = {
+        "profileFor": selectedLabel.value,
+        "dailyPrayer": ReligiousselectedLabel.value,
+        "smokingStatus": smokingselected.value,
+        "countryOfResidence": countryOfResidence.value,
+        "countryOfBirth": countryOfBirth.value,
+        "citizenship": citizenship.value,
+        "maritalStatus": maritalStatus.value,
+        "numberOfChildren": numberOfChildren.value,
+        "eyeColor": eyeColor.value,
+        "education": education.value,
+        "occupation": occupation.text,
+        "ethnicity": ethnicity.text,
+        "name": name.text,
+        "religiousObservance": religiousObservance.value,
+        "bodyType": bodyType.value,
+        "height": height.text,
+        "heightUnit": heightUnit.value,
+        "selectedHobbies": selectedHobbies.toList(),
+        "personalSummary": personalSummary.text,
+        "partnerPreferences": partnerPreferences.text,
+        "isTermsAccepted": isTermsAccepted.value,
+        "isWaliAgreementChecked": isWaliAgreementChecked.value,
+        "gender": selectedGender.value,
+        "dateOfBirth": selectedDate.value,
+        "profileCompletionPercentage": profileCompletionPercentage.value,
+        "hijabStatus": selectedGender.value == "Female" ? hijabStatus.value : null,
+
+        "profileStatus": "complete",
+      };
+
+      await _firestore.collection(userType == "imam" ? 'imams' : 'users').doc(userId).update(profileData);
+
+      Get.snackbar("Success", "Profile saved successfully", backgroundColor: Colors.green, colorText: Colors.white);
+// Save profile completion status as a tag in SharedPreferences
+      if (userAvtarUrl.value == null || userAvtarUrl.value!.isEmpty) {
+        // Redirect to avatar selection page if the avatar is missing
+        Get.to(Avtarselection(userGender: selectedGender.value,));
+      } else if (govtIdImageUrl.value == null || selfieUrl.value == null) {
+        // Redirect to identity verification if either of these is missing
         Get.toNamed("/verify-youridentity-screen");
-      } catch (e) {
-        Get.snackbar("Error", "Failed to save profile: $e",backgroundColor: Colors.red,colorText: Colors.white);
-      }finally {
-        isLoading.value = false; // Stop the loading indicator
+      } else {
+        // Redirect to dashboard if everything is complete
+        Get.offAll(() => CustomNavigationBar());
       }
+
+
+
+
+      // Get.to(CustomNavigationBar());
+    } catch (e) {
+      Get.snackbar("Error", "Failed to save profile: $e", backgroundColor: Colors.red, colorText: Colors.white);
+    } finally {
+      isLoading.value = false;
     }
   }
 }

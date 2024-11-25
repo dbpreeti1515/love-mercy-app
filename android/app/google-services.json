@@ -12,7 +12,20 @@
           "package_name": "com.inloveandmercy.inloveandmercy"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "464827540556-uqoq72m26302qq5qv91hojcsiq2rm83l.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inloveandmercy.inloveandmercy",
+            "certificate_hash": "0c891f5ae1aa69ebaed63e84071e7046cdb92049"
+          }
+        },
+        {
+          "client_id": "464827540556-gijmq7hbib8quq1k6nj7irf82evsqnih.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDOmdqUxnUthirUmwIoPtip64Rf5pYQ76Y"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "464827540556-gijmq7hbib8quq1k6nj7irf82evsqnih.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "464827540556-iok8t10ojlvumm8k8nqnottedvom4oog.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.inloveandmercy.inlove-Mercy"
+              }
+            }
+          ]
         }
       }
     }

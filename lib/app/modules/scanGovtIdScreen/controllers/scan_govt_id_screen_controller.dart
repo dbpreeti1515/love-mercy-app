@@ -6,7 +6,8 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:path/path.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../session Management/sessionManagement.dart';
+import '../../session_Management/sessionManagement.dart';
+
 
 class ScanGovtIdScreenController extends GetxController {
   late CameraController cameraController;

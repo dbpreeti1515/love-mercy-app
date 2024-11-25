@@ -22,6 +22,7 @@ class Appimages{
   static const sheduleCalls = 'assets/images/call.svg';
   static const notification = 'assets/images/notification.svg';
   static const editprofile = 'assets/images/editProfile.svg';
+  static const hijab = 'assets/images/hijab.png';
   static const privacyPolicy = 'assets/images/privacypolicy.svg';
   static const AccountSetting = 'assets/images/setting.svg';
   static const subcriptions = 'assets/images/mysubcription.svg';
@@ -72,7 +73,19 @@ class Appimages{
   static const videogame = 'assets/hobby/videogame.png';
   static const writting = 'assets/hobby/writting.png';
   static const yoga = 'assets/hobby/yoga.png';
-
-
+  static const BodyType = 'assets/images/byodtype.png';
+  static const female1avtar = 'assets/images/female1.jpg';
+  static const female2avtar = 'assets/images/female2.jpg';
+  static const female3avtar = 'assets/images/female3.jpg';
+  static const female4avtar = 'assets/images/female4.jpg';
+  static const female5avtar = 'assets/images/female5.jpg';
+  static const female6avtar = 'assets/images/female5.jpg';
+  static const male1avtar = 'assets/images/male1.jpg';
+  static const male2avtar = 'assets/images/male2.jpg';
+  static const male3avtar = 'assets/images/male3.jpg';
+  static const male4avtar = 'assets/images/male4.jpg';
+  static const male5avtar = 'assets/images/male5.jpg';
+  static const male6avtar = 'assets/images/male6.jpg';
+  static const male7avtar = 'assets/images/male7.jpg';
 
 }

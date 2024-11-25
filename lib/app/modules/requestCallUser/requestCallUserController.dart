@@ -6,7 +6,8 @@ import 'package:intl/intl.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
-import '../session Management/sessionManagement.dart';
+import '../../../navbar.dart';
+import '../session_Management/sessionManagement.dart';
 
 class RequestUserCallController extends GetxController {
   final String userId;
@@ -104,6 +105,7 @@ class RequestUserCallController extends GetxController {
   }
   Future<void> requestCall() async {
     try {
+      isLoading.value = true; // Start loader
       final sessionManager = SessionManager();
       final session = await sessionManager.getUserSession();
       final loggedInUserId = session['userId'];
@@ -115,23 +117,19 @@ class RequestUserCallController extends GetxController {
 
       if (selectedTimeSlot.isEmpty || selectedDate.isEmpty) {
         print("Error: Date or time slot is not selected.");
-        Get.snackbar("Error", "Please select a date and time slot.",
-            backgroundColor: Colors.red, colorText: Colors.white);
+        Get.snackbar(
+          "Error",
+          "Please select a date and time slot.",
+          backgroundColor: Colors.red,
+          colorText: Colors.white,
+        );
         return;
       }
 
-      // if (emails.isEmpty) {
-      //   print("Error: No invitee emails added.");
-      //   Get.snackbar("Error", "Please add at least one invitee email.",
-      //       backgroundColor: Colors.red, colorText: Colors.white);
-      //   return;
-      // }
-
       // Check if the same user (loggedInUserId) has already made a request
-      // to the same recipient (userId) for the same date and time.
       final callRequestsSnapshot = await FirebaseFirestore.instance
           .collection('callRequests')
-          .where('requestedBy', isEqualTo: loggedInUserId) // Only check requests by the same user
+          .where('requestedBy', isEqualTo: loggedInUserId)
           .where('requestedTo', isEqualTo: userId)
           .where('date', isEqualTo: selectedDate.value)
           .where('timeSlot', isEqualTo: selectedTimeSlot.value)
@@ -139,32 +137,63 @@ class RequestUserCallController extends GetxController {
 
       if (callRequestsSnapshot.docs.isNotEmpty) {
         print("Error: A call request for the selected date and time already exists for this user.");
-        Get.snackbar("Error", "You have already made a call request to this user for the selected date and time.",
-            backgroundColor: Colors.orange, colorText: Colors.white);
+        Get.snackbar(
+          "Error",
+          "You have already made a call request to this user for the selected date and time.",
+          backgroundColor: Colors.orange,
+          colorText: Colors.white,
+        );
         return;
       }
 
       // Create new request data
       final requestData = {
         'requestedBy': loggedInUserId,
+        // 'reqestedByName':
         'requestedTo': userId,
+        'requestedToName': userName.value,
         'date': selectedDate.value,
         'timeSlot': selectedTimeSlot.value,
-        // 'invitees': emails.toList(),
         'status': 'pending',
-        'timestamp': FieldValue.serverTimestamp()
+        'timestamp': FieldValue.serverTimestamp(),
       };
 
-      // Add the new call request to the 'callRequests' collection
-      await FirebaseFirestore.instance.collection('callRequests').add(requestData);
+      // Save call request to Firestore
+      final callRequestDoc = await FirebaseFirestore.instance
+          .collection('callRequests')
+          .add(requestData);
 
-      print("Call request sent successfully.");
-      Get.snackbar("Success", "Call request sent successfully.",
-          backgroundColor: Colors.green, colorText: Colors.white);
+      print("Call request sent successfully: ${callRequestDoc.id}");
+
+      // Create a notification for the recipient user
+      final notificationData = {
+        'toUserId': userId,
+        'message': "You have a new call request for ${selectedDate.value} at ${selectedTimeSlot.value}.",
+        'timestamp': FieldValue.serverTimestamp(),
+        'status': 'callreqwaiting',
+        'relatedCallRequestId': callRequestDoc.id, // Reference to the call request
+      };
+
+      await FirebaseFirestore.instance.collection('Notifications').add(notificationData);
+
+      print("Notification created successfully.");
+      Get.snackbar(
+        "Success",
+        "Call request  sent successfully.",
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+      Get.to(CustomNavigationBar());
     } catch (e) {
       print("Error sending call request: $e");
-      Get.snackbar("Error", "Failed to send call request.",
-          backgroundColor: Colors.red, colorText: Colors.white);
+      Get.snackbar(
+        "Error",
+        "Failed to send call request.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false; // Stop loader
     }
   }
 

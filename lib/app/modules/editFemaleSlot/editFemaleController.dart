@@ -4,7 +4,7 @@ import 'package:get/get.dart';
 import 'package:inloveandmercy/app/modules/homeScreen/views/home_screen_view.dart';
 import 'package:intl/intl.dart';
 import '../../../navbar.dart';
-import '../session Management/sessionManagement.dart';
+import '../session_Management/sessionManagement.dart';
 
 class EditFemaleSlotController extends GetxController {
   var selectedDate = DateTime.now().obs;
@@ -108,9 +108,7 @@ class EditFemaleSlotController extends GetxController {
     selectedDate.value = newDate;
     dateController.text = DateFormat('MM/dd/yyyy, EEEE').format(newDate);
   }
-
-  Future<void> addNewSlot() async {
-    // Perform the operation inside the function
+  Future<bool> addNewSlot() async {
     if (toTime.value.isAfter(fromTime.value)) {
       String fromFormatted = DateFormat.jm().format(fromTime.value);
       String toFormatted = DateFormat.jm().format(toTime.value);
@@ -128,6 +126,7 @@ class EditFemaleSlotController extends GetxController {
       timeSlotsByDate[dateKey] = timeSlotsByDate[dateKey]!;
 
       clearFields();
+      return true; // Indicates success
     } else {
       Get.snackbar(
         "Invalid Time Slot",
@@ -135,11 +134,10 @@ class EditFemaleSlotController extends GetxController {
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
       );
+      return false; // Indicates failure
     }
-
-    // Return Future to allow async-await
-    return Future.value();
   }
+
 
 
   void clearFields() {
@@ -171,6 +169,7 @@ class EditFemaleSlotController extends GetxController {
       final session = await sessionManager.getUserSession();
       final userId = session['userId'];
 
+      // Save availability to Firestore
       await _firestore.collection('users').doc(userId).update({
         'availability': timeSlotsByDate.map((date, slots) => MapEntry(date, {
           'timeSlots': slots,
@@ -178,23 +177,20 @@ class EditFemaleSlotController extends GetxController {
         })),
       });
 
-      // Show snackbar based on whether it's a removal or an addition/update
-      if (isRemoval) {
-        Get.snackbar(
-          "Slot Removed",
-          "The selected time slot was removed successfully.",
-          backgroundColor: Colors.orange,
-          colorText: Colors.white,
-        );
-      } else {
-        Get.snackbar(
-          "Success",
-          "Availability saved successfully.",
-          backgroundColor: Colors.green,
-          colorText: Colors.white,
-        );
-      }
+      // Navigate only after successful save
+      Get.to(() => CustomNavigationBar());
+
+      // Show snackbar for success or removal
+      Get.snackbar(
+        isRemoval ? "Slot Removed" : "Success",
+        isRemoval
+            ? "The selected time slot was removed successfully."
+            : "Availability saved successfully.",
+        backgroundColor: isRemoval ? Colors.orange : Colors.green,
+        colorText: Colors.white,
+      );
     } catch (e) {
+      // Show error snackbar if saving fails
       Get.snackbar(
         "Error",
         "Failed to save availability.",

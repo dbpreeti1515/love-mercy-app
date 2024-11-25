@@ -13,21 +13,26 @@ import '../../accountSettings/accounSettingsScreen.dart';
 import '../../getStart/views/get_start_view.dart';
 import '../../imammProfileDetailScreen/views/imamm_profile_detail_screen_view.dart';
 // import '../../login.dart';
-import '../../session Management/sessionManagement.dart';
+import '../../session_Management/sessionManagement.dart';
 import '../ProfileCreation/ImmamProfileCreation.dart';
+import '../ProfileCreation/ImmamProfileCreationController.dart';
+import 'ImmamProfileController.dart';
 
-class ImmamProfileScreen extends GetView<ImmamProfileController> {
+class ImmamProfileScreen extends GetView<ImamController> {
   @override
   final FirebaseAuth _auth = FirebaseAuth.instance; // Define _auth here
 
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
+    Get.put(ImamController());
+    controller.fetchUserData();
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: AppBar(centerTitle: true,
         backgroundColor: kPrimaryColor,
         automaticallyImplyLeading: false,
+        title: Text("Profile",style: AppTextstyle.whitesmall),
       ),
       body: SingleChildScrollView(
         child: SafeArea(
@@ -51,38 +56,73 @@ class ImmamProfileScreen extends GetView<ImmamProfileController> {
       children: [
         Stack(
           children: [
-            CircleAvatar(
-              radius: h / 12,
-              backgroundImage: AssetImage(Appimages.ImammProfile), // Replace with your image asset
-            ),
-            Positioned(
-              bottom: 0,
-              right: 10,
-              child: Container(
-                height: 30,
-                width: 30,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(Icons.edit, size: 18, color: Colors.black),
-              ),
-            ),
+            Obx(() {
+              if (controller.loggedInImmamProfilePic.isEmpty) {
+                // Show asset image if the URL is empty
+                return CircleAvatar(
+                  radius: 30,
+                  backgroundImage: AssetImage(Appimages.ImammProfile),
+                );
+              } else {
+                // Show loader until the network image is fully loaded
+                return CircleAvatar(
+                  radius: 75,
+                  child: ClipOval(
+                    child: Image.network(
+                      controller.loggedInImmamProfilePic.value,
+                      fit: BoxFit.fill,
+                      width: 150, // Adjust according to CircleAvatar radius
+                      height: 150,
+                      loadingBuilder: (BuildContext context, Widget child, ImageChunkEvent? loadingProgress) {
+                        if (loadingProgress == null) {
+                          return child; // Image is fully loaded
+                        } else {
+                          return Center(
+                            child: CircularProgressIndicator(
+                              value: loadingProgress.expectedTotalBytes != null
+                                  ? loadingProgress.cumulativeBytesLoaded / (loadingProgress.expectedTotalBytes ?? 1)
+                                  : null,
+                            ),
+                          );
+                        }
+                      },
+                      errorBuilder: (context, error, stackTrace) {
+                        // Fallback to asset image in case of error
+                        return Image.asset(
+                          Appimages.ImammProfile,
+                          fit: BoxFit.cover,
+                          width: 60,
+                          height: 60,
+                        );
+                      },
+                    ),
+                  ),
+                );
+              }
+            }),
+
           ],
         ),
         SizedBox(height: h / 40),
-        Text(
-          "Hello Imam Ahmed Ali",
-          style: AppTextstyle.blackmid17,
-        ),
+        Obx(() {
+          // Wrap the text in Obx to listen to the reactive variables
+          return Text(
+            "Hello ${controller.loggedInUserName.value}", // Use `.value` to access the reactive variable
+            style: AppTextstyle.blackmid17,
+          );
+        }),
         SizedBox(height: 5),
-        Text(
-          "imam.ahmed@gmail.com",
-          style: AppTextstyle.greysmall20,
-        ),
+        Obx(() {
+          // Wrap the email text in Obx to listen to the reactive variable
+          return Text(
+            "${controller.loggedInUserEmail.value}", // Use `.value` here as well
+            style: AppTextstyle.greysmall20,
+          );
+        }),
       ],
     );
   }
+
 
   // Menu options for the profile page
   Widget _buildMenuOptions(double h, double w) {
@@ -166,6 +206,3 @@ class ImmamProfileScreen extends GetView<ImmamProfileController> {
 
 }
 
-class ImmamProfileController extends GetxController {
-  // Add any controller-related logic here
-}

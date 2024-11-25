@@ -27,7 +27,7 @@ class AllImamScreenView extends StatelessWidget {
             itemCount: controller.imamsList.length,
             itemBuilder: (context, index) {
               final imam = controller.imamsList[index];
-              final profilePicUrl = imam['profilePictureUrl'];
+              final profilePicUrl = imam['profileImageUrl'];
 
               return GestureDetector(onTap: (){
                 Get.to(() => ImammProfileDetailScreenView(imamData: imam));

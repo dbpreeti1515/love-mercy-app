@@ -78,8 +78,8 @@ class ContactScreen extends GetView<ContactusController> {
                     ),
                     Spacer(),
                     Text(
-                      'info@inloveandmercy.com',
-                      style: TextStyle(
+                      'support@inloveandmercy.com',
+                      style: TextStyle(fontSize: 13,
                         color: Colors.white70,
                       ),
                     ),

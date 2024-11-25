@@ -6,6 +6,7 @@ import 'package:inloveandmercy/app/modules/allImamScreen/views/all_imam_screen_v
 import 'package:inloveandmercy/app/modules/homeScreen/views/home_screen_view.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 
+import '../../../../../notificationScreen.dart';
 import '../../../../utils/AppColour.dart';
 import '../../../allChatScreen/views/all_chat_screen_view.dart';
 import '../../../imammProfileDetailScreen/views/imamm_profile_detail_screen_view.dart';
@@ -55,7 +56,7 @@ class _ImmamNavigationBarState extends State<ImmamNavigationBar> {
   // List of screens to navigate, using the imported classes
   final List<Widget> _screens = [
     ImmamHomeScreen(),
-    ImammNotificationScreen(),
+    ImmamnotificationScreen(),    // ImammNotificationScreen(),
     AllChatScreenView(),
     // ImmamMeetings(),
     ImmamProfileScreen(),

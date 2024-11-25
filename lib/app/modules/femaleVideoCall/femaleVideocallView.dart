@@ -25,13 +25,44 @@ class FemalevideocallView extends GetView<FemalevideocallController> {
   });
 
   @override
+
+  // Date Format(MM/DD/YYYY)
+
+  String _formatDate(String originalDate) {
+    try {
+      final parsedDate = DateTime.parse(originalDate);
+      // List of month names
+      const monthNames = [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December'
+      ];
+
+      String monthName = monthNames[parsedDate.month - 1];
+      return "$monthName ${parsedDate.day}, ${parsedDate.year}";
+    } catch (e) {
+      print("Error parsing date: $e");
+      return originalDate; // Return the original date if parsing fails
+    }
+  }
+
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
     final controller = Get.put(FemalevideocallController());
 
     controller.fetchUserData();
-    controller.fetchUserSubscriptionSchedule();
+    controller.subscribeToUserSubscriptionSchedule();
+    // controller.fetchUserSubscriptionSchedule();
 
     return Scaffold(
       appBar: AppBar(
@@ -69,13 +100,18 @@ class FemalevideocallView extends GetView<FemalevideocallController> {
                             style: AppTextstyle.greysmall15,
                             textAlign: TextAlign.center,
                           ),
-                          SizedBox(height: h/90),
-
-                          CustomButton(text: "Add Imam", onTap: (){
-                            Navigator.of(context).push(MaterialPageRoute(
-                              builder: (_) => CustomNavigationBar(initialIndex: 3),
-                            ));
-                          }, height: h/20, width: w/2.5, textStyle: AppTextstyle.whitemid)
+                          SizedBox(height: h / 90),
+                          CustomButton(
+                              text: "Add Imam",
+                              onTap: () {
+                                Navigator.of(context).push(MaterialPageRoute(
+                                  builder: (_) =>
+                                      CustomNavigationBar(initialIndex: 3),
+                                ));
+                              },
+                              height: h / 20,
+                              width: w / 2.5,
+                              textStyle: AppTextstyle.whitemid)
                         ],
                       ),
                     );
@@ -115,10 +151,12 @@ class FemalevideocallView extends GetView<FemalevideocallController> {
   }
 
   Widget _buildDateTimeSection() {
+    String formattedDate = _formatDate(date);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text("Date: $date", style: AppTextstyle.blacksmall),
+        Text("Date: $formattedDate", style: AppTextstyle.blacksmall),
         SizedBox(height: 10),
         Text("Time: $time", style: AppTextstyle.blacksmall),
         const Divider(),
@@ -157,6 +195,7 @@ class FemalevideocallView extends GetView<FemalevideocallController> {
 
   Widget _buildSubscribedImamDetails(FemalevideocallController controller) {
     final imam = controller.imamSchedule;
+    String formattedDate = _formatDate(imam['date']);
 
     return Card(
       margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
@@ -172,7 +211,7 @@ class FemalevideocallView extends GetView<FemalevideocallController> {
                 controller.selectedImamDetails.value = imam;
                 print(imam.toString());
               } else {
-                controller.selectedImamDetails.clear();
+                // controller.selectedImamDetails.clear();
               }
             },
           );
@@ -187,15 +226,15 @@ class FemalevideocallView extends GetView<FemalevideocallController> {
             SizedBox(height: 4),
             Text('Time Slot: ${imam['timeSlot']}'),
             Text('Duration: ${imam['duration']} minutes'),
-            Text('Amount: \$${imam['amount']}'),
-            // Text('TimeZone: \$${imam['timeZone']}'),
+            Text('Date: ${formattedDate} '),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildActionButtons(FemalevideocallController controller, double h, double w) {
+  Widget _buildActionButtons(
+      FemalevideocallController controller, double h, double w) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
@@ -217,7 +256,8 @@ class FemalevideocallView extends GetView<FemalevideocallController> {
     );
   }
 
-  Widget _buildJoinCallButton(FemalevideocallController controller, double h, double w) {
+  Widget _buildJoinCallButton(
+      FemalevideocallController controller, double h, double w) {
     return CustomButton(
       text: "Schedule Call",
       onTap: () {

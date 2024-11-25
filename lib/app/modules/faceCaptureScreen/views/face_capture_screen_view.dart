@@ -57,7 +57,7 @@ class FaceCaptureScreenView extends GetView<FaceCaptureScreenController> {
                     GestureDetector(
                       onTap: () async {
                         await controller.takePicture();
-                        Get.to(() => SelfieConfirmationScreenView(
+                        Get.offAll(() => SelfieConfirmationScreenView(
                           imagePath: controller.capturedImagePath.value,
                         ));
                       },
@@ -97,13 +97,24 @@ class DimOvalPainter extends CustomPainter {
     final rect = Rect.fromLTWH(0, 0, size.width, size.height);
     canvas.drawRect(rect, paint);
 
-    // Cut out an oval shape from the middle
-    final ovalPath = Path()
-      ..addOval(Rect.fromLTWH(size.width * 0.0, size.height * 0.05, size.width * 1.0, size.height * 0.9))
-      ..fillType = PathFillType.evenOdd; // Ensures we cut out the oval area
+    // Create a path for the dimmed area
+    final path = Path()..addRect(rect);
 
-    // Apply the oval mask (cut out the oval area)
-    canvas.drawPath(ovalPath, Paint()..blendMode = BlendMode.clear);
+    // Create the oval path to cut out
+    final ovalPath = Path()
+      ..addOval(Rect.fromLTWH(
+        size.width * 0.05, // Slightly inset horizontally for a better look
+        size.height * 0.1, // Slightly inset vertically for a better look
+        size.width * 0.9,  // Oval width
+        size.height * 0.8, // Oval height
+      ));
+
+    // Use even-odd filling to create the cutout effect
+    path.addPath(ovalPath, Offset.zero);
+    path.fillType = PathFillType.evenOdd;
+
+    // Draw the combined path (dimmed background with oval cutout)
+    canvas.drawPath(path, paint);
   }
 
   @override

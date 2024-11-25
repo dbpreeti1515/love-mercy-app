@@ -8,7 +8,8 @@ import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../session Management/sessionManagement.dart';
+import '../../session_Management/sessionManagement.dart';
+
 
 class SelfieConfirmationScreenView extends StatefulWidget {
   final String imagePath;
@@ -51,7 +52,7 @@ class _SelfieConfirmationScreenViewState extends State<SelfieConfirmationScreenV
       });
 
       print('Selfie uploaded and URL saved successfully.');
-      Get.toNamed("/profile-verify-badge-screen"); // Navigate after success
+      Get.offNamed("/profile-verify-badge-screen"); // Navigate after success
     } catch (e) {
       print("Error uploading selfie: $e");
     } finally {

@@ -5,9 +5,12 @@ import 'package:get/get.dart';
 import 'package:inloveandmercy/app/modules/ImmamScreens/navBar/ImmamNavBar/NavBaar.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:inloveandmercy/app/utils/constant.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
+import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 import '../../../../navbar.dart';
 import '../../../utils/AppWidgets.dart';
-import '../../session Management/sessionManagement.dart';
+import '../../session_Management/sessionManagement.dart';
 import '../controllers/usersigninscreen_controller.dart';
 
 class UsersigninscreenView extends GetView<UsersigninscreenController> {
@@ -62,7 +65,7 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
                               textAlign: TextAlign.center),
                           SizedBox(height: 30),
                           CustomTextField(
-                            hintText: 'Email Address / Contact Number',
+                            hintText: 'Email Address',
                             icon: Icons.email,
                             controller: emailController,
                             validator: (value) =>
@@ -102,6 +105,13 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
 
                                   if (user != null) {
                                     await sessionManager.saveUserSession(user.uid, userType);
+                                    await ZegoUIKitPrebuiltCallInvitationService().init(
+                                      appID: yourAppID /*input your AppID*/,
+                                      appSign: yourAppSign /*input your AppSign*/,
+                                      userID: user.uid,
+                                      userName:  'Guest',
+                                      plugins: [ZegoUIKitSignalingPlugin()],
+                                    );
                                     if (userType == 'Imam') {
                                       Get.off(() => ImmamNavigationBar(), arguments: {
                                         'userId': user.uid,

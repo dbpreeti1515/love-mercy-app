@@ -9,6 +9,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:inloveandmercy/app/utils/appColour.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:intl_phone_field/intl_phone_field.dart';
 import 'package:table_calendar/table_calendar.dart'; // Import the appColour file
 
 // final h = MediaQuery.of(context).size.height;
@@ -18,6 +19,8 @@ class CustomTextField extends StatefulWidget {
   final bool obscureText;
   final TextEditingController controller;
   final String? Function(String?)? validator; // Validation function
+  final String? Function(String?)? onchanged; // Validation function
+  final int? maxlength; // Maximum words allowed (optional)
 
   const CustomTextField({
     Key? key,
@@ -26,6 +29,9 @@ class CustomTextField extends StatefulWidget {
     this.obscureText = false,
     required this.controller,
     this.validator,
+    this.onchanged,
+    this.maxlength,
+
   }) : super(key: key);
 
   @override
@@ -44,10 +50,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
-    return TextFormField(
+    return TextFormField(maxLength: widget.maxlength,
+
       controller: widget.controller,
       obscureText: _isObscured,
       decoration: InputDecoration(
+        counterText: "",
         hintText: widget.hintText,
         prefixIcon: Container(
           width: 80, // Adjust the width as needed
@@ -108,9 +116,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
         ),
       ),
       validator: widget.validator, // Apply the validation function
+      onChanged: widget.onchanged,
     );
   }
 }
+
+
 
 class CustomMultiSelectDropdown extends StatefulWidget {
   final String label;
@@ -144,134 +155,128 @@ class _CustomMultiSelectDropdownState extends State<CustomMultiSelectDropdown> {
               _showDropdown = !_showDropdown;
             });
           },
-          child: SizedBox(height: 40,
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
-              decoration: BoxDecoration(
-                border: Border(
-                  bottom: BorderSide(
-                      color: Colors.orange, width: 1), // Only bottom border
-                ),
+          child: Container(
+            // height: 50, // Fixed height for the text field area
+            padding: EdgeInsets.symmetric(horizontal: 15, vertical: 10),
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                    color: Colors.orange, width: 1), // Only bottom border
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  // Show selected chips or placeholder if none selected
-                  Expanded(
+            ),
+            child: Row(
+              children: [
+                // Wrap selected items in a scrollable view
+                Expanded(
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.vertical,
                     child: widget.selectedValues.isEmpty
-                        ? Text('Select ${widget.label}',
-                            style: TextStyle(color: Colors.grey))
+                        ? Text(
+                      'Select ${widget.label}',
+                      style: TextStyle(color: Colors.grey),
+                    )
                         : Wrap(
-                            spacing: 8.0,
-                            runSpacing: 4.0,
-                            children: widget.selectedValues.map((value) {
-                              return Container(
-                                child: Row(
-                                  mainAxisSize: MainAxisSize
-                                      .min, // Ensure the row takes minimal space
-                                  children: [
-                                    Text(value, style: AppTextstyle.blacksmall),
-                                    SizedBox(
-                                        width:
-                                            5), // Add some space between the text and the circle
-                                    GestureDetector(
-                                      onTap: () {
-                                        // Handle deletion of the value
-                                        setState(() {
-                                          widget.selectedValues.remove(value);
-                                        });
-                                      },
-                                      child: Container(
-                                        padding: EdgeInsets.all(
-                                            2), // Padding for the border
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                              color:
-                                                  kbuttionColour), // Border color
-                                        ),
-                                        child: CircleAvatar(
-                                          radius: 5, // Adjust size as needed
-                                          backgroundColor: Colors
-                                              .transparent, // Transparent background for the avatar
-                                          child: Icon(
-                                            Icons.clear,
-                                            size: 10, // Icon size
-                                            color: kbuttionColour, // Icon color
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
+                      spacing: 8.0,
+                      runSpacing: 4.0,
+                      children: widget.selectedValues.map((value) {
+                        return Container(
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(value, style: AppTextstyle.blacksmall),
+                              SizedBox(width: 5),
+                              GestureDetector(
+                                onTap: () {
+                                  // Handle deletion of the value
+                                  setState(() {
+                                    widget.selectedValues.remove(value);
+                                  });
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.all(2),
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                        color: kbuttionColour),
+                                  ),
+                                  child: Icon(
+                                    Icons.clear,
+                                    size: 12,
+                                    color: kbuttionColour,
+                                  ),
                                 ),
-                              );
-                            }).toList(),
+                              ),
+                            ],
                           ),
+                        );
+                      }).toList(),
+                    ),
                   ),
-                  // Dropdown icon
-                  Icon(
-                    _showDropdown
-                        ? Icons.arrow_drop_up
-                        : Icons.arrow_drop_down, // Change icon based on state
-                    color: Colors.black,
-                  ),
-                ],
-              ),
+                ),
+                // Dropdown icon
+                Icon(
+                  _showDropdown
+                      ? Icons.arrow_drop_up
+                      : Icons.arrow_drop_down,
+                  color: Colors.black,
+                ),
+              ],
             ),
           ),
         ),
         // Show dropdown list if expanded
         _showDropdown
             ? Container(
-                padding: EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border(
-                    bottom: BorderSide(
-                        color: Colors.orange, width: 1), // Only bottom border
+          padding: EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border(
+              bottom: BorderSide(
+                  color: Colors.orange, width: 1), // Only bottom border
+            ),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Column(
+            children: widget.items.map((item) {
+              return ListTile(
+                leading: Transform.scale(
+                  scale: 1.2, // Adjust checkbox size if needed
+                  child: Checkbox(
+                    value: widget.selectedValues.contains(item),
+                    onChanged: (bool? isSelected) {
+                      setState(() {
+                        if (isSelected == true) {
+                          widget.selectedValues.add(item);
+                        } else {
+                          widget.selectedValues.remove(item);
+                        }
+                      });
+                    },
+                    checkColor: Colors.white,
+                    activeColor: Colors.orange,
+                    side: BorderSide(
+                      color: kbuttionColour,
+                      width: 1,
+                    ),
                   ),
-                  borderRadius: BorderRadius.circular(8),
                 ),
-                child: Column(
-                  children: widget.items.map((item) {
-                    return  ListTile(
-                      leading: Transform.scale(
-                        scale: 1.2, // Adjust checkbox size if needed
-                        child: Checkbox(
-                          value: widget.selectedValues.contains(item),
-                          onChanged: (bool? isSelected) {
-                            setState(() {
-                              if (isSelected == true) {
-                                widget.selectedValues.add(item);
-                              } else {
-                                widget.selectedValues.remove(item);
-                              }
-                            });
-                          },
-                          checkColor: Colors.white, // Color of the check icon
-                          activeColor: Colors.orange, // Fill color when checked
-                          side: BorderSide(
-                            color: kbuttionColour, // Customize border color here
-                            width: 1, // Set the border width
-                          ),
-                        ),
-                      ),
-                      title: Text(
-                        item,
-                        overflow: TextOverflow.ellipsis, // Prevent overflow
-                        maxLines: 1, // Restrict to a single line
-                        style: TextStyle(color: Colors.black),
-                      ),
-                      contentPadding: EdgeInsets.zero, // Remove padding if needed
-                    );
-                  }).toList(),
+                title: Text(
+                  item,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 1,
+                  style: TextStyle(color: Colors.black),
                 ),
-              )
+                contentPadding: EdgeInsets.zero,
+              );
+            }).toList(),
+          ),
+        )
             : Container(), // Hide dropdown list if not expanded
       ],
     );
   }
 }
+
 
 // Country Picker Modal Trigger
 class CustomCountryPickerDropdown extends StatelessWidget {
@@ -514,6 +519,7 @@ class AppButtonlarge extends StatelessWidget {
   final TextStyle? style;
   final Color? borderColor;
   final IconData? icon;
+  final bool disabled; // New property
 
   const AppButtonlarge({
     Key? key,
@@ -530,26 +536,30 @@ class AppButtonlarge extends StatelessWidget {
     this.width,
     this.borderColor,
     this.icon,
+    this.disabled = false, // Default to false
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        onPress();
-      },
+      onTap: disabled ? null : () => onPress(),
       child: Container(
         width: width ?? MediaQuery.of(context).size.width * 75 / 100,
         height: height ?? MediaQuery.of(context).size.height * 5.5 / 100,
         decoration: BoxDecoration(
-          color: color ?? kPrimaryColor,
+          color: disabled
+              ? Colors.grey // Greyed out color for disabled state
+              : color ?? kPrimaryColor,
           border: Border.all(color: borderColor ?? kPrimaryColor),
           borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
         alignment: Alignment.center,
         child: AppTextRoboto(
           text: text,
-          style: style,
+          style: style ??
+              TextStyle(
+                color: disabled ? Colors.black54 : Colors.white, // Adjust text color
+              ),
         ),
       ),
     );
@@ -778,7 +788,7 @@ class CustomDropdownFormField extends StatelessWidget {
   final String? value; // To hold the currently selected value
   final List<DropdownMenuItem<String>> items; // Dropdown items
   final Function(String?)? onChanged; // Callback for selection change
-
+  final bool enabled; // Add an 'enabled' property to control interactivity
   const CustomDropdownFormField({
     Key? key,
     required this.hintText,
@@ -787,6 +797,7 @@ class CustomDropdownFormField extends StatelessWidget {
     this.value,
     required this.items,
     this.onChanged,
+    this.enabled = true, // Default to true (enabled by default)
   }) : super(key: key);
 
   @override
@@ -813,8 +824,16 @@ class CustomDropdownFormField extends StatelessWidget {
           ),
           // suffixIcon: const Icon(Icons.arrow_drop_down), // Ensure dropdown icon is consistent
         ),
-        items: items,
-        onChanged: onChanged, // Handle value change
+
+        items: enabled
+            ? items // Show dropdown items only if enabled
+            : null, // Disable dropdown if not enabled
+        onChanged: enabled ? onChanged : null, // Handle value change only if enabled
+        disabledHint: Text(
+          hintText,
+          style: const TextStyle(color: Colors.grey), // Style for the disabled hint
+        ),
+
       ),
     );
   }
@@ -844,6 +863,30 @@ Widget sectionHeading(String title, String subtitle, VoidCallback onViewAll) {
     ],
   );
 }
+Widget sectionHeadingNormal(String title, String subtitle,) {
+  return Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    children: [
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+          Text(
+            subtitle,
+            style: const TextStyle(fontSize: 14, color: Colors.grey),
+          ),
+        ],
+      ),
+      // TextButton(
+      //   onPressed: onViewAll,
+      //   child: Text('View All', style: AppTextstyle.blacksmallunderline),
+      // ),
+    ],
+  );
+}
 
 class PlanCard extends StatelessWidget {
   final String planName;
@@ -853,6 +896,7 @@ class PlanCard extends StatelessWidget {
   final double width;
   final double height;
   final bool isActive;
+  final VoidCallback ontap;
 
   PlanCard({
     required this.planName,
@@ -861,6 +905,7 @@ class PlanCard extends StatelessWidget {
     required this.features,
     required this.width,
     required this.height,
+    required this.ontap,
     this.isActive = false,
   });
 
@@ -939,9 +984,7 @@ class PlanCard extends StatelessWidget {
           // Subscribe Button
           Center(
             child: GestureDetector(
-              onTap: () {
-                // Define the action when the button is pressed
-              },
+              onTap: ontap,
               child: Container(
                 alignment: Alignment.center,
                 height: height / 17,
@@ -1100,6 +1143,7 @@ class _DynamicSearchBarState extends State<DynamicSearchBar> {
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
                   child: TextField(
+
                     onChanged: widget.onChanged,
                     focusNode:
                         _focusNode, // Attach the focus node to track focus state
@@ -1169,7 +1213,7 @@ class ScheduledCallCard extends StatelessWidget {
                     style: AppTextstyle.whitemidlarge,
                   ),
                 ),
-                SizedBox(width: w/90),
+                SizedBox(width: w/30),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1194,7 +1238,7 @@ class ScheduledCallCard extends StatelessWidget {
                       ),
                       const SizedBox(height: 5),
                       // Overlapping Participants Avatar List
-                      _buildParticipantsAvatars(participants, context),
+                      // _buildParticipantsAvatars(participants, context),
                       const SizedBox(height: 10),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -1203,7 +1247,7 @@ class ScheduledCallCard extends StatelessWidget {
                             icon: const Icon(Icons.video_call_sharp,
                                 color: kPrimaryColor),
                             label: Text(
-                              'Start call',
+                              'Schedule call',
                               style: AppTextstyle.primarysmall,
                             ),
                             onPressed: onStartCall,
@@ -1216,6 +1260,262 @@ class ScheduledCallCard extends StatelessWidget {
                             ),
                             onPressed: onCancelCall,
                           ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // Function to create overlapping participant avatars
+  Widget _buildParticipantsAvatars(List<dynamic> participants, BuildContext context) {
+    final displayLimit = 3; // Show up to 3 participants directly
+    List<Widget> avatarWidgets = [];
+
+    for (int i = 0; i < participants.length && i < displayLimit; i++) {
+      avatarWidgets.add(Positioned(
+        left: i * 25, // Adjust the overlap spacing
+        child: GestureDetector(
+          onTap: () {
+            // Show popup near avatar
+            _showParticipantPopup(participants[i] as String, context);
+          },
+          child: CircleAvatar(
+            radius: 20,
+            backgroundColor: Colors.purple.shade200,
+            child: Text(
+              participants[i].substring(0, 1), // Display the initial
+              style: const TextStyle(color: Colors.white),
+            ),
+          ),
+        ),
+      ));
+    }
+
+    if (participants.length > displayLimit) {
+      avatarWidgets.add(Positioned(
+        left: displayLimit * 25, // Adjust overlap spacing for the "+N" circle
+        child: GestureDetector(
+          onTap: () {
+            _showMoreParticipantsPopup(
+                participants.skip(displayLimit).toList(), context);
+          },
+          child: CircleAvatar(
+            radius: 20,
+            backgroundColor: Colors.purple.shade100,
+            child: Text(
+              '+${participants.length - displayLimit}',
+              style: const TextStyle(color: Colors.black),
+            ),
+          ),
+        ),
+      ));
+    }
+
+    return Container(
+        height: 40, // Adjust height to fit your design
+        width: (displayLimit * 25) + 40,
+        child: Stack(children: avatarWidgets));
+  }
+
+  // Function to show a popup with participant name near avatar
+  void _showParticipantPopup(String participant, BuildContext context) {
+    final RenderBox overlay = Overlay.of(context).context.findRenderObject() as RenderBox;
+
+    // Ensure the context is directly associated with a RenderBox
+    final RenderBox box = context.findRenderObject() as RenderBox;
+
+    if (box is RenderBox) {
+      final Offset position = box.localToGlobal(Offset.zero, ancestor: overlay);
+
+      Get.dialog(
+        Positioned(
+          top: position.dy - 50, // Adjust popup position as necessary
+          left: position.dx + 30,
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(10),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                    spreadRadius: 2,
+                  ),
+                ],
+              ),
+              child: Text(participant, style: TextStyle(fontSize: 16)),
+            ),
+          ),
+        ),
+      );
+    } else {
+      // Fallback in case the context is not found as expected
+      Get.snackbar('Error', 'Could not determine the position for the popup.');
+    }
+  }
+
+  // Function to show a popup with extra participants
+  void _showMoreParticipantsPopup(
+      List<dynamic> extraParticipants, BuildContext context) {
+    Get.dialog(
+      AlertDialog(
+        title: const Text('Additional Participants'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: extraParticipants.map((participant) {
+            return ListTile(
+              title: Text(participant as String),
+            );
+          }).toList(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Get.back();
+            },
+            child: const Text('Close'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+class ScheduledCallCardMale extends StatelessWidget {
+  final String initial;
+  final String name;
+  final String requestTo;
+  final String role;
+  final String date;
+  final String time;
+  final List<dynamic> participants;
+  final VoidCallback onStartCall;
+  final VoidCallback onCancelCall;
+
+  const ScheduledCallCardMale({
+    Key? key,
+    required this.initial,
+    required this.name,
+    required this.requestTo,
+    required this.role,
+    required this.date,
+    required this.time,
+    required this.participants,
+    required this.onStartCall,
+    required this.onCancelCall,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final h = MediaQuery.of(context).size.height;
+    final w = MediaQuery.of(context).size.width;
+
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Padding(
+        padding:  EdgeInsets.all(w/40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                CircleAvatar(
+                  backgroundColor: kPrimaryColor,
+                  radius: h * 0.04,
+                  child: Text(
+                    initial,
+                    style: AppTextstyle.whitemidlarge,
+                  ),
+                ),
+                SizedBox(width: w/30),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: const TextStyle(
+                            fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        role,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey,
+                        ),
+                      ),
+                      SizedBox(height: h/90),
+                      Text(
+                        '$date, $time',
+                        style: const TextStyle(
+                            fontSize: 14, color: Colors.black87),
+                      ),
+                      SizedBox(height: h/90),
+
+                      Text("Requested To: ",style: AppTextstyle.blacksmall,),
+                      SizedBox(height: h/90),
+
+                      Column(
+                        children: [
+                          CircleAvatar(
+                            radius: 20,
+                            backgroundColor: Colors.purple.shade200,
+                            child: Text(
+                              requestTo.isNotEmpty ? requestTo[0].toUpperCase() : '',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+
+                          Text(
+                            requestTo,
+                            style: AppTextstyle.primarysmall10,
+                          ),
+                        ],
+                      ),
+
+                      TextButton.icon(
+                        icon: const Icon(Icons.cancel, color: Colors.red),
+                        label: const Text(
+                          'Cancel Request',
+                          style: TextStyle(color: Colors.red),
+                        ),
+                        onPressed: onCancelCall,
+                      ),
+                      // const Sized/Box(height: 5),
+
+                      // Overlapping Participants Avatar List
+                      // _buildParticipantsAvatars(participants, context),
+                      const SizedBox(height: 10),
+
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text("Waiting for Response",style: AppTextstyle.primarysmall,),
+                          // TextButton.icon(
+                          //   icon: const Icon(Icons.cancel, color: Colors.red),
+                          //   label: const Text(
+                          //     'Deny',
+                          //     style: TextStyle(color: Colors.red),
+                          //   ),
+                          //   onPressed: onCancelCall,
+                          // ),
                         ],
                       ),
                     ],

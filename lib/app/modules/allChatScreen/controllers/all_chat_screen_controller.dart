@@ -1,27 +1,33 @@
+import 'package:async/async.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import '../../session Management/sessionManagement.dart';
+import '../../session_Management/sessionManagement.dart';
 
 class AllChatScreenController extends GetxController {
   //TODO: Implement AllChatScreenController
   var callRequests = <Map<String, dynamic>>[].obs;
+  var immamCallRequests = <Map<String, dynamic>>[].obs; // Imam call requests
+
   var userNames = <String, String>{}.obs; // Map to store user IDs and names
   var usergender = <String, String>{}.obs; // Map to store user IDs and names
   var isLoading = true.obs; // Add loading indicator
   var loggeddInUserId = ''.obs; // Observable to store the logged-in user ID
+  var loggeddInUsertype = ''.obs; // Observable to store the logged-in user ID
   var loggedInUserGender = ''.obs; // Store logged-in user gender
   final sessionManager = SessionManager();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  var isImamCalls = false.obs; // Observable to track Imam Calls toggle state
 
   final count = 0.obs;
   @override
   void onInit() {
     super.onInit();
     fetchUserData(); // Fetch logged-in user data, including gender
+    initializeStreams();
 
-    fetchCallRequests();
-
+    // fetchCallRequests();
   }
 
   @override
@@ -34,74 +40,101 @@ class AllChatScreenController extends GetxController {
     super.onClose();
   }
 
+// Initialize real-time streams
 
-  Future<void> fetchCallRequests() async {
-    isLoading.value = true;
+  /// Initialize streams for user and Imam call requests
+  Future<void> initializeStreams() async {
     try {
-      final sessionManager = SessionManager();
       final session = await sessionManager.getUserSession();
-      final loggedInUserId = session['userId'];
-      loggeddInUserId.value = session['userId'] ?? '';
+      final userId = session['userId'];
+      final usertype = session['userType'];
 
-      if (loggedInUserId == null) {
+      if (userId == null || userId.isEmpty) {
         print("Error: No logged-in user ID found in session.");
-        isLoading.value = false;
         return;
       }
 
-      // Fetch logged-in user gender
-      await fetchUserName(loggedInUserId);
+      loggeddInUserId.value = userId;
+      loggeddInUsertype.value = usertype!;
 
-      // Fetch call requests where the user is the requester
-      final callRequestsSnapshot = await FirebaseFirestore.instance
+      // Create streams for user call requests
+      final userRequestsByStream = _firestore
           .collection('callRequests')
-          .where('requestedBy', isEqualTo: loggedInUserId)
-          .get();
+          .where('requestedBy', isEqualTo: userId)
+          .snapshots();
 
-      // Fetch call requests where the user is the recipient
-      final callRequestsAsRecipient = await FirebaseFirestore.instance
+      final userRequestsToStream = _firestore
           .collection('callRequests')
-          .where('requestedTo', isEqualTo: loggedInUserId)
-          .get();
+          .where('requestedTo', isEqualTo: userId)
+          .snapshots();
 
-      // Combine both lists and add the document ID to each request
-      callRequests.value = [
-        ...callRequestsSnapshot.docs.map((doc) {
-          final data = doc.data();
-          data['id'] = doc.id; // Add the document ID
-          return data;
-        }),
-        ...callRequestsAsRecipient.docs.map((doc) {
-          final data = doc.data();
-          data['id'] = doc.id; // Add the document ID
-          return data;
-        })
-      ];
+      // Create streams for Imam call requests
+      final imamRequestsByStream = _firestore
+          .collection('ImmamCallRequests')
+          .where('requestedBy', isEqualTo: userId)
+          .snapshots();
 
-      // Fetch user names for each request
-      for (var request in callRequests) {
-        await fetchUserName(request['requestedBy']);
-        await fetchUserName(request['requestedTo']);
-      }
+      final imamRequestsToStream = _firestore
+          .collection('ImmamCallRequests')
+          .where('requestedTo', isEqualTo: userId)
+          .snapshots();
+
+      // Combine all streams
+      final mergedUserStream =
+          StreamGroup.merge([userRequestsByStream, userRequestsToStream]);
+      final mergedImamStream =
+          StreamGroup.merge([imamRequestsByStream, imamRequestsToStream]);
+
+      // Listen to the user call requests stream
+      mergedUserStream.listen((snapshot) async {
+        final userCalls = <Map<String, dynamic>>[];
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          data['id'] = doc.id;
+          userCalls.add(data);
+
+          // Fetch user names for requestedBy and requestedTo
+          await fetchUserName(data['requestedBy']);
+          await fetchUserName(data['requestedTo']);
+        }
+        callRequests.value = userCalls;
+      });
+
+      // Listen to the Imam call requests stream
+      mergedImamStream.listen((snapshot) async {
+        final imamCalls = <Map<String, dynamic>>[];
+        for (var doc in snapshot.docs) {
+          final data = doc.data();
+          data['id'] = doc.id;
+          imamCalls.add(data);
+
+          // Fetch user names for requestedBy and requestedTo
+          await fetchUserName(data['requestedBy']);
+          await fetchUserName(data['requestedTo']);
+        }
+        immamCallRequests.value = imamCalls;
+      });
     } catch (e) {
-      print("Error fetching call requests: $e");
+      print("Error initializing streams: $e");
     } finally {
       isLoading.value = false;
     }
   }
+
   Future<void> fetchUserName(String userId) async {
-    if (userNames.containsKey(userId)) return; // Check if both name and gender are already fetched
+    if (userNames.containsKey(userId)) return; // Skip if already fetched
     try {
-      final userDoc = await FirebaseFirestore.instance.collection('users').doc(userId).get();
+      final userDoc = await _firestore.collection('users').doc(userId).get();
       if (userDoc.exists) {
         final data = userDoc.data();
         final name = data?['name'] ?? 'Unknown';
-        userNames[userId] = name;   // Store name
+        userNames[userId] = name; // Update observable map
       }
     } catch (e) {
       print("Error fetching user details for ID $userId: $e");
     }
   }
+
   Future<void> fetchUserData() async {
     try {
       final session = await sessionManager.getUserSession();
@@ -109,12 +142,16 @@ class AllChatScreenController extends GetxController {
       final userType = session['userType'];
 
       if (userId != null && userType != null) {
-        final collection = userType == "imam" ? 'imams' : 'users';
-        final userDoc = await _firestore.collection(collection).doc(userId).get();
+        final collection = userType == "Imam" ? 'imams' : 'users';
+        final userDoc =
+            await _firestore.collection(collection).doc(userId).get();
 
         if (userDoc.exists) {
           final userData = userDoc.data()!;
-          loggedInUserGender.value = userData['gender'] ?? 'Unknown'; // Store logged-in user’s gender
+          loggedInUserGender.value =
+              userData['gender'] ?? 'Unknown'; // Store logged-in user’s gender
+          print("User document found $userData");
+
         } else {
           print("User document not found.");
         }
@@ -128,63 +165,63 @@ class AllChatScreenController extends GetxController {
     }
   }
 
+  Future<void> cancelCall(String callRequestId,
+      {bool isImamCall = false}) async {
+    try {
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      if (userId == null || userId.isEmpty) {
+        Get.snackbar("Error", "User ID is missing. Cannot cancel the call.");
+        return;
+      }
+
+      // Determine which collection to use based on `isImamCall`
+      final collectionName = isImamCall ? 'ImmamCallRequests' : 'callRequests';
+
+      // Get the specific call request from the database
+      final callDoc =
+          await _firestore.collection(collectionName).doc(callRequestId).get();
+
+      if (!callDoc.exists) {
+        Get.snackbar("Error", "Call request not found.");
+        return;
+      }
+
+      final callData = callDoc.data();
+
+      // Save cancellation details in a new collection `CanceledCalls`
+      await _firestore.collection('CanceledCalls').add({
+        'callRequestId': callRequestId,
+        'canceledBy': userId,
+        'timestamp': Timestamp.now(),
+        ...callData ?? {}, // Include original call data if needed
+      });
+
+      // Delete the call request from Firestore
+      await _firestore.collection(collectionName).doc(callRequestId).delete();
+
+      // Remove the call request from the appropriate observable list
+      if (isImamCall) {
+        immamCallRequests.removeWhere((call) => call['id'] == callRequestId);
+      } else {
+        callRequests.removeWhere((call) => call['id'] == callRequestId);
+      }
+
+      Get.snackbar("Success", "Call canceled successfully.",
+          backgroundColor: Colors.green, colorText: Colors.white);
+    } catch (e) {
+      print("Error canceling call: $e");
+      Get.snackbar("Error", "Failed to cancel the call.",
+          backgroundColor: Colors.red, colorText: Colors.white);
+    }
+  }
+
   // Use loggedInUserGender for any gender-based logic
   bool isUserFemale() {
     return loggedInUserGender.value.toLowerCase() == 'female';
   }
 
-  void increment() => count.value++;
-  final callLogs = [
-    {
-      "name": "Aisha Malik",
-      "avatar": "assets/aisha.png",
-      "time": "2 July 2024, 2:00 pm EST",
-      "callStatus": "missed",
-    },
-    {
-      "name": "Fatima Rehman & 2 Others",
-      "avatar": "assets/fatima.png",
-      "time": "30 June 2024, 8:00 pm EST",
-      "callStatus": "answered",
-    },
-    {
-      "name": "Fatima Ali",
-      "avatar": "assets/fatima_ali.png",
-      "time": "30 June 2024, 6:00 pm EST",
-      "callStatus": "answered",
-    },
-    {
-      "name": "Layla Qureshi, Imam & 2 Others",
-      "avatar": "assets/layla.png",
-      "time": "28 June 2024, 6:00 pm EST",
-      "callStatus": "missed",
-    },
-  ].obs;
-
-  final scheduledCalls = [
-    {
-      'name': 'Fatima Rahman',
-      'role': 'You requested this call',
-      'date': '2 July, 2024',
-      'time': '10:00 AM - 10:30 AM EST',
-      'participants': ['Fatima Rahman', 'Imam', '4 others'],
-      'initial': 'F',
-      'canStart': true,
-    },
-    {
-      'name': 'Aisha Malik',
-      'role': 'Aisha requested this call',
-      'date': '1 July, 2024',
-      'time': '03:00 PM - 04:00 PM EST',
-      'participants': ['Fatima Rahman', 'Imam', '4 others'],
-      'initial': 'A',
-      'canStart': true,
-    },
-  ].obs;
-
-  var isRecentCalls = true.obs;
-
-  // Chat Data
-
+  var isImmamCalls = true.obs;
 
 }
