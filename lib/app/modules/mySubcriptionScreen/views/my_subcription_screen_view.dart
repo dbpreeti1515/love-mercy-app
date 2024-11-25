@@ -17,6 +17,7 @@ class MySubcriptionScreenView extends GetView<MySubcriptionScreenController> {
 
     // Create a Swiper controller for controlling swipes programmatically
     final SwiperController swiperController = SwiperController();
+    Get.put(MySubcriptionScreenController());
 
     return Scaffold(
       appBar: AppBar(
@@ -65,7 +66,7 @@ class MySubcriptionScreenView extends GetView<MySubcriptionScreenController> {
                 height: height * 0.46, // Adjust the height as needed
                 child: Swiper(
                   controller: swiperController,
-                  itemCount: 3,
+                  itemCount: 4,
                   itemWidth: width / 1.6, // Adjust width to show more of the back card
                   layout: SwiperLayout.STACK,
                   scale: 0.9,
@@ -79,6 +80,20 @@ class MySubcriptionScreenView extends GetView<MySubcriptionScreenController> {
                     return Obx(() {
                       // Define subscription plans
                       final plans = [
+                        PlanCard(
+                          planName: "Monthly Plan",
+                          price: "\$5.00",
+                          duration: "1 MONTHS",
+                          features: [
+                            "Send unlimited messages",
+                            "View up to 75 profiles",
+                            "Standard match preferences",
+                            "Video call your matches",
+                          ],
+                          width: width,
+                          height: height,
+                          isActive: index == controller.currentIndex.value, // Active card condition
+                        ),
                         PlanCard(
                           planName: "Basic Plan",
                           price: "\$15.00",

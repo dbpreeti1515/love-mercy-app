@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "464827540556",
+    "project_id": "loveandmercy-66741",
+    "storage_bucket": "loveandmercy-66741.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:464827540556:android:193512b3d6012407a680e9",
+        "android_client_info": {
+          "package_name": "com.inloveandmercy.inloveandmercy"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOmdqUxnUthirUmwIoPtip64Rf5pYQ76Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

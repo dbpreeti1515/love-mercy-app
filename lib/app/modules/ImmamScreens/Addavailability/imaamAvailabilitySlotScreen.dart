@@ -1,15 +1,19 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/ImmamScreens/Addavailability/addAvailabilityScreen.dart';
 import 'package:inloveandmercy/app/modules/ImmamScreens/Addavailability/immamAvailabilitySlotController.dart';
 import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:intl/intl.dart';
 
 import '../../../utils/AppWidgets.dart';
 import '../EditSlot/editSlotScreen.dart';
+import '../HomeScreen/immamHomeController.dart';
 
-class ImaamAvailabilityScreen extends GetView<ImmamAvailabiltyController> {
-  final ImmamAvailabiltyController controller = Get.put(ImmamAvailabiltyController());
-  final List<String> sessionOptions = ['30 Minute Session', '60 Minute Session', 'Wali Consultation'];
+class ImaamAvailabilityScreen extends StatelessWidget {
+  final ImmamHomeController homeController = Get.find<ImmamHomeController>();
+  final List<String> sessionOptions = ['30 Minute Session', '50 Minute Session', 'Wali Consultation'];
 
   @override
   Widget build(BuildContext context) {
@@ -35,7 +39,7 @@ class ImaamAvailabilityScreen extends GetView<ImmamAvailabiltyController> {
               child: CustomButton(
                 text: "Add Availability",
                 onTap: () {
-                  // Add your navigation logic here
+                  Get.to(AddAvailabilityScreen());
                 },
                 height: h / 15,
                 width: w / 1.1,
@@ -43,14 +47,12 @@ class ImaamAvailabilityScreen extends GetView<ImmamAvailabiltyController> {
               ),
             ),
             SizedBox(height: h / 60),
+
             // Session Dropdown with Controller
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  "Select Session:",
-                  style: AppTextstyle.black17normal,
-                ),
+                Text("Select Session:", style: AppTextstyle.black17normal),
                 SizedBox(width: w / 20),
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 10.0),
@@ -60,26 +62,26 @@ class ImaamAvailabilityScreen extends GetView<ImmamAvailabiltyController> {
                     border: Border.all(color: Colors.grey),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black12, // Subtle shadow color
-                        blurRadius: 6.0, // Softness of the shadow
-                        offset: Offset(0, 2), // Slight offset to make it look realistic
+                        color: Colors.black12,
+                        blurRadius: 6.0,
+                        offset: Offset(0, 2),
                       ),
                     ],
                   ),
                   child: DropdownButtonHideUnderline(
                     child: Obx(() => DropdownButton<String>(
-                      value: controller.selectedSession.value, // Use controller's value
-                      icon: Icon(Icons.arrow_drop_down, color: Colors.black), // Customize arrow icon color
-                      iconSize: 24, // Adjust size of the dropdown arrow
+                      value: homeController.selectedSession.value,
+                      icon: Icon(Icons.arrow_drop_down, color: Colors.black),
+                      iconSize: 24,
                       onChanged: (String? newValue) {
                         if (newValue != null) {
-                          controller.updateSelectedSession(newValue); // Update using controller method
+                          homeController.updateSelectedSession(newValue);
                         }
                       },
                       items: sessionOptions.map<DropdownMenuItem<String>>((String value) {
                         return DropdownMenuItem<String>(
                           value: value,
-                          child: Text(value, style: TextStyle(color: Colors.black)), // Ensure text color is visible
+                          child: Text(value, style: TextStyle(color: Colors.black)),
                         );
                       }).toList(),
                     )),
@@ -87,111 +89,68 @@ class ImaamAvailabilityScreen extends GetView<ImmamAvailabiltyController> {
                 ),
               ],
             ),
+
             Obx(() {
-              // Show 30-Minute Sessions
-              if (controller.selectedSession.value == '30 Minute Session') {
-                return Container(
-                  padding: EdgeInsets.all(10),
-                  child: AvailabilityScheduleCard(
-                    sessionType: 'Pre-Marital Consultations',
-                    sessionSubType: '30-Minute Sessions',
-                    availableDates: [
-                      {
-                        'date': '08/24/2024, Monday',
-                        'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                      },
-                      {
-                        'date': '09/24/2024, Tuesday',
-                        'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                      },
-                      {
-                        'date': '08/24/2024, Monday',
-                        'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                      },
-                      {
-                        'date': '09/24/2024, Tuesday',
-                        'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                      },
-                    ],
-                    onEditTap: () {
-                      Get.to(editSlotScreen());
-                      print('Edit Availability');
-                    },
-                    // onViewAllTap: () {
-                    //   print('View All Availability');
-                    // },
-                  ),
+              // Display different availability data based on selected session
+              if (homeController.selectedSession.value == '30 Minute Session') {
+                return _buildAvailabilityCard(
+                  'Pre-Marital Consultations',
+                  '30-Minute Sessions',
+                  homeController.thirtyMinConsultations, // Only 30-minute sessions
                 );
               }
-
-              // Show 60-Minute Sessions
-              if (controller.selectedSession.value == '60 Minute Session') {
-                return Container(
-                  padding: EdgeInsets.all(10),
-                  child: AvailabilityScheduleCard(
-                    sessionType: 'Pre-Marital Consultations',
-                    sessionSubType: '60-Minute Sessions',
-                    availableDates: [
-                      {
-                        'date': '08/24/2024, Monday',
-                        'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                      },
-                      {
-                        'date': '09/24/2024, Tuesday',
-                        'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                      },
-                      {
-                        'date': '08/24/2024, Monday',
-                        'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                      },
-                      {
-                        'date': '09/24/2024, Tuesday',
-                        'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                      },
-                    ],
-                    onEditTap: () {
-                      Get.to(editSlotScreen());
-
-                      print('Edit Availability');
-                    },
-                    // onViewAllTap: () {
-                    //   print('View All Availability');
-                    // },
-                  ),
+              if (homeController.selectedSession.value == '50 Minute Session') {
+                return _buildAvailabilityCard(
+                  'Pre-Marital Consultations',
+                  '50-Minute Sessions',
+                  homeController.fiftyMinConsultations, // Only 50-minute sessions
                 );
               }
-
-              // Show Wali Consultations
-              if (controller.selectedSession.value == 'Wali Consultation') {
-                return WaliScheduleCard(
-                  sessionType: 'Wali Consultations',
-                  sessionSubType: 'Wali Consultations',
-                  availableDates: [
-                    {
-                      'date': '08/24/2024, Monday',
-                      'times': ['01:00 PM - 03:00 PM EST', '08:00 PM - 10:00 PM EST']
-                    },
-                    {
-                      'date': '09/24/2024, Tuesday',
-                      'times': ['01:00 PM - 03:00 PM EST', '08:00 PM - 10:00 PM EST']
-                    }
-                  ],
-                  onEditTap: () {
-                    Get.to(editSlotScreen());
-
-                    print('Edit tapped');
-                  },
-                  // onViewAllTap: () {
-                  //   print('View All tapped');
-                  // },
+              if (homeController.selectedSession.value == 'Wali Consultation') {
+                return _buildAvailabilityCard(
+                  'Wali Consultations',
+                  'Wali Consultation',
+                  homeController.waliConsultations, // Only Wali consultations
                 );
               }
-
-              // Default fallback (empty container if no selection is made)
               return SizedBox.shrink();
             }),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildAvailabilityCard(String sessionType, String sessionSubType, List<Map<String, dynamic>> availabilityData) {
+    // Transform the availability data into the required format
+    List<Map<String, dynamic>> availableDates = [];
+    Map<String, List<String>> datesMap = {};
+
+    for (var slot in availabilityData) {
+      DateTime dateTime = (slot['dateTime'] as Timestamp).toDate();
+      String date = DateFormat('MM/dd/yyyy, EEEE').format(dateTime);
+      String time = DateFormat('hh:mm a').format(dateTime);
+
+      if (datesMap.containsKey(date)) {
+        datesMap[date]!.add(time);
+      } else {
+        datesMap[date] = [time];
+      }
+    }
+
+    availableDates = datesMap.entries
+        .map((entry) => {'date': entry.key, 'times': entry.value})
+        .toList();
+
+    return Container(
+      padding: EdgeInsets.all(10),
+      child: AvailabilityScheduleCard(
+        sessionType: sessionType,
+        sessionSubType: sessionSubType,
+        availableDates: availableDates,
+        onEditTap: () {
+          Get.to(editSlotScreen());
+        },
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:country_list_pick/country_list_pick.dart';
 import 'package:country_picker/country_picker.dart';
+import 'package:dropdown_search/dropdown_search.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -647,8 +648,10 @@ class CustomTextFormField extends StatelessWidget {
   final bool? enabled;
   final bool? readOnly;
   final VoidCallback? onTap;
+  final VoidCallback? IconButtonCallback;
   final TextInputType? keyboardType;
   final String? value; // Optional initial value for the field
+  final Function(String)? onChanged;
 
   const CustomTextFormField(
       {Key? key,
@@ -661,10 +664,13 @@ class CustomTextFormField extends StatelessWidget {
         this.enabled,
         this.readOnly,
         this.onTap,
+        this.IconButtonCallback,
         this.isPassword = false,
         this.labelText,
         this.keyboardType,
-        this.value}) // Include value in the constructor
+        this.value,
+        this.onChanged, // Include in the constructor
+        String? errorText}) // Include value in the constructor
       : super(key: key);
 
   @override
@@ -682,10 +688,15 @@ class CustomTextFormField extends StatelessWidget {
         onTap: onTap, // Execute the onTap callback directly
         readOnly: readOnly ?? false,
         obscureText: isPassword, // Hide the text if it's a password field
+        onChanged: onChanged,
         decoration: InputDecoration(
           contentPadding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
-          suffixIcon: SufixIcon != null ? Icon(SufixIcon) : null,
-          prefixIcon: PrefixIcon != null ? Icon(PrefixIcon) : null,
+          suffixIcon: SufixIcon != null
+              ? IconButton(
+            icon: Icon(SufixIcon),
+            onPressed: IconButtonCallback, // Triggered on icon press
+          )
+              : null,          prefixIcon: PrefixIcon != null ? Icon(PrefixIcon) : null,
           labelText: labelText,
           labelStyle: AppTextstyle.blacksmall ?? labelStyle,
           hintText: hintText,
@@ -887,7 +898,7 @@ class PlanCard extends StatelessWidget {
           // Plan Name
           Container(
             alignment: Alignment.center,
-            child: Text(planName, style: AppTextstyle.primaryMidlarge),
+            child: Text(planName, style: AppTextstyle.primaryMid),
           ),
           // Price
           Container(
@@ -1135,6 +1146,7 @@ class ScheduledCallCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
+    final w = MediaQuery.of(context).size.width;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 16),
@@ -1142,7 +1154,7 @@ class ScheduledCallCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding:  EdgeInsets.all(w/40),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -1157,7 +1169,7 @@ class ScheduledCallCard extends StatelessWidget {
                     style: AppTextstyle.whitemidlarge,
                   ),
                 ),
-                const SizedBox(width: 10),
+                SizedBox(width: w/90),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1174,7 +1186,7 @@ class ScheduledCallCard extends StatelessWidget {
                           color: Colors.grey,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                       SizedBox(height: h/90),
                       Text(
                         '$date, $time',
                         style: const TextStyle(
@@ -1199,7 +1211,7 @@ class ScheduledCallCard extends StatelessWidget {
                           TextButton.icon(
                             icon: const Icon(Icons.cancel, color: Colors.red),
                             label: const Text(
-                              'Cancel call',
+                              'Deny',
                               style: TextStyle(color: Colors.red),
                             ),
                             onPressed: onCancelCall,
@@ -1336,6 +1348,111 @@ class ScheduledCallCard extends StatelessWidget {
 }
 
 
+class AvailabilityFemaleScheduleCard extends StatelessWidget {
+  final String sessionType;
+  final String? sessionSubType;
+  final String? Heading;
+  final List<Map<String, dynamic>> availableDates; // List of dates and times
+  final VoidCallback? onEditTap; // Optional callback for "Edit" action
+  final VoidCallback? onViewAllTap; // Optional callback for "View All" action
+
+  const AvailabilityFemaleScheduleCard({
+    Key? key,
+    required this.sessionType,
+    this.Heading,
+    this.sessionSubType,
+    required this.availableDates,
+    this.onEditTap,
+    this.onViewAllTap,
+  }) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    final h = MediaQuery.of(context).size.height;
+    final w = MediaQuery.of(context).size.width;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: h / 90),
+        Container(
+          padding: EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            color: Colors.white,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.grey.withOpacity(0.1),
+                blurRadius: 10,
+                spreadRadius: 2,
+                offset: Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 10),
+              // List of Available Dates and Times with a divider after each date
+              Column(
+                children: availableDates.map((date) {
+                  return Column(
+                    children: [
+                      _buildDateRow(
+                        date['date'],
+                        date['times'],
+                        onEditTap,
+                      ),
+                      if (availableDates.indexOf(date) != availableDates.length - 1)
+                        Divider(thickness: 1, color: Colors.grey.shade300),
+                    ],
+                  );
+                }).toList(),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Method to build each date row
+  Widget _buildDateRow(String date, List<String> times, VoidCallback? onEditTap) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                date,
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+              GestureDetector(
+                onTap: onEditTap,
+                child: Text('Edit', style: TextStyle(color: Colors.grey, decoration: TextDecoration.underline)),
+              ),
+            ],
+          ),
+          SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 0,
+            children: times.map((time) {
+              return Chip(
+                label: Text(time, style: TextStyle(color: Colors.deepOrange)),
+                backgroundColor: Colors.white,
+                shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
 class AvailabilityScheduleCard extends StatelessWidget {
   final String sessionType;
@@ -1450,10 +1567,10 @@ class AvailabilityScheduleCard extends StatelessWidget {
                 date,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              GestureDetector(
-                onTap: onEditTap,
-                child: Text('Edit', style: TextStyle(color: Colors.grey, decoration: TextDecoration.underline)),
-              ),
+              // GestureDetector(
+              //   onTap: onEditTap,
+              //   child: Text('Edit', style: TextStyle(color: Colors.grey, decoration: TextDecoration.underline)),
+              // ),
             ],
           ),
           SizedBox(height: 10),
@@ -1655,5 +1772,347 @@ class CustomButton extends StatelessWidget {
     );
   }
 }
+
+
+// class TimezoneDropdownExample extends StatelessWidget {
+//   // List of timezones and their GMT offsets
+//   final List<Map<String, String>> timezones = [
+//     {"timezone": "Abidjan / Cote d'Ivoire", "gmt": "GMT+0"},
+//     {"timezone": "Abu Dhabi / UAE", "gmt": "GMT+4"},
+//     {"timezone": "Accra / Ghana", "gmt": "GMT+0"},
+//     {"timezone": "Addis Ababa / Ethiopia", "gmt": "GMT+3"},
+//     {"timezone": "Adelaide / Australia", "gmt": "GMT+9:30"},
+//     {"timezone": "Aden / Yemen", "gmt": "GMT+3"},
+//     {"timezone": "Algiers / Algeria", "gmt": "GMT+1"},
+//     {"timezone": "Amsterdam / Netherlands", "gmt": "GMT+2"},
+//     {"timezone": "Ankara / Turkey", "gmt": "GMT+3"},
+//     {"timezone": "Antananarivo / Madagascar", "gmt": "GMT+3"},
+//     {"timezone": "Athens / Greece", "gmt": "GMT+3"},
+//     {"timezone": "Baghdad / Iraq", "gmt": "GMT+3"},
+//     {"timezone": "Baku / Azerbaijan", "gmt": "GMT+4"},
+//     {"timezone": "Bangkok / Thailand", "gmt": "GMT+7"},
+//     {"timezone": "Beijing / China", "gmt": "GMT+8"},
+//     {"timezone": "Beirut / Lebanon", "gmt": "GMT+3"},
+//     {"timezone": "Belgrade / Serbia", "gmt": "GMT+2"},
+//     {"timezone": "Berlin / Germany", "gmt": "GMT+2"},
+//     {"timezone": "Bogota / Colombia", "gmt": "GMT-5"},
+//     {"timezone": "Brasilia / Brazil", "gmt": "GMT-3"},
+//     {"timezone": "Bratislava / Slovakia", "gmt": "GMT+2"},
+//     {"timezone": "Brisbane / Australia", "gmt": "GMT+10"},
+//     {"timezone": "Brussels / Belgium", "gmt": "GMT+2"},
+//     {"timezone": "Bucharest / Romania", "gmt": "GMT+3"},
+//     {"timezone": "Budapest / Hungary", "gmt": "GMT+2"},
+//     {"timezone": "Cairo / Egypt", "gmt": "GMT+2"},
+//     {"timezone": "Canberra / Australia", "gmt": "GMT+10"},
+//     {"timezone": "Cape Town / South Africa", "gmt": "GMT+2"},
+//     {"timezone": "Caracas / Venezuela", "gmt": "GMT-4"},
+//     {"timezone": "Casablanca / Morocco", "gmt": "GMT+1"},
+//     {"timezone": "Chennai / India", "gmt": "GMT+5:30"},
+//     {"timezone": "Chicago / USA", "gmt": "GMT-5"},
+//     {"timezone": "Colombo / Sri Lanka", "gmt": "GMT+5:30"},
+//     {"timezone": "Copenhagen / Denmark", "gmt": "GMT+2"},
+//     {"timezone": "Dhaka / Bangladesh", "gmt": "GMT+6"},
+//     {"timezone": "Dubai / UAE", "gmt": "GMT+4"},
+//     {"timezone": "Dublin / Ireland", "gmt": "GMT+1"},
+//     {"timezone": "Edinburgh / Scotland", "gmt": "GMT+1"},
+//     {"timezone": "Frankfurt / Germany", "gmt": "GMT+2"},
+//     {"timezone": "Geneva / Switzerland", "gmt": "GMT+2"},
+//     {"timezone": "Hanoi / Vietnam", "gmt": "GMT+7"},
+//     {"timezone": "Harare / Zimbabwe", "gmt": "GMT+2"},
+//     {"timezone": "Helsinki / Finland", "gmt": "GMT+3"},
+//     {"timezone": "Hong Kong / China", "gmt": "GMT+8"},
+//     {"timezone": "Honolulu / USA", "gmt": "GMT-10"},
+//     {"timezone": "Houston / USA", "gmt": "GMT-5"},
+//     {"timezone": "Istanbul / Turkey", "gmt": "GMT+3"},
+//     {"timezone": "Jakarta / Indonesia", "gmt": "GMT+7"},
+//     {"timezone": "Jerusalem / Israel", "gmt": "GMT+3"},
+//     {"timezone": "Johannesburg / South Africa", "gmt": "GMT+2"},
+//     {"timezone": "Kabul / Afghanistan", "gmt": "GMT+4:30"},
+//     {"timezone": "Karachi / Pakistan", "gmt": "GMT+5"},
+//     {"timezone": "Kathmandu / Nepal", "gmt": "GMT+5:45"},
+//     {"timezone": "Kolkata / India", "gmt": "GMT+5:30"},
+//     {"timezone": "Kuala Lumpur / Malaysia", "gmt": "GMT+8"},
+//     {"timezone": "Kuwait / Kuwait", "gmt": "GMT+3"},
+//     {"timezone": "Lagos / Nigeria", "gmt": "GMT+1"},
+//     {"timezone": "Lahore / Pakistan", "gmt": "GMT+5"},
+//     {"timezone": "Lima / Peru", "gmt": "GMT-5"},
+//     {"timezone": "Lisbon / Portugal", "gmt": "GMT+1"},
+//     {"timezone": "London / United Kingdom", "gmt": "GMT+1"},
+//     {"timezone": "Los Angeles / USA", "gmt": "GMT-7"},
+//     {"timezone": "Madrid / Spain", "gmt": "GMT+2"},
+//     {"timezone": "Manila / Philippines", "gmt": "GMT+8"},
+//     {"timezone": "Mexico City / Mexico", "gmt": "GMT-5"},
+//     {"timezone": "Moscow / Russia", "gmt": "GMT+3"},
+//     {"timezone": "Mumbai / India", "gmt": "GMT+5:30"},
+//     {"timezone": "Nairobi / Kenya", "gmt": "GMT+3"},
+//     {"timezone": "New Delhi / India", "gmt": "GMT+5:30"},
+//     {"timezone": "New York / USA", "gmt": "GMT-4"},
+//     {"timezone": "Oslo / Norway", "gmt": "GMT+2"},
+//     {"timezone": "Paris / France", "gmt": "GMT+2"},
+//     {"timezone": "Perth / Australia", "gmt": "GMT+8"},
+//     {"timezone": "Prague / Czech Republic", "gmt": "GMT+2"},
+//     {"timezone": "Quito / Ecuador", "gmt": "GMT-5"},
+//     {"timezone": "Riyadh / Saudi Arabia", "gmt": "GMT+3"},
+//     {"timezone": "Rome / Italy", "gmt": "GMT+2"},
+//     {"timezone": "San Francisco / USA", "gmt": "GMT-7"},
+//     {"timezone": "Santiago / Chile", "gmt": "GMT-4"},
+//     {"timezone": "Sao Paulo / Brazil", "gmt": "GMT-3"},
+//     {"timezone": "Seoul / South Korea", "gmt": "GMT+9"},
+//     {"timezone": "Shanghai / China", "gmt": "GMT+8"},
+//     {"timezone": "Singapore / Singapore", "gmt": "GMT+8"},
+//     {"timezone": "Stockholm / Sweden", "gmt": "GMT+2"},
+//     {"timezone": "Sydney / Australia", "gmt": "GMT+10"},
+//     {"timezone": "Taipei / Taiwan", "gmt": "GMT+8"},
+//     {"timezone": "Tokyo / Japan", "gmt": "GMT+9"},
+//     {"timezone": "Toronto / Canada", "gmt": "GMT-4"},
+//     {"timezone": "Vancouver / Canada", "gmt": "GMT-7"},
+//     {"timezone": "Vienna / Austria", "gmt": "GMT+2"},
+//     {"timezone": "Warsaw / Poland", "gmt": "GMT+2"},
+//     {"timezone": "Washington / USA", "gmt": "GMT-4"},
+//     {"timezone": "Wellington / New Zealand", "gmt": "GMT+12"},
+//     {"timezone": "Zurich / Switzerland", "gmt": "GMT+2"},
+//   ];
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(
+//         title: Text("Select Timezone"),
+//       ),
+//       body: Padding(
+//         padding: const EdgeInsets.all(16.0),
+//         child: Column(
+//           crossAxisAlignment: CrossAxisAlignment.start,
+//           children: [
+//             Row(
+//               children: [
+//                 Icon(Icons.language),
+//                 SizedBox(width: 10),
+//                 Text(
+//                   "Select your time zone",
+//                   style: TextStyle(color: Colors.orange, fontSize: 16),
+//                 ),
+//               ],
+//             ),
+//             SizedBox(height: 10),
+//             DropdownSearch<Map<String, String>>(
+//               popupProps: PopupProps.menu(
+//                 showSearchBox: true, // This is how you now show the search box in the popup
+//               ),
+//               items: timezones,
+//               itemAsString: (Map<String, String>? item) =>
+//               "${item!['timezone']} (${item['gmt']})",
+//               dropdownDecoratorProps: DropDownDecoratorProps(
+//                 dropdownSearchDecoration: InputDecoration(
+//                   labelText: "Select your time zone",
+//                   border: UnderlineInputBorder(
+//                     borderSide: BorderSide(color: Colors.orange, width: 1.5),
+//                   ),
+//                 ),
+//               ),
+//               onChanged: (value) {
+//                 // Handle the selected value (selected timezone)
+//                 print("Selected Timezone: ${value!['timezone']} (${value['gmt']})");
+//               },
+//             ),
+//           ],
+//         ),
+//       ),
+//     );
+//   }
+//
+//   // Custom dropdown display
+//   Widget _customDropDownExample(
+//       BuildContext context, Map<String, String>? item) {
+//     if (item == null) {
+//       return Text("Select your time zone");
+//     } else {
+//       return Text("${item['timezone']} (${item['gmt']})");
+//     }
+//   }
+//
+//   // Custom list item display in dropdown
+//   Widget _customPopupItemBuilder(
+//       BuildContext context, Map<String, String> item, bool isSelected) {
+//     return Padding(
+//       padding: const EdgeInsets.all(8.0),
+//       child: Column(
+//         crossAxisAlignment: CrossAxisAlignment.start,
+//         children: [
+//           Text(
+//             item['timezone']!,
+//             style: TextStyle(fontSize: 16),
+//           ),
+//           Text(
+//             item['gmt']!,
+//             style: TextStyle(color: Colors.grey, fontSize: 14),
+//           ),
+//         ],
+//       ),
+//     );
+//   }
+// }
+//
+// void main() {
+//   runApp(MaterialApp(home: TimezoneDropdownExample()));
+// }
+
+
+
+class MySnackBar {
+  static hideSnackBar() =>
+      ScaffoldMessenger.of(Get.context!).hideCurrentSnackBar();
+
+  static customToast({required message, Color? color}) {
+    ScaffoldMessenger.of(Get.context!).showSnackBar(
+      SnackBar(
+        elevation: 0,
+        content: Container(
+          padding: const EdgeInsets.all(10.0),
+          decoration: BoxDecoration(
+            color: color ?? Colors.black.withOpacity(0.8),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Center(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: kwhiteColor,
+                fontWeight: FontWeight.w500,
+                fontSize: 12,
+              ),
+            ),
+          ),
+        ),
+        duration: const Duration(seconds: 3),
+        backgroundColor: Colors.transparent,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+    );
+  }
+
+  static customToastWithIcon({required message, required IconData icon}) {
+    ScaffoldMessenger.of(Get.context!).showSnackBar(
+      SnackBar(
+        elevation: 0,
+        content: Container(
+          padding: const EdgeInsets.all(10.0),
+          decoration: BoxDecoration(
+            color: Colors.black.withOpacity(0.8),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                color: kPrimaryColor,
+                size: 18,
+              ),
+              const SizedBox(width: 10),
+              Text(
+                message,
+                style: const TextStyle(
+                  color: kPrimaryColor,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 12,
+                ),
+              ),
+            ],
+          ),
+        ),
+        duration: const Duration(seconds: 3),
+        backgroundColor: Colors.transparent,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(10),
+        ),
+      ),
+    );
+  }
+
+  static void show(BuildContext context, String content) {
+    final snackBar = SnackBar(
+      content: Text(content),
+      duration: const Duration(seconds: 2), // Adjust the duration as needed
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+
+  static void warning(BuildContext context, String content) {
+    final snackBar = SnackBar(
+      backgroundColor: kPrimaryColor,
+      content: Text(content),
+      duration: const Duration(seconds: 2), // Adjust the duration as needed
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+
+  static void error(BuildContext context, String content) {
+    final snackBar = SnackBar(
+      backgroundColor:  kredcolour,
+      content: Text(content),
+      duration: const Duration(seconds: 2), // Adjust the duration as needed
+    );
+
+    ScaffoldMessenger.of(context).showSnackBar(snackBar);
+  }
+
+  static void showWarning({required title, message = ''}) {
+    Get.snackbar(
+      title,
+      message,
+      isDismissible: true,
+      shouldIconPulse: true,
+      colorText: Colors.white,
+      backgroundColor: const Color.fromARGB(255, 255, 166, 0),
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(seconds: 3),
+      margin: const EdgeInsets.all(20),
+      // icon: Icon(
+      //   Icons.warning,
+      //   color: ColorConst.whiteColor,
+      // ),
+    );
+  }
+
+  static void showError({required title, message = ''}) {
+    Get.snackbar(
+      title,
+      message,
+      isDismissible: true,
+      shouldIconPulse: true,
+      colorText: Colors.white,
+      backgroundColor: kredcolour,
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(seconds: 3),
+      margin: const EdgeInsets.all(5),
+    );
+  }
+
+  static void showSuccess({required title, message = ''}) {
+    Get.snackbar(
+      title,
+      message,
+      isDismissible: true,
+      shouldIconPulse: true,
+      colorText: Colors.white,
+      backgroundColor:kgreeenColor,
+      snackPosition: SnackPosition.BOTTOM,
+      duration: const Duration(seconds: 3),
+      margin: const EdgeInsets.all(12),
+      // icon: const Icon(
+      //   Icons.warehouse,
+      //   color: ColorConst.whiteColor,
+      // ),
+    );
+  }
+}
+
 
 

@@ -5,170 +5,197 @@ import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import '../../../utils/AppColour.dart';
 import '../../../utils/AppWidgets.dart';
-import '../navBar/ImmamNavBar/NavBaar.dart';
-import 'ImmamProfileCreationController.dart';  // Define your custom widgets here
+import 'ImmamProfileCreationController.dart';
 
 class ImmamProfileCreationScreen extends GetView<ImmamProfileController> {
   final ImmamProfileController controller = Get.put(ImmamProfileController());
+
   @override
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
 
+    // controller.reloadData();
+
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       appBar: AppBar(
-        title: Text('Profile Creation',style: AppTextstyle.whitemid,),
+        title: Text('Profile Creation', style: AppTextstyle.whitemid),
         backgroundColor: kPrimaryColor,
-        leading: IconButton(onPressed: (){}, icon: Icon(Icons.person,color: Colors.white,)),
+        leading: IconButton(
+          onPressed: () {},
+          icon: Icon(Icons.person, color: Colors.white),
+        ),
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 16.0),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(height: h * 0.02),
-            // Header Section
-            Row(
+      body: Stack(
+        children: [
+          SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
-                  radius: 30,
-                  backgroundImage: AssetImage(Appimages.ImmamAvtar), // Placeholder image
-                ),
-                SizedBox(width: 10),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Hello Imam Ahmed Ali',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                    Text('Complete your profile as Imam',
-                        style: TextStyle(color: Colors.grey)),
-                  ],
-                ),
+                SizedBox(height: h * 0.02),
+                _buildProfileHeader(h, w),
+                SizedBox(height: h * 0.02),
+                _buildFormFields(h, w),
+                SizedBox(height: h * 0.05),
+                _buildSubmitButton(h, w),
+                SizedBox(height: h/3,)
               ],
             ),
-            SizedBox(height: h * 0.02),
-
-            // Gender Section
-            Text('Gender', style: TextStyle(fontWeight: FontWeight.bold)),
-            SizedBox(height: h * 0.01),
-            Obx(() {
-              return Row(
-                children: [
-                  GenderOption(
-                    label: 'Male',
-                    selected: controller.selectedGender.value == 'Male',
-                    onTap: () => controller.selectGender('Male'),
-                  ),
-                  SizedBox(width: w * 0.05),
-                  GenderOption(
-                    label: 'Female',
-                    selected: controller.selectedGender.value == 'Female',
-                    onTap: () => controller.selectGender('Female'),
-                  ),
-                ],
-              );
-            }),
-            SizedBox(height: h * 0.02),
-
-            // Location Field
-            Text('Location', style: TextStyle(fontWeight: FontWeight.bold)),
-            CustomTextFormField(
-              hintText: 'Enter your location',
-              controller: controller.locationController,
-            ),
-            SizedBox(height: h * 0.02),
-
-            // Accreditation of Islamic Knowledge
-            Text('Accreditation of Islamic Knowledge',
-                style: TextStyle(fontWeight: FontWeight.bold)),
-            CustomTextFormField(
-              hintText: 'Accreditation for Islamic knowledge',
-              controller: controller.accreditationController,
-            ),
-            SizedBox(height: h * 0.02),
-
-            // Languages Spoken
-            Text('Languages Spoken', style: TextStyle(fontWeight: FontWeight.bold)),
-            CustomTextFormField(
-              hintText: 'Languages spoken',
-              controller: controller.languagesSpokenController,
-            ),
-            SizedBox(height: h * 0.02),
-
-            // Specialty Service
-            Text('Specialty Service', style: TextStyle(fontWeight: FontWeight.bold)),
-            CustomTextFormField(
-              hintText: 'Specialty Service',
-              controller: controller.specialtyServiceController,
-            ),
-            SizedBox(height: h * 0.02),
-
-            // Years as an Imam
-            Text('Years as an Imam', style: TextStyle(fontWeight: FontWeight.bold)),
-            CustomTextFormField(
-              hintText: 'Years as an Imam',
-              controller: controller.yearsAsImamController,
-              keyboardType: TextInputType.number,
-            ),
-            SizedBox(height: h * 0.02),
-
-            // Services Offered
-            Text('Services Offered', style: TextStyle(fontWeight: FontWeight.bold)),
-            Obx(() {
-              return Row(
-                children: [
-                  Checkbox(
-                    value: controller.isPremaritalChecked.value,
-                    onChanged: (value) =>
-                    controller.isPremaritalChecked.value = value!,
-                  ),
-                  Text('Premarital Consultations'),
-                  Checkbox(
-                    value: controller.isWaliChecked.value,
-                    onChanged: (value) => controller.isWaliChecked.value = value!,
-                  ),
-                  Text('Wali'),
-                ],
-              );
-            }),
-
-            SizedBox(height: h * 0.05),
-            // Submit Button
-            InkWell(onTap: (){
-              Get.to(ImmamNavigationBar());
-              // Get.to()
-            },
-              child: Container(
-                decoration: BoxDecoration(
-                  color: kPrimaryColor,
-                  borderRadius: BorderRadius.circular(15)
-
-                ),
-                height: h/18,
-                width: w/1.1,
-                child: Center(
-                  child: Text("Submit",style: AppTextstyle.whitemid,),
-                ),
+          ),
+          Obx(() {
+            return controller.isLoading.value
+                ? Center(
+              child: CircularProgressIndicator(
+                color: kPrimaryColor,
+                strokeWidth: 5,
               ),
             )
-            // Center(
-            //   child: ElevatedButton(
-            //     onPressed: () => controller.handleSubmit(),
-            //     style: ElevatedButton.styleFrom(
-            //       padding: EdgeInsets.symmetric(horizontal: 100, vertical: 16),
-            //       backgroundColor: kPrimaryColor,
-            //     ),
-            //     child: Text('Submit',style: AppTextstyle.whitemid,),
-            //   ),
-            // ),
+                : SizedBox.shrink();
+          }),
+        ],
+      ),
+    );
+  }
+
+  // Profile header widget
+  Widget _buildProfileHeader(double h, double w) {
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: controller.pickImage,
+          child: Obx(() {
+            return CircleAvatar(
+              radius: 30,
+              backgroundImage: controller.profileImageUrl.value.isNotEmpty
+                  ? NetworkImage(controller.profileImageUrl.value)
+                  : AssetImage('assets/placeholder.png') as ImageProvider,
+            );
+          }),
+        ),
+        SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Obx(() => Text(
+              'Hello ${controller.loggedInImmamName.value}',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            )),
+            Text('Complete your profile as Imam', style: TextStyle(color: Colors.grey)),
           ],
+        ),
+      ],
+    );
+  }
+
+  // Form fields widget
+  Widget _buildFormFields(double h, double w) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _buildSectionTitle('Gender'),
+        SizedBox(height: h * 0.01),
+        _buildGenderOptions(w),
+
+        SizedBox(height: h * 0.02),
+        _buildTextField('Location', 'Enter your location', controller.locationController),
+
+        SizedBox(height: h * 0.02),
+        _buildTextField('Accreditation of Islamic Knowledge', 'Accreditation for Islamic knowledge', controller.accreditationController),
+
+        SizedBox(height: h * 0.02),
+        _buildTextField('Languages Spoken', 'Languages spoken', controller.languagesSpokenController),
+
+        SizedBox(height: h * 0.02),
+        _buildTextField('Specialty Service', 'Specialty Service', controller.specialtyServiceController),
+
+        SizedBox(height: h * 0.02),
+        _buildTextField('Years as an Imam', 'Years as an Imam', controller.yearsAsImamController, keyboardType: TextInputType.number),
+
+        SizedBox(height: h * 0.02),
+        _buildSectionTitle('Services Offered'),
+        _buildServicesOffered(),
+      ],
+    );
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Text(title, style: TextStyle(fontWeight: FontWeight.bold));
+  }
+
+  Widget _buildGenderOptions(double w) {
+    return Obx(() {
+      return Row(
+        children: [
+          GenderOption(
+            label: 'Male',
+            selected: controller.selectedGender.value == 'Male',
+            onTap: () => controller.selectGender('Male'),
+          ),
+          SizedBox(width: w * 0.05),
+          GenderOption(
+            label: 'Female',
+            selected: controller.selectedGender.value == 'Female',
+            onTap: () => controller.selectGender('Female'),
+          ),
+        ],
+      );
+    });
+  }
+
+  Widget _buildTextField(String label, String hintText, TextEditingController controller,
+      {TextInputType keyboardType = TextInputType.text}) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(label, style: TextStyle(fontWeight: FontWeight.bold)),
+        CustomTextFormField(
+          hintText: hintText,
+          controller: controller,
+          keyboardType: keyboardType,
+        ),
+      ],
+    );
+  }
+
+  Widget _buildServicesOffered() {
+    return Obx(() {
+      return Row(
+        children: [
+          Checkbox(
+            value: controller.isPremaritalChecked.value,
+            onChanged: (value) => controller.isPremaritalChecked.value = value!,
+          ),
+          Text('Premarital Consultations'),
+          Checkbox(
+            value: controller.isWaliChecked.value,
+            onChanged: (value) => controller.isWaliChecked.value = value!,
+          ),
+          Text('Wali'),
+        ],
+      );
+    });
+  }
+
+  Widget _buildSubmitButton(double h, double w) {
+    return InkWell(
+      onTap: controller.handleSubmit,
+      child: Container(
+        decoration: BoxDecoration(
+          color: kPrimaryColor,
+          borderRadius: BorderRadius.circular(15),
+        ),
+        height: h / 18,
+        width: w / 1.1,
+        child: Center(
+          child: Text("Submit", style: AppTextstyle.whitemid),
         ),
       ),
     );
   }
 }
 
-// Custom widget for gender option
 class GenderOption extends StatelessWidget {
   final String label;
   final bool selected;
@@ -192,7 +219,7 @@ class GenderOption extends StatelessWidget {
         child: Row(
           children: [
             SvgPicture.asset(
-              'assets/icons/${label.toLowerCase()}icon.svg', // Replace with appropriate icon
+              'assets/icons/${label.toLowerCase()}icon.svg',
               height: 16,
               color: selected ? Colors.white : Colors.orange,
             ),

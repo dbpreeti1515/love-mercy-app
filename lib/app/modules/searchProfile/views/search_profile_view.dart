@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:swipe_cards/swipe_cards.dart';
 import '../../../../match_preference_screen.dart';
+import '../../../data/Model/Profiles.dart';
 import '../../../utils/AppColour.dart'; // Replace this with your actual color file
 import '../../../utils/appStyle.dart'; // Replace this with your actual style file
 import '../controllers/search_profile_controller.dart';

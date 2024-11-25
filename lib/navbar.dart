@@ -28,39 +28,30 @@ class NoSwipePageView extends StatelessWidget {
 }
 
 class CustomNavigationBar extends StatefulWidget {
+  final int initialIndex;
+
+  CustomNavigationBar({this.initialIndex = 0});
+
   @override
   _CustomNavigationBarState createState() => _CustomNavigationBarState();
 }
 
 class _CustomNavigationBarState extends State<CustomNavigationBar> {
-  int _selectedIndex = 0;
+  late int _selectedIndex;
   late PageController _pageController;
 
   @override
   void initState() {
     super.initState();
+    _selectedIndex = widget.initialIndex;
     _pageController = PageController(initialPage: _selectedIndex);
   }
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
-  // List of screens to navigate, using the imported classes
-  final List<Widget> _screens = [
-    HomeScreenView(),
-    SearchProfileVieww(),
-    AllChatScreenView(),
-    ImammProfileDetailScreenView(),
-  ];
-
-  void _onItemTapped(int index) {
+  void navigateToTab(int index) {
     setState(() {
       _selectedIndex = index;
     });
-    _pageController.jumpToPage(index); // No animation for direct jump
+    _pageController.jumpToPage(index);
   }
 
   @override
@@ -68,13 +59,18 @@ class _CustomNavigationBarState extends State<CustomNavigationBar> {
     return Scaffold(
       body: NoSwipePageView(
         controller: _pageController,
-        children: _screens,
+        children: [
+          HomeScreenView(),
+          SearchProfileVieww(),
+          AllChatScreenView(),
+          AllImamScreenView(), // Imam screen
+        ],
       ),
       bottomNavigationBar: CurvedNavigationBar(
-        backgroundColor: Colors.transparent, // Avoid overlapping background
-        color: kPrimaryColor, // Customize as per your theme color
-        buttonBackgroundColor: kPrimaryColor, // Separate button background color for clarity
-        height: 60, // Adjust height if needed
+        backgroundColor: Colors.transparent,
+        color: kPrimaryColor,
+        buttonBackgroundColor: kPrimaryColor,
+        height: 60,
         animationDuration: Duration(milliseconds: 300),
         items: <Widget>[
           SvgPicture.asset(_selectedIndex != 0 ? Appimages.home : Appimages.homeactive, height: 30),
@@ -83,9 +79,10 @@ class _CustomNavigationBarState extends State<CustomNavigationBar> {
           SvgPicture.asset(_selectedIndex != 3 ? Appimages.imamm : Appimages.imammactive, height: 30),
         ],
         onTap: (index) {
-          _onItemTapped(index); // Navigate to selected page
+          navigateToTab(index);
         },
       ),
     );
   }
 }
+

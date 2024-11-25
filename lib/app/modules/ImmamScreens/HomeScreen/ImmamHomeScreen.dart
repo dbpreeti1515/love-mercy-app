@@ -1,228 +1,391 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
-
+import 'package:intl/intl.dart';
 import '../../../utils/AppWidgets.dart';
 import '../../../utils/appImages.dart';
+import '../../MyScheduled/myScheduleCallScreen.dart';
+import '../../femaleVideoCall/videocall.dart';
 import '../Addavailability/imaamAvailabilitySlotScreen.dart';
 import '../EditSlot/editSlotScreen.dart';
 import 'immamHomeController.dart';
 
 class ImmamHomeScreen extends GetView<ImmamHomeController> {
   final ImmamHomeController controller = Get.put(ImmamHomeController());
+
   @override
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
 
+    controller.reloadData();
+
     return Scaffold(
-        backgroundColor: Colors.white,
-        appBar: AppBar(
-          toolbarHeight: h / 8,
-          automaticallyImplyLeading: false,
-          backgroundColor: kPrimaryColor, // Customize your theme color
-          title: Row(
-            children: [
-              CircleAvatar(
-                radius: h * 0.05,
-                backgroundImage: AssetImage(
-                    Appimages.ImammProfile), // Replace with actual image path
-              ),
-              const SizedBox(width: 15),
-              Column(
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        toolbarHeight: h / 8,
+        automaticallyImplyLeading: false,
+        backgroundColor: kPrimaryColor,
+        title: Row(
+          children: [
+            CircleAvatar(
+              radius: h * 0.05,
+              backgroundImage: AssetImage(Appimages.ImammProfile),
+            ),
+            const SizedBox(width: 15),
+            Expanded( // Ensure the text wraps within the available space
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Imam Ahmed Ali',
+                  Obx(() => Text(
+                    controller.loggedInImmamName.value,
                     style: AppTextstyle.whitelarge,
-                  ),
-                  Text(
-                    'London, UK',
+                    maxLines: 1, // Restrict name to a single line
+                    overflow: TextOverflow.ellipsis, // Handle overflow gracefully
+                  )),
+                  const SizedBox(height: 5),
+                  Obx(() => Text(
+                    controller.loggedInImmamAddress.value,
                     style: AppTextstyle.whitesmallmid,
-                  ),
+                    maxLines: 2, // Restrict address to two lines (adjust as needed)
+                    overflow: TextOverflow.ellipsis, // Ellipsis for overflowing text
+                    softWrap: true, // Allow text wrapping
+                  )),
                 ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-        body: SingleChildScrollView(
-          child: Padding(
+      ),
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return Center(
+            child: CircularProgressIndicator(
+              color: kPrimaryColor,
+              strokeWidth: 5.0,
+            ),
+          );
+        } else {
+          return SingleChildScrollView(
+            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child:
-                  Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                SizedBox(height: h * 0.02),
-                // Upcoming Appointments Title
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Upcoming Appointments',
-                        style: AppTextstyle.primarysmall),
-                    TextButton(
-                      onPressed: () {
-                        // Handle "View All" action
-                      },
-                      child: Text('View All',
-                          style: AppTextstyle.greysmallunderline),
-                    ),
-                  ],
-                ),
-                // Appointment Cards
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: h * 0.02),
+
+                  // Upcoming Appointments Section
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('Upcoming Appointments', style: AppTextstyle.primarysmall),
+                      TextButton(
+                        onPressed: () {
+                          Get.to(MyScheduleCallScreen());
+                          // Handle "View All" action
+                        },
+                        child: Text('View All', style: AppTextstyle.greysmallunderline),
+                      ),
+                    ],
+                  ),
+
+                  // Appointment Cards
                 Obx(() {
-                  return ListView.builder(
-                    physics: NeverScrollableScrollPhysics(),
-                    shrinkWrap: true,
-                    itemCount: controller.scheduledCalls.length,
-                    itemBuilder: (context, index) {
-                      var call = controller.scheduledCalls[index];
-          
-                      return ScheduledCallCard(
-                        initial: call['initial'] as String,
-                        name: call['name'] as String,
-                        role: call['role'] as String,
-                        date: call['date'] as String,
-                        time: call['time'] as String,
-                        participants: call['participants'] as List<dynamic>,
-                        onStartCall: () {
-                          // Handle start call action
-                        },
-                        onCancelCall: () {
-                          // Handle cancel call action
-                        },
-                      );
-                    },
-                  );
-                }),
-                    SizedBox(height: h * 0.01),
-                    // Upcoming Appointments Title
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  if (controller.isLoading.value) {
+                    return Center(child: CircularProgressIndicator()); // Show loading indicator
+                  }
+                  if (controller.scheduledCalls.isEmpty) {
+                    return Center(child: Text('No scheduled calls available.'));
+                  }
+
+
+                  return
+                    ListView.builder(
+                      physics: NeverScrollableScrollPhysics(),
+                      shrinkWrap: true,
+                      itemCount: controller.scheduledCalls.length,
+                      itemBuilder: (context, index) {
+                        var call = controller.scheduledCalls[index];
+                        String requestedByName = call['requestedByName'] as String? ?? 'Unknown';
+                        String initial = requestedByName.isNotEmpty ? requestedByName[0] : 'N/A';
+
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.all(h/90),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  crossAxisAlignment: CrossAxisAlignment.start, // Align items to top
+                                  children: [
+                                    CircleAvatar(
+                                      backgroundColor: kPrimaryColor,
+                                      radius: 30, // Adjust size as needed
+                                      child: Text(
+                                        initial, // Display the first letter of `requestedByName`
+                                        style: AppTextstyle.whitemidlarge,
+                                      ),
+                                    ),
+                                    SizedBox(width: w/90),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            requestedByName, // Display full name
+                                            style: const TextStyle(
+                                              fontSize: 18,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          Text(
+                                            'Call requested by $requestedByName',
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              color: Colors.grey,
+                                            ),
+                                          ),
+                                          SizedBox(height: h/90),
+                                          Wrap(
+                                            spacing: 5,
+                                            children: [
+                                              Text(
+                                                call['date'] as String? ?? 'No Date',
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                  color: Colors.black87,
+                                                ),
+                                              ),
+                                              Text(
+                                                call['time'] as String? ?? 'No Time',
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                  color: Colors.black87,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          // const SizedBox(height: 5),
+                                          // _buildParticipantsAvatars(
+                                          //   (call['participants'] as List<dynamic>? ?? []),
+                                          //   context,
+                                          // ),
+                                          SizedBox(height: h/90),
+                                          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Text("Meeting ID",style: AppTextstyle.primarysmall,),
+                                              GestureDetector(
+                                                onTap: () {
+                                                  // Copy the Meeting ID to clipboard
+                                                  Clipboard.setData(ClipboardData(text: call['callerId'] as String? ?? 'No Id'));
+                                                  Get.snackbar(
+                                                    "Copied",
+                                                    "Meeting ID copied to clipboard",
+                                                    backgroundColor: Colors.orange,
+                                                    colorText: Colors.white,
+                                                    snackPosition: SnackPosition.BOTTOM,
+                                                  );
+                                                },
+                                                child: Text(
+                                                  call['callerId'] as String? ?? 'No Id',
+                                                  style: AppTextstyle.primarysmall.copyWith(
+                                                    decoration: TextDecoration.underline, // Optional underline to indicate copy action
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    TextButton.icon(
+                                      icon: const Icon(Icons.video_call_sharp, color: kPrimaryColor),
+                                      label: Text(
+                                        'Start call',
+                                        style: AppTextstyle.primarysmall,
+                                      ),
+                                      onPressed: () {
+                                        print("User ID: ${controller.loggedInImmamId.value}");
+                                        print("Username: ${controller.loggedInImmamName.string}");
+                                        Get.to(VideoConferencePage(
+                                          conferenceID: call['callerId'],
+                                          userid: controller.loggedInImmamId.string,
+                                          username: controller.loggedInImmamName.string,
+                                          // username: "rav",
+                                        ));
+                                        // Start call action
+                                      },
+                                    ),
+                                    TextButton.icon(
+                                      icon: const Icon(Icons.cancel, color: Colors.red),
+                                      label: const Text(
+                                        'Cancel call',
+                                        style: TextStyle(color: Colors.red),
+                                      ),
+                                      onPressed: () {
+                                        // Cancel call action
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    );
+
+                },
+                ),
+                  SizedBox(height: h * 0.01),
+
+                  // Availability Section
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text('My Availability', style: AppTextstyle.primarysmall),
+
+                    ],
+                  ),
+
+                  // Availability Schedule Card for Pre-Marital Consultation - 30 Minutes
+                  Container(
+                    padding: EdgeInsets.all(10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('My Availability',
-                            style: AppTextstyle.primarysmall),
-                        TextButton(
-                          onPressed: () {
-                            // Handle "View All" action
+                        Text(
+                          "Pre-Marital Consultation",
+                          style: AppTextstyle.blackmid,
+                          textAlign: TextAlign.start,
+                        ),
+                        _buildAvailabilityScheduleCard(
+                          sessionType: 'Pre-Marital Consultations',
+                          sessionSubType: '30-Minute Sessions',
+                          slots: controller.thirtyMinConsultations,
+                          // onEditTap: () {
+                          //   Get.to(editSlotScreen());
+                          // },
+                          onViewAllTap: () {
+                            Get.to(ImaamAvailabilityScreen());
                           },
-                          child: Text('View All',
-                              style: AppTextstyle.greysmallunderline),
                         ),
                       ],
-                    
                     ),
-                    Container(padding: EdgeInsets.all(10),
-                      child: Column(crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text("Pre-Marital Consultation",style: AppTextstyle.blackmid,textAlign: TextAlign.start,),
+                  ),
+                  Divider(thickness: 1, color: Colors.grey.shade300),
 
-                          AvailabilityScheduleCard(
-                            sessionType: 'Pre-Marital Consultations',
-                            sessionSubType: '30-Minute Sessions',
-                            availableDates: [
-                              {
-                                'date': '08/24/2024, Monday',
-                                'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                              },
-                              {
-                                'date': '09/24/2024, Tuesday',
-                                'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                              },
-                            ],
-                            onEditTap: () {
-                              print('Edit Availability');
-                              Get.to(editSlotScreen());
+                  // Availability Schedule Card for Pre-Marital Consultation - 50 Minutes
 
-                            },
-                            onViewAllTap: () {
-                              Get.to(ImaamAvailabilityScreen());
-
-                              print('View All Availability');
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                    Divider(thickness: 1, color: Colors.grey.shade300),
-                    Container(padding: EdgeInsets.all(10),
-                      child: AvailabilityScheduleCard(
-                        // Heading: "Pre-Marital Consulations",
-                        sessionType: 'Pre-Marital Consultations',
-                        sessionSubType: '60-Minute Sessions',
-                        availableDates: [
-                          {
-                            'date': '08/24/2024, Monday',
-                            'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                          },
-                          {
-                            'date': '09/24/2024, Tuesday',
-                            'times': ['10:00 AM EST', '11:00 AM EST', '12:00 PM EST'],
-                          },
-                        ],
-                        onEditTap: () {
-                          print('Edit Availability');
-                          Get.to(editSlotScreen());
-
-                        },
-                        onViewAllTap: () {
-                          Get.to(ImaamAvailabilityScreen());
-                          print('View All Availability');
-                        },
-                      ),
-                    ),
-                    Divider(thickness: 1, color: Colors.grey.shade300),
-
-
-                   WaliScheduleCard(
-                      sessionType: 'Wali Consultations',
-                      sessionSubType: 'Wali Consultations',
-                      availableDates: [
-                        {
-                          'date': '08/24/2024, Monday',
-                          'times': ['01:00 PM - 03:00 PM EST', '08:00 PM - 10:00 PM EST']
-                        },
-                        {
-                          'date': '09/24/2024, Tuesday',
-                          'times': ['01:00 PM - 03:00 PM EST', '08:00 PM - 10:00 PM EST']
-                        }
-                      ],
-                      onEditTap: () {
-                        print('Edit tapped');
-                        Get.to(editSlotScreen());
-
-                      },
-                      onViewAllTap: () {
-                        Get.to(ImaamAvailabilityScreen());
-
-                        print('View All tapped');
-                      },
-                    ),
-                    SizedBox(height: h/50,),
-                    InkWell(onTap: (){
+                  // Availability Schedule Card for Pre-Marital Consultation - 50 Minutes
+                  _buildAvailabilityScheduleCard(
+                    sessionType: 'Pre-Marital Consultations',
+                    sessionSubType: '50-Minute Sessions',
+                    slots: controller.fiftyMinConsultations,
+                    // onEditTap: () {
+                    //   Get.to(editSlotScreen());
+                    // },
+                    onViewAllTap: () {
                       Get.to(ImaamAvailabilityScreen());
                     },
-                      child: Center(
-                        child: Container(
-                          height: h/18,
-                          width: w/1.1,
-                          decoration: BoxDecoration(
-                            color: kPrimaryColor,
-                            borderRadius: BorderRadius.circular(10),
+                  ),
 
+                  Divider(thickness: 1, color: Colors.grey.shade300),
+                  Divider(thickness: 1, color: Colors.grey.shade300),
+
+                  // Wali Schedule Card
+                  // Wali Schedule Card
+                  _buildAvailabilityScheduleCard(
+                    sessionType: 'Wali Consultations',
+                    sessionSubType: 'Wali Consultations',
+                    slots: controller.waliConsultations,
+                    // onEditTap: () {
+                    //   Get.to(editSlotScreen());
+                    // },
+                    onViewAllTap: () {
+                      Get.to(ImaamAvailabilityScreen());
+                    },
+                  ),
+
+                  // Button to Edit Slots
+                  SizedBox(height: h / 50),
+                  InkWell(
+                    onTap: () {
+                      Get.to(ImaamAvailabilityScreen());
+                    },
+                    child: Center(
+                      child: Container(
+                        height: h / 18,
+                        width: w / 1.1,
+                        decoration: BoxDecoration(
+                          color: kPrimaryColor,
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Center(
+                          child: AppTextNunito(
+                            text: "Edit Slots",
+                            style: AppTextstyle.whitelarge,
                           ),
-                          child: Center(child: AppTextNunito(text: "Edit Slots",style: AppTextstyle.whitelarge,)),
                         ),
                       ),
                     ),
-                    SizedBox(height: h/10,),
-
-
-
-
-
-
-                  ],
                   ),
+                  SizedBox(height: h / 10),
+                ],
               ),
-        ));
+            ),
+          );
+        }
+      }),
+    );
+  }
+  Widget _buildAvailabilityScheduleCard({
+    required String sessionType,
+    required String sessionSubType,
+    required List<Map<String, dynamic>> slots,
+    // required VoidCallback onEditTap,
+    required VoidCallback onViewAllTap,
+  }) {
+    // Convert slots to availableDates format expected by AvailabilityScheduleCard
+    List<Map<String, dynamic>> availableDates = [];
+    Map<String, List<String>> datesMap = {};
+
+    for (var slot in slots) {
+      DateTime dateTime = (slot['dateTime'] as Timestamp).toDate();
+      String date = DateFormat('MM/dd/yyyy, EEEE').format(dateTime);
+      String time = DateFormat('hh:mm a').format(dateTime);
+
+      if (datesMap.containsKey(date)) {
+        datesMap[date]!.add(time);
+      } else {
+        datesMap[date] = [time];
+      }
+    }
+
+    // Transform datesMap into the expected format
+    availableDates = datesMap.entries
+        .map((entry) => {'date': entry.key, 'times': entry.value})
+        .toList();
+
+    return AvailabilityScheduleCard(
+      sessionType: sessionType,
+      sessionSubType: sessionSubType,
+      availableDates: availableDates,
+      // onEditTap: onEditTap,
+      onViewAllTap: onViewAllTap,
+    );
   }
 }

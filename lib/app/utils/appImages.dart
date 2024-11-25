@@ -1,6 +1,6 @@
 class Appimages{
   static const getstart = 'assets/images/getstart.svg';
-  static const meshgradient = 'assets/images/loveandmercy.png';
+  static const meshgradient = 'assets/images/logoUpdated.png';
   static const background = 'assets/images/Meshgradient.png';
   static const useravtar = 'assets/images/useravtar.png';
   static const maleBadge = 'assets/images/maleBadge.png';
@@ -44,6 +44,8 @@ class Appimages{
   static const vcall3 = 'assets/images/vcall3.png';
   static const vcall4 = 'assets/images/vcall4.png';
   static const ImmamAvtar = 'assets/images/immamAvtar.png';
+  static const MuslimText = 'assets/images/muslimText.png';
+  static const MuslimCouple = 'assets/images/muslim_couple.png';
   static const Immamprofile = 'assets/images/immamProfile.png';
   static const vcallmeetinactive = 'assets/images/meetings.svg';
   static const vcallmeetactive = 'assets/images/activemeetingd.svg';
@@ -51,6 +53,26 @@ class Appimages{
   static const notifictionInactive = 'assets/images/notificationInactive.svg';
   static const profileInactive = 'assets/images/profile.svg';
   static const Profileactive = 'assets/images/profileActive.svg';
+  static const boardgame = 'assets/hobby/board games.png';
+  static const campaing = 'assets/hobby/camping.png';
+  static const card = 'assets/hobby/card.png';
+  static const cooking = 'assets/hobby/cooking.png';
+  static const dancing = 'assets/hobby/dancing.png';
+  static const drawing = 'assets/hobby/drawing.png';
+  static const gardening = 'assets/hobby/gardening.png';
+  static const longdrive = 'assets/hobby/longdrive.png';
+  static const music = 'assets/hobby/music.png';
+  static const photography = 'assets/hobby/photography.png';
+  static const reading = 'assets/hobby/reading.png';
+  static const riding = 'assets/hobby/riding.png';
+  static const shopping = 'assets/hobby/shopping.png';
+  static const skincare = 'assets/hobby/skincare.png';
+  static const trading = 'assets/hobby/trading.png';
+  static const travelling = 'assets/hobby/travelling.png';
+  static const videogame = 'assets/hobby/videogame.png';
+  static const writting = 'assets/hobby/writting.png';
+  static const yoga = 'assets/hobby/yoga.png';
+
 
 
 }

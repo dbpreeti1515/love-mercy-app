@@ -1,48 +1,48 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
-
-class Match {
-  final String name;
-  final int age;
-  final String height;
-  final String city;
-  final String state;
-  final String country;
-
-  Match({
-    required this.name,
-    required this.age,
-    required this.height,
-    required this.city,
-    required this.state,
-    required this.country,
-  });
-}
+import '../../../data/Model/Profiles.dart';
+import '../../session Management/sessionManagement.dart';  // Import your session manager
 
 class MyMatchesScreenController extends GetxController {
-  final List<Match> matches = [
-    Match(
-      name: 'Fatima Rahman',
-      age: 24,
-      height: '5\'2"',
-      city: 'Islamabad',
-      state: 'Islamabad Capital Territory',
-      country: 'Pakistan',
-    ),
-    Match(
-      name: 'Aisha Malik',
-      age: 25,
-      height: '5\'5"',
-      city: 'Peshawar',
-      state: 'Khyber Pakhtunkhwa',
-      country: 'Pakistan',
-    ),
-    Match(
-      name: 'Zainab Ahmed',
-      age: 27,
-      height: '5\'5"',
-      city: 'Khyber Pakhtunkhwa',
-      state: 'Khyber Pakhtunkhwa',
-      country: 'Pakistan',
-    ),
-  ];
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final sessionManager = SessionManager();  // Initialize session manager
+  var matches = <Profile>[].obs;  // Observable list of Profile type
+  var isLoading = true.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    // _initializeUserSession();  // Fetch user ID and matches on init
+  }
+  Future<void> fetchMatches() async {
+    isLoading.value = true; // Start loading
+
+    try {
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      if (userId == null) {
+        print("User ID is null. Cannot fetch matches.");
+        return;
+      }
+
+      final userDoc = await _firestore.collection('users').doc(userId).get();
+      List<String> matchedByIds = List<String>.from(userDoc.data()?['matchedBy'] ?? []);
+
+      if (matchedByIds.isNotEmpty) {
+        final matchedProfilesSnapshot = await _firestore
+            .collection('users')
+            .where(FieldPath.documentId, whereIn: matchedByIds)
+            .get();
+
+        matches.value = matchedProfilesSnapshot.docs.map((doc) => Profile.fromMap(doc.data(), doc.id)).toList();
+      } else {
+        matches.clear();
+      }
+    } catch (e) {
+      print("Error fetching matches: $e");
+    } finally {
+      isLoading.value = false; // Stop loading after data is fetched
+    }
+  }
 }

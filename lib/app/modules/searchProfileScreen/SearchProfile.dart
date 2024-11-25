@@ -1,24 +1,15 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
+import 'package:intl/intl.dart';
 import 'package:swipe_cards/swipe_cards.dart'; // For swipeable cards
 import '../../../match_preference_screen.dart';
+import '../../data/Model/Profiles.dart';
 import '../../utils/appColour.dart';
-import '../../utils/appStyle.dart'; // Replace this with your actual style file
-
-class Profile {
-  String name;
-  int age;
-  String details;
-  String image;
-
-  Profile({
-    required this.name,
-    required this.age,
-    required this.details,
-    required this.image,
-  });
-}
-
+import '../../utils/appStyle.dart';
+import '../session Management/sessionManagement.dart';
 class SearchProfileVieww extends StatefulWidget {
   const SearchProfileVieww({super.key});
 
@@ -28,57 +19,110 @@ class SearchProfileVieww extends StatefulWidget {
 
 class _SearchProfileViewwState extends State<SearchProfileVieww> {
   late MatchEngine matchEngine;
-  List<SwipeItem> swipeItems = []; // List of SwipeItems
-  int currentIndex = 0; // Current profile index
-  List<Profile> profiles = []; // Profiles list
-  void resetSwipeItems() {
-    // Reinitialize swipeItems to loop profiles
-    initializeSwipeItems();
-    setState(() {
-      matchEngine = MatchEngine(swipeItems: swipeItems); // Reset match engine
-    });
+  List<SwipeItem> swipeItems = [];
+  List<Profile> profiles = [];
+  String currentUserGender = '';
+  final SessionManager sessionManager = SessionManager();
+  bool isLoading = true;
+  void resetProfileStack() {
+    initializeSwipeItems(); // Reinitialize swipe items with the same profiles
   }
+
   @override
   void initState() {
     super.initState();
-    loadProfiles(); // Load profiles
-    initializeSwipeItems(); // Initialize swipe cards
+    fetchCurrentUserGender();
   }
 
-  void loadProfiles() {
-    profiles = [
-      Profile(
-        name: "Fatima Rahman",
-        age: 24,
-        details: "5'2\", Sayed, Islamabad, Pakistan",
-        image: Appimages.FemaleBadge, // Replace with actual image path
-      ),
-      Profile(
-        name: "Ayesha Malik",
-        age: 25,
-        details: "5'5\", Sheikh, Peshawar, Pakistan",
-        image: Appimages.FemaleBadge, // Replace with actual image path
-      ),
-      Profile(
-        name: "Sabnam Mallick ",
-        age: 25,
-        details: "5'5\", Sheikh, Peshawar, Pakistan",
-        image: Appimages.FemaleBadge, // Replace with actual image path
-      ),
-      Profile(
-        name: "Arshi khan ",
-        age: 25,
-        details: "5'5\", Sheikh, Peshawar, Pakistan",
-        image: Appimages.FemaleBadge, // Replace with actual image path
-      ),
-      Profile(
-        name: "Ayesha Malik",
-        age: 25,
-        details: "5'5\", Sheikh, Peshawar, Pakistan",
-        image: Appimages.FemaleBadge, // Replace with actual image path
-      ),
-      // Add more profiles
-    ];
+  Future<void> fetchCurrentUserGender() async {
+    final session = await sessionManager.getUserSession();
+    final userId = session['userId'];
+    print("Current User ID: $userId");
+
+    if (userId != null) {
+      final userSnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(userId)
+          .get();
+
+      if (userSnapshot.exists) {
+        currentUserGender = userSnapshot.data()?['gender'] ?? '';
+        print("Current User Gender: $currentUserGender");
+        await fetchProfiles();
+      } else {
+        print("User document does not exist");
+      }
+    } else {
+      print("User ID is null");
+    }
+  }
+
+  Future<void> fetchProfiles() async {
+    String preferredGender = currentUserGender == 'Male' ? 'Female' : 'Male';
+
+    try {
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('gender', isEqualTo: preferredGender)
+          .get();
+
+      print("Fetched ${querySnapshot.docs.length} profiles");
+
+      // Map Firestore data to Profile objects using the fromMap factory constructor
+      profiles = querySnapshot.docs
+          .map((doc) => Profile.fromMap(doc.data(), doc.id))
+          .toList();
+
+      initializeSwipeItems();
+    } catch (e) {
+      print("Error fetching profiles: $e");
+    } finally {
+      setState(() {
+        isLoading = false;
+      });
+    }
+  }
+  Future<void> addToRecentViews(String viewedUserId) async {
+    try {
+      // Get the current user session
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      if (userId == null) {
+        print("User ID is null, cannot add to recent views.");
+        return;
+      }
+
+      // Update the recentViews array in the viewed user's document
+      await FirebaseFirestore.instance.collection('users').doc(viewedUserId).update({
+        'recentViews': FieldValue.arrayUnion([userId]) // Add the current user to the recent views of the viewed user
+      });
+
+      print("Added $userId to recent views of user $viewedUserId.");
+    } catch (e) {
+      print("Error adding to recent views: $e");
+    }
+  }
+  Future<void> addToMatches(String swipedUserId) async {
+    try {
+      // Get the current user session to retrieve the userId
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      if (userId == null) {
+        print("Current User ID is null. Cannot add to matches.");
+        return;
+      }
+
+      // Add current user's ID to the swiped user's `matchedBy` array
+      await FirebaseFirestore.instance.collection('users').doc(swipedUserId).update({
+        'matchedBy': FieldValue.arrayUnion([userId]) // Add current user's ID to swiped user's matchedBy
+      });
+
+      print("Added $userId to $swipedUserId's matchedBy list.");
+    } catch (e) {
+      print("Error adding to matchedBy: $e");
+    }
   }
 
   void initializeSwipeItems() {
@@ -88,27 +132,17 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
         SwipeItem(
           content: profile,
           likeAction: () {
-            // Handle like action
             print("Liked ${profile.name}");
+            addToMatches(profile.userID);
           },
           nopeAction: () {
-            // Handle nope action
             print("Passed ${profile.name}");
           },
         ),
       );
     }
     matchEngine = MatchEngine(swipeItems: swipeItems);
-  }
-
-  void updateCurrentIndex(int index) {
-    setState(() {
-      currentIndex = index;
-    });
-  }
-
-  void onSearch(String query) {
-    // Implement search logic if needed
+    setState(() {}); // Update UI with swipe items
   }
 
   @override
@@ -117,136 +151,122 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
     var width = MediaQuery.of(context).size.width;
 
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(toolbarHeight: height/10,
-        automaticallyImplyLeading: false,
-        backgroundColor: kPrimaryColor,
-        title: InkWell(onTap: (){
-          Navigator.push(context, MaterialPageRoute(builder: (context)=>MatchPreferencesScreen()));
-        },
-          child: Container(
-              padding: EdgeInsets.only(left: height/90,right: height/90),
-            height: height / 20,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.white, width: 2),
+        backgroundColor: Colors.white,
+        appBar: AppBar(
+          toolbarHeight: height / 10,
+          automaticallyImplyLeading: false,
+          backgroundColor: kPrimaryColor,
+          title: InkWell(
+            onTap: () {
+              Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (context) => MatchPreferencesScreen()));
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: height / 90),
+              height: height / 20,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.white, width: 2),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.search, color: Colors.white),
+                  SizedBox(width: width / 90),
+                  Text("Search...", style: AppTextstyle.whitesmallmid),
+                ],
+              ),
             ),
-            child: Row(
-              children: [
-                Icon(Icons.search,color: Colors.white,),
-                SizedBox(width: width/90,),
-                Text("Search...",style: AppTextstyle.whitesmallmid,),
-              ],
-            )
           ),
         ),
-      ),
-      body: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Swipe Cards with MatchEngine
-          Expanded(
-            child: SwipeCards(
-              matchEngine: matchEngine,
-              itemBuilder: (BuildContext context, int index) {
-                // Build your profile card using SwipeItem content
-                return _buildProfileCard(height, width, profiles[index]);
-              },
-              onStackFinished: () {
-                resetSwipeItems();
-                // ScaffoldMessenger.of(context).showSnackBar(
-                //   const SnackBar(content: Text("You've reached the end of the stack.")
+        body: isLoading
+            ? Center(child: CircularProgressIndicator())
+            : profiles.isEmpty
+                ? Center(child: Text("No profiles found"))
+                : Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                        Container(height: height/1.8,
+                          child: SwipeCards(
+                            matchEngine: matchEngine,
+                            itemBuilder: (BuildContext context, int index) {
+                              return _buildProfileCard(
+                                  height, width, profiles[index]);
+                            },
+                            onStackFinished: () {
+                              resetProfileStack(); // Reset stack instead of showing end message
+                            },
+                            itemChanged: (SwipeItem item, int index) {
+                              print("Item changed: ${profiles[index].name}");
+                              addToRecentViews(profiles[index].userID);
+                            },
+                            upSwipeAllowed: false,
+                            fillSpace: true,
+                          ),
+                        ),
 
-
-              },
-              itemChanged: (SwipeItem item, int index) {
-                updateCurrentIndex(index); // Update the current profile index
-              },
-              upSwipeAllowed: false, // Disable up swipe
-              fillSpace: true,
-            ),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _buildActionButton(Icons.close, Colors.red, "Pass",
+                                () {
+                              matchEngine.currentItem?.nope();
+                            }),
+                            const SizedBox(width: 40),
+                            _buildActionButton(
+                                Icons.favorite, Colors.purple, "Interested",
+                                () {
+                              matchEngine.currentItem?.like();
+                            }),
+                          ],
+                        )
+                      ]));
+  }
+  Future<void> navigateToUserProfile(dynamic profile) async {
+    // Fetch the uid and check if it exists
+    final userId = profile.userID;
+    if (userId != null) {
+      // Navigate to the user profile screen
+      await Get.toNamed("/user-profile-detail-screen", arguments: userId);
+    } else {
+      print("Error: User ID is null.");
+    }
+  }
+  Widget _buildActionButton(
+      IconData icon, Color color, String label, VoidCallback onPressed) {
+    return Column(
+      children: [
+        ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            shape: const CircleBorder(),
+            backgroundColor: Colors.white,
+            padding:  EdgeInsets.all(5),
+            shadowColor: Colors.transparent,
           ),
-
-          // Pass and Interested Buttons
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // Pass Button
-              Column(
-                children: [
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      shape: const CircleBorder(),
-                      backgroundColor: Colors.white,
-                      padding: const EdgeInsets.all(15),
-                      shadowColor: Colors.transparent,
-                    ),
-                    onPressed: () {
-                      matchEngine.currentItem?.nope();
-                    },
-                    child: CircleAvatar(backgroundColor: Colors.white,radius: 30,
-                      child:  Icon(
-                        Icons.close,
-                        color: Colors.red,
-                        size: 30,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  const Text(
-                    'Pass',
-                    style: TextStyle(color: Colors.red, fontSize: 16),
-                  ),
-                ],
-              ),
-              const SizedBox(width: 40),
-              // Interested Button
-              Column(
-                children: [
-                  ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      shape: const CircleBorder(),
-                      backgroundColor: Colors.white,
-                      padding: const EdgeInsets.all(15),
-                      shadowColor: Colors.transparent,
-                    ),
-                    onPressed: () {
-                      matchEngine.currentItem?.like();
-                    },
-                    child:  CircleAvatar(backgroundColor: Colors.white,radius: 30,
-                      child: Icon(
-                        Icons.favorite,
-                        color: Colors.purple,
-                        size: 30,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 5),
-                  const Text(
-                    'Interested',
-                    style: TextStyle(color: Colors.purple, fontSize: 16),
-                  ),
-                ],
-              ),
-            ],
+          onPressed: onPressed,
+          child: CircleAvatar(
+            backgroundColor: Colors.white,
+            radius: 30,
+            child: Icon(icon, color: color, size: 30),
           ),
-          const SizedBox(height: 20),
-        ],
-      ),
+        ),
+        const SizedBox(height: 5),
+        Text(label, style: TextStyle(color: color, fontSize: 16)),
+      ],
     );
   }
 
-  // Profile Card Widget
   Widget _buildProfileCard(double height, double width, Profile profile) {
     return Center(
       child: Container(
         decoration: BoxDecoration(
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.2), // Adjust shadow color and opacity for a subtle look
-              spreadRadius: 1, // Slight spread to make the shadow soft
-              blurRadius: 20, // Larger blur for soft edges
-              offset: Offset(0, 15), // Shadow positioned below the card
+              color: Colors.black.withOpacity(0.2),
+              spreadRadius: 1,
+              blurRadius: 20,
+              offset: Offset(0, 15),
             ),
           ],
         ),
@@ -254,29 +274,27 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),
-          elevation: 0, // Set elevation to 0 since shadow is added via BoxDecoration
+          elevation: 0,
           child: Stack(
             children: [
-              // Profile Image
               ClipRRect(
-                borderRadius: BorderRadius.circular(20), // Match card border radius
+                borderRadius: BorderRadius.circular(20),
                 child: Image.asset(
-                  profile.image, // Dynamic profile image
+                  profile.image,
                   height: height / 2.0,
                   width: width / 1.2,
-                  fit: BoxFit.cover, // Ensures the image fits the container
+                  fit: BoxFit.cover,
                 ),
               ),
-              // Black gradient overlay
               Positioned.fill(
                 child: Container(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(20), // Match card border radius
+                    borderRadius: BorderRadius.circular(20),
                     gradient: LinearGradient(
                       colors: [
-                        kPrimaryColor.withOpacity(0.008), // Transparent at the top
-                        kPrimaryColor.withOpacity(0.08), // Lighter near the middle
-                        kPrimaryColor.withOpacity(0.5), // Darker at the bottom
+                        kPrimaryColor.withOpacity(0.008),
+                        kPrimaryColor.withOpacity(0.08),
+                        kPrimaryColor.withOpacity(0.5),
                       ],
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
@@ -285,32 +303,62 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                   ),
                 ),
               ),
-              // Match details positioned at the bottom
               Positioned(
                 bottom: 10,
                 left: 10,
                 right: 10,
                 child: Padding(
                   padding: const EdgeInsets.all(8.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      // Name and age
-                      Text(
-                        '${profile.name}, ${profile.age} yrs',
-                        style: AppTextstyle.whitemidlarge, // Custom text style
+                      Expanded(  // Wrap Column in Expanded
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${profile.name}, ${profile.age} yrs',
+                              style: AppTextstyle.whitemidlarge,
+                              maxLines: 1, // Limit name line to prevent overflow
+                              overflow: TextOverflow.ellipsis, // Handle text overflow
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              profile.details,
+                              style: const TextStyle(color: Colors.white, fontSize: 14),
+                              maxLines: 1, // Limit detail lines
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 5),
-                      // Profile details
-                      Text(
-                        profile.details, // Dynamic profile details
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
+                      SizedBox(width: 10), // Add a small gap
+                      InkWell(
+                        onTap: () async {
+                          // Use the currently displayed profile for navigation
+                          final currentProfile = matchEngine.currentItem?.content as Profile?;
+                          if (currentProfile != null) {
+                            await navigateToUserProfile(currentProfile);
+                          } else {
+                            print("Error: No profile selected.");
+                          }
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(vertical: 5, horizontal: 10),
+                          decoration: BoxDecoration(
+                            border: Border.all(color: Colors.white),
+                          ),
+                          child: Center(
+                            child: Text(
+                              "Visit Profile",
+                              style: AppTextstyle.whitesmall,
+                            ),
+                          ),
                         ),
                       ),
                     ],
-                  ),
+                  )
+                  ,
                 ),
               ),
             ],

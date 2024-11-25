@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
-import 'package:inloveandmercy/app/utils/appImages.dart'; // Update this import path as per your project structure
-
 import '../controllers/splash_screen_controller.dart';
+import 'package:video_player/video_player.dart';
 
 class SplashScreenView extends GetView<SplashScreenController> {
   SplashScreenView({super.key});
@@ -16,13 +14,22 @@ class SplashScreenView extends GetView<SplashScreenController> {
     return Scaffold(
       body: Column(
         children: [
-          Container(
-            height: h/2,
-            width: w/1,
-            // color: Colors.red,
-            child:SvgPicture.asset(
-              Appimages.meshgradient,
-            ) ,
+          SizedBox(
+            height: h ,
+            width: w,
+            child: Obx(() {
+              // Safely access the videoPlayerController's value
+              final videoController = controller.videoPlayerController.value;
+
+              if (videoController != null && videoController.value.isInitialized) {
+                return AspectRatio(
+                  aspectRatio: videoController.value.aspectRatio,
+                  child: VideoPlayer(videoController),
+                );
+              } else {
+                return Center(child: CircularProgressIndicator()); // Show loading while initializing
+              }
+            }),
           ),
         ],
       ),

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:inloveandmercy/app/modules/ImmamScreens/Addavailability/imaamAvailabilitySlotScreen.dart';
@@ -11,10 +12,14 @@ import '../../PrivacyPolicy/views/privacy_policy_view.dart';
 import '../../accountSettings/accounSettingsScreen.dart';
 import '../../getStart/views/get_start_view.dart';
 import '../../imammProfileDetailScreen/views/imamm_profile_detail_screen_view.dart';
+// import '../../login.dart';
+import '../../session Management/sessionManagement.dart';
 import '../ProfileCreation/ImmamProfileCreation.dart';
 
 class ImmamProfileScreen extends GetView<ImmamProfileController> {
   @override
+  final FirebaseAuth _auth = FirebaseAuth.instance; // Define _auth here
+
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
@@ -24,14 +29,17 @@ class ImmamProfileScreen extends GetView<ImmamProfileController> {
         backgroundColor: kPrimaryColor,
         automaticallyImplyLeading: false,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            SizedBox(height: h / 30),
-            _buildProfileHeader(h, w),
-            SizedBox(height: h / 40),
-            _buildMenuOptions(h, w),
-          ],
+      body: SingleChildScrollView(
+        child: SafeArea(
+          child: Column(
+            children: [
+              SizedBox(height: h / 30),
+              _buildProfileHeader(h, w),
+              SizedBox(height: h / 40),
+              _buildMenuOptions(h, w),
+              // SizedBox(height: h/10,)
+            ],
+          ),
         ),
       ),
     );
@@ -107,6 +115,7 @@ class ImmamProfileScreen extends GetView<ImmamProfileController> {
             // Handle Edit Profile tap
           }),
           _buildMenuItem(Icons.settings_outlined, "Account Settings", () {
+            // Get.to(LoginScreen());
             Get.to(AccountSettings());
             // Handle Account Settings tap
           }),
@@ -118,8 +127,9 @@ class ImmamProfileScreen extends GetView<ImmamProfileController> {
             Get.to(PrivacyPolicyView());
             // Handle Privacy Policy tap
           }),
-          _buildMenuItem(Icons.logout, "Logout", () {
-            Get.to(GetStartView());
+          _buildMenuItem(Icons.logout, "Logout", () async{
+            // Get.to(GetStartView());
+            _logout();
 
             // Handle Logout tap
           }),
@@ -137,6 +147,23 @@ class ImmamProfileScreen extends GetView<ImmamProfileController> {
       onTap: onTap,
     );
   }
+  Future<void> _logout() async {
+    try {
+      await _auth.signOut();
+      Get.offAllNamed('/get-start'); // Navigate to sign-in screen after logout
+      await SessionManager().clearUserSession();
+
+    } catch (e) {
+      Get.snackbar(
+        'Logout Failed',
+        'An error occurred while logging out. Please try again.',
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
+  }
+
 }
 
 class ImmamProfileController extends GetxController {

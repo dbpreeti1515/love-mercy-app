@@ -1,54 +1,106 @@
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
+import 'package:flutter/material.dart';
+
+import '../../../utils/AppImages.dart';
 
 class ProfileCreationScreenController extends GetxController {
-  //TODO: Implement ProfileCreationScreenController
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  // Store userId and userType from arguments
+  var profileCompletionPercentage = 0.0.obs; // Observable for percentage
+
+  late String userId;
+  late String userType;
+  final ImagePicker _picker = ImagePicker();
+  XFile? _profileImage;
+  String? _profileImageUrl;
+  @override
+  void onInit() {
+    super.onInit();
+    // Retrieve userId and userType from arguments
+    userId = Get.arguments['userId'] ?? '';
+    userType = Get.arguments['userType'] ?? 'user';
+    isLoading.value = true; // Start loading
+    fetchDataAndPopulateFields(); // Fetch data
+    print("User ID: $userId, User Type: $userType"); // Debugging line
+  }
+  var isLoading = true.obs;
+
   var selectedLabel = "".obs;
   var ReligiousselectedLabel = "".obs;
-  var Smokingselected = "".obs;
+  var smokingselected = "".obs;
   var countryOfResidence = ''.obs;
   var countryOfBirth = ''.obs;
   var citizenship = ''.obs;
-
-
-  var selectedMaritalStatus = Rxn<String>();
   var maritalStatus = Rxn<String>();
-  var ethnicity = TextEditingController();
   var numberOfChildren = Rxn<String>();
   var eyeColor = Rxn<String>();
-
   var education = Rxn<String>();
   var occupation = TextEditingController();
   var religiousObservance = Rxn<String>();
-  var dailyPrayers = Rxn<String>();
   var bodyType = Rxn<String>();
-  var smokingStatus = Rxn<String>();
-
   var height = TextEditingController();
   var heightUnit = Rxn<String>();
-  var weight = TextEditingController();
-  var weightUnit = Rxn<String>();
-
-  void religiousselectLabel(String label) {
-    ReligiousselectedLabel.value = label;
-    print("Selected: $label");
-  }
-  void smokingstatus(String label) {
-    Smokingselected.value = label;
-    print("Selected: $label");
-  }
-  var hobbies = TextEditingController();
+  var selectedGender = ''.obs;
+  // var hobbies = TextEditingController();
   var personalSummary = TextEditingController();
   var partnerPreferences = TextEditingController();
-
-  // For Checkboxes
   var isTermsAccepted = false.obs;
   var isWaliAgreementChecked = false.obs;
+  var selectedDate = ''.obs;
+  var hobby = <String>[].obs; // Observable list of emails
+  TextEditingController hobbies = TextEditingController();
+  RxList<String> selectedHobbies = <String>[].obs;
+  RxList<String> filteredHobbies = <String>[].obs;
 
-  // Function to handle submit action
+  // Predefined list of hobbies with icons
+  // Predefined list of hobbies with icons
+  final Map<String, String> allHobbies = {
+    // "Dancing": Icons.,
+    "Drawing": Appimages.drawing,
+    "Gardening": Appimages.gardening,
+    "Reading": Appimages.reading,
+    "Photography": Appimages.photography,
+    "Cooking": Appimages.cooking,
+    "Skin Care": Appimages.skincare,
+    "Yoga": Appimages.yoga,
+    "Traveling": Appimages.travelling,
+    "Shopping": Appimages.shopping,
+    "Board Games": Appimages.boardgame,
+    "Video Games": Appimages.videogame,
+    "Card Game" : Appimages.card,
+    "Long Drive" : Appimages.longdrive,
+    "Music" : Appimages.music,
+    "Trading" : Appimages.trading,
+    "Writing" : Appimages.writting,
+  };
 
+  void filterHobbies(String input) {
+    if (input.isEmpty) {
+      filteredHobbies.clear();
+    } else {
+      filteredHobbies.value = allHobbies.keys
+          .where((hobby) => hobby.toLowerCase().contains(input.toLowerCase()) && !selectedHobbies.contains(hobby))
+          .toList();
+    }
+  }
+
+  void addHobby(String hobby) {
+    if (!selectedHobbies.contains(hobby)) {
+      selectedHobbies.add(hobby);
+      hobbies.clear();
+      filteredHobbies.clear();
+    }
+  }
+
+  void removeHobby(String hobby) {
+    selectedHobbies.remove(hobby);
+  }
+
+  // Dropdown menu items (unchanged)
   final List<DropdownMenuItem<String>> maritalStatusItems = [
     DropdownMenuItem(child: Text("Single"), value: "Single"),
     DropdownMenuItem(child: Text("Married"), value: "Married"),
@@ -69,23 +121,7 @@ class ProfileCreationScreenController extends GetxController {
     DropdownMenuItem(child: Text("Green"), value: "Green"),
     DropdownMenuItem(child: Text("Hazel"), value: "Hazel"),
   ];
-  void selectCountryOfResidence(String selectedCountry) {
-    countryOfResidence.value = selectedCountry; // Updates the country of residence
-  }
 
-  void selectCountryOfBirth(String selectedCountry) {
-    countryOfBirth.value = selectedCountry; // Updates the country of birth
-  }
-
-  void selectCitizenship(String selectedCountry) {
-    citizenship.value = selectedCountry; // Updates the citizenship
-  }
-  final List<DropdownMenuItem<String>> countryItems = [
-    DropdownMenuItem(child: Text("USA"), value: "USA"),
-    DropdownMenuItem(child: Text("Canada"), value: "Canada"),
-    DropdownMenuItem(child: Text("India"), value: "India"),
-    DropdownMenuItem(child: Text("Germany"), value: "Germany"),
-  ];
   final List<DropdownMenuItem<String>> educationItems = [
     DropdownMenuItem(child: Text("High School"), value: "High School"),
     DropdownMenuItem(child: Text("Bachelor's Degree"), value: "Bachelor's Degree"),
@@ -105,69 +141,67 @@ class ProfileCreationScreenController extends GetxController {
     DropdownMenuItem(child: Text("Cm"), value: "Cm"),
   ];
 
-  final List<DropdownMenuItem<String>> weightUnitItems = [
-    DropdownMenuItem(child: Text("Kgs"), value: "Kgs"),
-    DropdownMenuItem(child: Text("Lbs"), value: "Lbs"),
-  ];
-
   final List<DropdownMenuItem<String>> bodyTypeItems = [
     DropdownMenuItem(child: Text("Slim"), value: "Slim"),
     DropdownMenuItem(child: Text("Athletic"), value: "Athletic"),
     DropdownMenuItem(child: Text("Average"), value: "Average"),
     DropdownMenuItem(child: Text("Heavy"), value: "Heavy"),
   ];
-  // Function to print selected value
-  void printSelected(String? value) {
-    print("Selected Value: $value");
-  }
-  void selectMaritalStatus(String? status) {
-    if (status != null) {
-      selectedMaritalStatus.value = status;
-      print("Selected Marital Status: $status"); // Print selected value
-    }
-  }
+
+  // Profile data selection methods (unchanged)
   void selectLabel(String label) {
     selectedLabel.value = label;
-    print("Selected: $label");
+  }
+  void addEmail(String email) {
+    if (email.isNotEmpty && !hobby.contains(email)) {
+      hobby.add(email);
+    }
   }
 
-  // RxString to store the selected gender
-  var selectedGender = ''.obs;
-
-  // Function to select gender
+  // Function to remove email from the list
+  void removeEmail(String email) {
+    hobby.remove(email);
+  }
   void selectGender(String gender) {
     selectedGender.value = gender;
-    print("Selected Gender: $gender");
   }
 
-  // Variable to store the selected date
-  var selectedDate = ''.obs;
+  void selectCountryOfResidence(String selectedCountry) {
+    countryOfResidence.value = selectedCountry;
+  }
 
-  // Function to pick a date and validate age
+  void selectCountryOfBirth(String selectedCountry) {
+    countryOfBirth.value = selectedCountry;
+  }
+
+  void selectCitizenship(String selectedCountry) {
+    citizenship.value = selectedCountry;
+  }
+
+  void religiousselectLabel(String label) {
+    ReligiousselectedLabel.value = label;
+  }
+
+  void smokingstatus(String status) {
+    smokingselected.value = status;
+  }
+
   Future<void> pickDateOfBirth(BuildContext context) async {
     DateTime? pickedDate = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
-      firstDate: DateTime(1900), // Set a reasonable first date
+      firstDate: DateTime(1900),
       lastDate: DateTime.now(),
     );
-
-    if (pickedDate != null) {
-      int age = _calculateAge(pickedDate);
-      if (age >= 18) {
-        selectedDate.value = DateFormat('MM/dd/yyyy').format(pickedDate);
-      } else {
-        // Show a message if the age is less than 18
-        Get.snackbar(
-          "Invalid Age",
-          "You must be 18+ years old.",
-          snackPosition: SnackPosition.BOTTOM,
-        );
-      }
+    if (pickedDate != null && _calculateAge(pickedDate) >= 18) {
+      selectedDate.value = DateFormat('MM/dd/yyyy').format(pickedDate);
+    } else {
+      Get.snackbar("Invalid Age", "You must be 18+ years old.", snackPosition: SnackPosition.BOTTOM,backgroundColor: Colors.red,
+        colorText: Colors.white
+      );
     }
   }
 
-  // Function to calculate age from the selected date
   int _calculateAge(DateTime birthDate) {
     DateTime today = DateTime.now();
     int age = today.year - birthDate.year;
@@ -176,74 +210,130 @@ class ProfileCreationScreenController extends GetxController {
     }
     return age;
   }
+
   bool validateForm() {
-    if (hobbies.text.isEmpty) {
-      Get.snackbar("Error", "Hobbies cannot be empty");
-      return false;
-    }
-    if (personalSummary.text.isEmpty) {
-      Get.snackbar("Error", "Personal Summary cannot be empty");
-      return false;
-    }
-    if (partnerPreferences.text.isEmpty) {
-      Get.snackbar("Error", "Partner Preferences cannot be empty");
-      return false;
-    }
-    if (!isTermsAccepted.value) {
-      Get.snackbar("Error", "You must accept the terms and conditions");
+    if ( personalSummary.text.isEmpty || partnerPreferences.text.isEmpty || selectedLabel.value.isEmpty) {
+      Get.snackbar("Error", "Please complete all required fields",backgroundColor: Colors.red,colorText: Colors.white);
       return false;
     }
     return true;
   }
+  Future<void> fetchDataAndPopulateFields() async {
+    try {
+      final docSnapshot = await _firestore.collection(userType == "imam" ? 'imams' : 'users').doc(userId).get();
+      calculateProfileCompletion(); // Update percentage after fetching data
 
-  // Function to handle submit action
-  void handleSubmit() {
-    if (validateForm()) {
-      // Collect all form data into a list
-      List<String> formData = [
-        "Hobbies: ${hobbies.text}",
-        "Personal Summary: ${personalSummary.text}",
-        "Partner Preferences: ${partnerPreferences.text}",
-        "Marital Status: ${selectedMaritalStatus.value ?? "Not selected"}",
-        "Number of Children: ${numberOfChildren.value ?? "Not selected"}",
-        "Eye Color: ${eyeColor.value ?? "Not selected"}",
-        "Citizenship: ${citizenship.value ?? "Not selected"}",
-        "Country of Birth: ${countryOfBirth.value ?? "Not selected"}",
-        "Country of Residence: ${countryOfResidence.value ?? "Not selected"}",
-        "Education: ${education.value ?? "Not selected"}",
-        "Occupation: ${occupation.text}",
-        "Religious Observance: ${religiousObservance.value ?? "Not selected"}",
-        "Daily Prayers: ${ReligiousselectedLabel.value}",
-        "Body Type: ${bodyType.value ?? "Not selected"}",
-        "Smoking Status: ${Smokingselected.value}",
-        "Height: ${height.text} ${heightUnit.value ?? "Unit not selected"}",
-        "Weight: ${weight.text} ${weightUnit.value ?? "Unit not selected"}",
-        "Terms Accepted: ${isTermsAccepted.value}",
-        "Wali Agreement: ${isWaliAgreementChecked.value}",
-      ];
-
-      // Print form data
-      print("Form Submitted: ");
-      for (var data in formData) {
-        print(data);
+      if (docSnapshot.exists) {
+        final data = docSnapshot.data();
+        if (data != null) {
+          selectedLabel.value = data['selectedLabel'] ?? '';
+          ReligiousselectedLabel.value = data['religiousLevel'] ?? '';
+          smokingselected.value = data['smokingStatus'] ?? '';
+          countryOfResidence.value = data['countryOfResidence'] ?? '';
+          countryOfBirth.value = data['countryOfBirth'] ?? '';
+          citizenship.value = data['citizenship'] ?? '';
+          maritalStatus.value = data['maritalStatus'] ?? 'Single';
+          numberOfChildren.value = data['numberOfChildren'] ?? '';
+          eyeColor.value = data['eyeColor'] ?? '';
+          education.value = data['education'] ?? '';
+          occupation.text = data['occupation'] ?? '';
+          religiousObservance.value = data['religiousObservance'] ?? '';
+          bodyType.value = data['bodyType'] ?? '';
+          height.text = data['height'] ?? '';
+          heightUnit.value = data['heightUnit'] ?? 'Feet';
+          // hobbies.text = data['hobbies'] ?? '';
+          personalSummary.text = data['personalSummary'] ?? '';
+          partnerPreferences.text = data['partnerPreferences'] ?? '';
+          isTermsAccepted.value = data['isTermsAccepted'] ?? false;
+          isWaliAgreementChecked.value = data['isWaliAgreementChecked'] ?? false;
+          selectedGender.value = data['gender'] ?? '';
+          selectedDate.value = data['dateOfBirth'] ?? '';
+          selectedHobbies.value = List<String>.from(data['selectedHobbies'] ?? []);
+        }
       }
-
-      final count = 0.obs;
-      @override
-      void onInit() {
-        super.onInit();
-      }
-
-      @override
-      void onReady() {
-        super.onReady();
-      }
-
-      @override
-      void onClose() {
-        super.onClose();
-      }
-
-      void increment() => count.value++;
+    } catch (e) {
+      Get.snackbar("Error", "Failed to fetch data: $e",backgroundColor: Colors.red,colorText: Colors.white);
+    } finally {
+      isLoading.value = false; // Stop loading after data is fetched
     }
-  }}
+  }
+
+  // Submit form to Firestore using userId
+
+  // New method to calculate profile completion percentage
+  void calculateProfileCompletion() {
+    int totalFields = 16; // Update with the actual number of profile fields
+    int filledFields = 0;
+
+    // Check if each field is filled
+    if (selectedLabel.value.isNotEmpty) filledFields++;
+    if (ReligiousselectedLabel.value.isNotEmpty) filledFields++;
+    if (smokingselected.value.isNotEmpty) filledFields++;
+    if (countryOfResidence.value.isNotEmpty) filledFields++;
+    if (countryOfBirth.value.isNotEmpty) filledFields++;
+    if (citizenship.value.isNotEmpty) filledFields++;
+    if (maritalStatus.value != null) filledFields++;
+    if (numberOfChildren.value != null) filledFields++;
+    if (eyeColor.value != null) filledFields++;
+    if (education.value != null) filledFields++;
+    if (occupation.text.isNotEmpty) filledFields++;
+    if (religiousObservance.value != null) filledFields++;
+    if (bodyType.value != null) filledFields++;
+    if (height.text.isNotEmpty) filledFields++;
+    if (heightUnit.value != null) filledFields++;
+    if (personalSummary.text.isNotEmpty) filledFields++;
+    if (selectedHobbies.isNotEmpty) filledFields++;
+    if (partnerPreferences.text.isNotEmpty) filledFields++;
+
+    // Calculate percentage
+    profileCompletionPercentage.value = (filledFields / totalFields) * 100;
+  }
+
+
+  Future<void> handleSubmit() async {
+    if (validateForm()) {
+      isLoading.value = true; // Start the loading indicator
+      try {
+        Map<String, dynamic> profileData = {
+          "profileFor": selectedLabel.value,
+          "dailyPrayer": ReligiousselectedLabel.value,
+          "smokingStatus": smokingselected.value,
+          "countryOfResidence": countryOfResidence.value,
+          "countryOfBirth": countryOfBirth.value,
+          "citizenship": citizenship.value,
+          "maritalStatus": maritalStatus.value,
+          "numberOfChildren": numberOfChildren.value,
+          "eyeColor": eyeColor.value,
+          "education": education.value,
+          "occupation": occupation.text,
+          "religiousObservance": religiousObservance.value,
+          "bodyType": bodyType.value,
+          "height": height.text,
+          "heightUnit": heightUnit.value,
+          // "hobbies": hobbies.text,
+          "selectedHobbies": selectedHobbies.toList(),
+          "personalSummary": personalSummary.text,
+          "partnerPreferences": partnerPreferences.text,
+          "isTermsAccepted": isTermsAccepted.value,
+          "isWaliAgreementChecked": isWaliAgreementChecked.value,
+          "gender": selectedGender.value,
+          "dateOfBirth": selectedDate.value,
+        };
+
+        // Save profile data to Firestore under the correct user collection
+        await _firestore.collection(userType == "imam" ? 'imams' : 'users').doc(userId).update(profileData);
+        calculateProfileCompletion(); // Update percentage after fetching data
+
+        Get.snackbar("Success", "Profile saved successfully",backgroundColor: Colors.green,colorText: Colors.white);
+        print("Submitted Profile Data: $profileData");
+
+        // Navigate to the next screen after successful submission
+        Get.toNamed("/verify-youridentity-screen");
+      } catch (e) {
+        Get.snackbar("Error", "Failed to save profile: $e",backgroundColor: Colors.red,colorText: Colors.white);
+      }finally {
+        isLoading.value = false; // Stop the loading indicator
+      }
+    }
+  }
+}

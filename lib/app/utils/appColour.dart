@@ -21,6 +21,7 @@ const kgreyDarkColour = Color(0xFF9E9E9E);
 const kgreykColour = Color(0xFF666666);
 const kgreeenColor =  Color(0xFF85C37C);
 const klightpurple = Color(0xFFE86434);
+const kredcolour = Colors.red;
 class AppColor{
   static  Color lightpurple = Color.fromARGB(255, 171, 71, 188);
   static  Color lightgray = Color(0xFF666666);

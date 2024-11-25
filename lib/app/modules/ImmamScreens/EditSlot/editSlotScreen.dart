@@ -194,7 +194,7 @@ class editSlotScreen extends GetView<EditSlotController> {
                         is24HourMode: false,
                         normalTextStyle: AppTextstyle.blackmid,
                         highlightedTextStyle: AppTextstyle.primaryMidsmall,
-                        spacing: 110,
+                        spacing: w/4,
                         itemHeight: 60,
                         isForce2Digits: true,
                         onTimeChange: (time) {

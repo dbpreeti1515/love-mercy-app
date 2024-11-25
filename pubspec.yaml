@@ -52,6 +52,30 @@ dependencies:
   timezone_button_dropdown: any
   table_calendar: any
   flutter_time_picker_spinner: any
+  dropdown_search: any
+  video_player: any
+
+  # Firebase Setup Package
+
+  firebase_storage: any
+  fluttertoast: any
+  random_string: any
+  cloud_firestore: any
+  firebase_core: any
+  firebase_auth: any
+  firebase_messaging: any
+  flutter_local_notifications: any
+
+  # Session management
+  shared_preferences: any
+
+#  skeletonizer: any
+  image_picker: any
+  zego_uikit_prebuilt_video_conference: ^2.9.5
+
+
+#  sound_mode: ^3.0.0
+
 #  zego_uikit_prebuilt_call: ^4.16.2
 
 
@@ -81,6 +105,8 @@ flutter:
   assets:
     #    - assets/icons/
     - assets/images/
+    - assets/hobby/
+    - assets/video/
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware
 

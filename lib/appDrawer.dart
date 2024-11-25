@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -9,6 +10,8 @@ import 'package:inloveandmercy/notificationScreen.dart';
 import 'app/modules/MyScheduled/myScheduleCallScreen.dart';
 import 'app/modules/myMatchesScreen/views/my_matches_screen_view.dart';
 import 'app/modules/mySubcriptionScreen/views/my_subcription_screen_view.dart';
+import 'app/modules/profileCreationScreen/views/profile_creation_screen_view.dart';
+import 'app/modules/session Management/sessionManagement.dart';
 
 class CustomDrawer extends StatefulWidget {
   @override
@@ -16,6 +19,8 @@ class CustomDrawer extends StatefulWidget {
 }
 
 class _CustomDrawerState extends State<CustomDrawer> {
+  final FirebaseAuth _auth = FirebaseAuth.instance; // Define _auth here
+
   @override
   Widget build(BuildContext context) {
     final h = MediaQuery.of(context).size.height;
@@ -52,7 +57,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => MyMatchesScreenView(viewType: 'new_matches'), // For new matches
+                        builder: (context) => MyMatchesScreenView(), // For new matches
                       ),
                     );
                   },
@@ -98,7 +103,8 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   icon: SvgPicture.asset(Appimages.editprofile, height: 24),
                   text: 'Edit Profile',
                   onTap: () {
-                    Get.toNamed('/profile-creation-screen');
+                    Get.to(ProfileCreationScreenView());
+                    // Get.toNamed('/profile-creation-screen');
                   },
                 ),
                 _buildDrawerItem(
@@ -135,8 +141,9 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   context,
                   icon: SvgPicture.asset(Appimages.logout, height: 24),
                   text: 'Logout',
-                  onTap: () {
-                    Get.toNamed('/usersigninscreen');
+                  onTap: () async{
+                    await _logout();
+                    // Get.toNamed('/usersigninscreen');
                   },
                 ),
               ],
@@ -162,5 +169,22 @@ class _CustomDrawerState extends State<CustomDrawer> {
       contentPadding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0), // Adjust padding for better alignment
       onTap: onTap,
     );
+  }
+  // Function to log out the user
+  Future<void> _logout() async {
+    try {
+      await _auth.signOut();
+      Get.offAllNamed('/get-start'); // Navigate to sign-in screen after logout
+      await SessionManager().clearUserSession();
+
+    } catch (e) {
+      Get.snackbar(
+        'Logout Failed',
+        'An error occurred while logging out. Please try again.',
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    }
   }
 }

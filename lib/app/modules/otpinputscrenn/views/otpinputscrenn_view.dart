@@ -1,29 +1,43 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import '../../../data/authFirebase.dart';
 import '../../../utils/AppWidgets.dart';
-import '../controllers/otpinputscrenn_controller.dart';
-import 'package:inloveandmercy/app/utils/appColour.dart'; // Make sure kPrimaryColor is imported here
+import '../../ImmamScreens/ProfileCreation/ImmamProfileCreation.dart';
+import 'package:inloveandmercy/app/utils/appColour.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
+import '../../session Management/sessionManagement.dart';
+import '../controllers/otpinputscrenn_controller.dart';
 
 class OtpinputscrennView extends GetView<OtpinputscrennController> {
   OtpinputscrennView({super.key});
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>(); // Form key
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final SignupService _signupService = SignupService();
 
   @override
   Widget build(BuildContext context) {
-    final OtpinputscrennController controller = Get.put(OtpinputscrennController()); // Initialize controller
-
+    final OtpinputscrennController controller = Get.put(OtpinputscrennController());
     final double h = MediaQuery.of(context).size.height;
     final double w = MediaQuery.of(context).size.width;
+
+    final String name = Get.arguments?['name'] ?? '';
+    final String email = Get.arguments?['email'] ?? '';
+    final String contactNumber = Get.arguments?['contactNumber'] ?? '';
+    final String password = Get.arguments?['password'] ?? '';
+    final String userType = Get.arguments?['userType'] ?? '';
+    final String verificationId = Get.arguments?['verificationId'] ?? '';
+    final SessionManager sessionManager = SessionManager();
+
+    print("Received Arguments - Name: $name, Email: $email, Contact: $contactNumber, UserType: $userType, Verification ID : $verificationId");
 
     return Scaffold(
       body: Stack(
         children: [
+          // Main content
           Positioned.fill(
             child: Image.asset(
-              Appimages.background, // Replace with your background image path
-              fit: BoxFit.cover, // Makes sure the image covers the entire screen
+              Appimages.background,
+              fit: BoxFit.cover,
             ),
           ),
           Positioned(
@@ -37,40 +51,33 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
             ),
           ),
           Form(
-            key: _formKey, // Assign the form key
+            key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SizedBox(height: h / 8),
-                // Logo
                 Image.asset(
                   Appimages.meshgradient,
                   height: h * 0.25,
                 ),
-                // Title
                 Expanded(
                   child: SingleChildScrollView(
                     child: Padding(
                       padding: const EdgeInsets.all(10.0),
                       child: Column(
                         children: [
-                          Text(
-                            'Enter Your Code',
-                            style: AppTextstyle.primaryMid
-                          ),
+                          Text('Enter Your Code', style: AppTextstyle.primaryMid),
                           SizedBox(height: 10),
-                          // Subtitle
                           Text(
-                            'Enter the 4-digit code sent to your phone number to reset your password.',
+                            'Enter the 6-digit code sent to your phone number to verify your account.',
                             style: TextStyle(fontSize: 16, color: Colors.grey),
                             textAlign: TextAlign.center,
                           ),
                           SizedBox(height: 30),
-                          // OTP Input Fields
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                             children: List.generate(
-                              4,
+                              6,
                                   (index) => SizedBox(
                                 width: 50,
                                 child: TextField(
@@ -80,51 +87,36 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
                                   maxLength: 1,
                                   style: TextStyle(
                                     fontSize: 24,
-                                    color: kPrimaryColor, // Text color
+                                    color: kPrimaryColor,
                                   ),
                                   decoration: InputDecoration(
                                     border: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kPrimaryColor), // Border color
+                                      borderSide: BorderSide(color: kPrimaryColor),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    enabledBorder: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kPrimaryColor), // Border when not focused
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderSide: BorderSide(color: kPrimaryColor, width: 2.0), // Border when focused
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    counterText: '', // Hide character count
+                                    counterText: '',
                                   ),
                                   onChanged: (value) {
-                                    if (value.length == 1 && index < 3) {
-                                      FocusScope.of(context).nextFocus(); // Move to next field
+                                    if (value.length == 1 && index < 5) {
+                                      FocusScope.of(context).nextFocus();
                                     } else if (value.isEmpty && index > 0) {
-                                      FocusScope.of(context).previousFocus(); // Move to previous field
+                                      FocusScope.of(context).previousFocus();
                                     }
-                                    controller.setOtpValue(index, value); // Save input in controller
                                   },
                                 ),
                               ),
                             ),
                           ),
                           SizedBox(height: h / 60),
-                          Text(
-                            'Didnt receive the code?',
-                            style: TextStyle(color: kgreyTextColor), // Button text color
-                          ),
-
-                          // Resend Code and Timer
                           Obx(() {
                             return controller.resendCodeTime.value == 0
                                 ? TextButton(
                               onPressed: () {
-                                controller.restartTimer(); // Restart timer on button press
+                                controller.restartTimer();
                               },
                               child: Text(
                                 'Resend Code',
-                                style: TextStyle(color: kPrimaryColor), // Button text color
+                                style: TextStyle(color: kPrimaryColor),
                               ),
                             )
                                 : Text(
@@ -133,19 +125,69 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
                             );
                           }),
                           SizedBox(height: h / 60),
-                          // Submit Button
                           AppButtonlarge(
                             text: "Verify",
-                            onPress: () {
-                              if (_formKey.currentState!.validate()) {
-                                // Collect OTP inputs
-                                String otp = controller.otpControllers.map((controller) => controller.text).join();
-                                controller.verifyOtp(otp); // Use the controller to verify OTP
-                                Get.toNamed('/reset-password-screen');
+                            onPress: () async {
+                              controller.isLoading.value = true; // Show loading overlay
+                              String otp = controller.otpControllers.map((c) => c.text).join();
+                              print("Entered OTP: $otp");
 
-                                // /reset-password-screen
+                              if (otp.length == 6) {
+                                try {
+                                  String? userId = await _signupService.verifyOTPAndCreateUser(
+                                    otp: otp,
+                                    name: name,
+                                    email: email,
+                                    contactNumber: contactNumber,
+                                    password: password,
+                                    userType: userType,
+                                    verificationId: verificationId,
+                                  );
+
+                                  if (userId != null) {
+                                    print("Verification successful, User ID: $userId, User Type = $userType");
+                                    await sessionManager.saveUserSession(userId, userType);
+
+                                    if (userType.toLowerCase() == "imam") {
+                                      Get.to(
+                                            () => ImmamProfileCreationScreen(),
+                                        arguments: {'userId': userId, 'userType': userType},
+                                      );
+                                    } else {
+                                      Get.toNamed(
+                                        '/profile-creation-screen',
+                                        arguments: {'userId': userId, 'userType': userType},
+                                      );
+                                    }
+                                  } else {
+                                    Get.snackbar(
+                                      'Verification Failed',
+                                      'Invalid OTP or user creation failed.',
+                                      backgroundColor: Colors.red,
+                                      colorText: Colors.white,
+                                      snackPosition: SnackPosition.BOTTOM,
+                                    );
+                                  }
+                                } catch (e) {
+                                  Get.snackbar(
+                                    'Verification Failed',
+                                    'Invalid OTP. Please try again.',
+                                    backgroundColor: Colors.red,
+                                    colorText: Colors.white,
+                                    snackPosition: SnackPosition.BOTTOM,
+                                  );
+                                } finally {
+                                  controller.isLoading.value = false; // Hide loading overlay
+                                }
                               } else {
-                                print("Please enter the OTP correctly.");
+                                Get.snackbar(
+                                  'Invalid OTP',
+                                  'Please enter a valid 6-digit OTP.',
+                                  backgroundColor: Colors.red,
+                                  colorText: Colors.white,
+                                  snackPosition: SnackPosition.BOTTOM,
+                                );
+                                controller.isLoading.value = false;
                               }
                             },
                             style: AppTextstyle.whitemid,
@@ -158,6 +200,20 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
               ],
             ),
           ),
+          // Loading overlay
+          Obx(() {
+            return controller.isLoading.value
+                ? Container(
+              color: Colors.black.withOpacity(0.5), // Slightly dark background
+              child: Center(
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(kPrimaryColor),
+                  strokeWidth: 6,
+                ),
+              ),
+            )
+                : SizedBox.shrink();
+          }),
         ],
       ),
     );

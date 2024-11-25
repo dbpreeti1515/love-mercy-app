@@ -1,147 +1,127 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-
 import 'package:get/get.dart';
-import 'package:inloveandmercy/app/modules/ImmamScreens/ProfileCreation/ImmamProfileCreation.dart';
-import 'package:inloveandmercy/app/modules/forgotpassword/views/forgotpassword_view.dart';
-import 'package:inloveandmercy/app/utils/AppColour.dart';
-
+import 'package:inloveandmercy/app/modules/ImmamScreens/navBar/ImmamNavBar/NavBaar.dart';
+import 'package:inloveandmercy/app/utils/appImages.dart';
+import 'package:inloveandmercy/app/utils/appStyle.dart';
+import '../../../../navbar.dart';
 import '../../../utils/AppWidgets.dart';
-import '../../../utils/appImages.dart';
-import '../../../utils/appStyle.dart';
-import '../../../utils/applanguage.dart';
-import '../../PrivacyPolicy/views/privacy_policy_view.dart';
-import '../../otpinputscrenn/views/otpinputscrenn_view.dart';
-import '../../profileCreationScreen/views/profile_creation_screen_view.dart';
+import '../../session Management/sessionManagement.dart';
 import '../controllers/usersigninscreen_controller.dart';
 
 class UsersigninscreenView extends GetView<UsersigninscreenController> {
-  final GlobalKey<FormState> _formKey = GlobalKey<FormState>(); // Form key
-  final TextEditingController emailController = TextEditingController(); // email controller
-  final TextEditingController passwordController = TextEditingController(); // password controller
-  final String userType = (Get.arguments != null && Get.arguments['userType'] != null)
-      ? Get.arguments['userType']
-      : 'User'; // Default to 'User' if null
+  final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final SessionManager sessionManager = SessionManager();
+  final String userType = Get.arguments?['userType'] ?? 'User';
+  final RxBool isLoading = false.obs;
 
   UsersigninscreenView({super.key});
+
   @override
   Widget build(BuildContext context) {
     final double h = MediaQuery.of(context).size.height;
     final double w = MediaQuery.of(context).size.width;
+
     return Scaffold(
-
       body: Stack(
-
         children: [
           Positioned.fill(
             child: Image.asset(
-              Appimages.background, // Replace with your background image path
-              fit: BoxFit.cover, // Makes sure the image covers the entire screen
+              Appimages.background,
+              fit: BoxFit.cover,
             ),
           ),
-          Positioned(top: h/20, left: w/50,
-              child: IconButton(
-            onPressed: () {
-              Get.back();
-            },
-            icon: Icon(Icons.arrow_back_ios,color: Colors.white,),
-          )),
+          Positioned(
+            top: h / 20,
+            left: w / 50,
+            child: IconButton(
+              onPressed: () => Get.back(),
+              icon: Icon(Icons.arrow_back_ios, color: Colors.white),
+            ),
+          ),
           Form(
-            key: _formKey, // Assign the form key
+            key: _formKey,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 SizedBox(height: h / 20),
-                // Logo
-                Image.asset(
-                  Appimages.meshgradient,
-                  height: h * 0.25,
-                ),
-                // Title
+                Image.asset(Appimages.meshgradient, height: h * 0.25),
                 Expanded(
                   child: SingleChildScrollView(
                     child: Padding(
                       padding: const EdgeInsets.all(10.0),
                       child: Column(
                         children: [
-                          Text(
-                            'Sign In',
-                            style: AppTextstyle.primaryMid
-                          ),
+                          Text('Sign In', style: AppTextstyle.primaryMid),
                           SizedBox(height: 10),
-                          // Subtitle
-                          Text(
-                            'Hello there! Login to continue',
-                            style: TextStyle(fontSize: 16, color: Colors.grey),
-                            textAlign: TextAlign.center,
-                          ),
+                          Text('Hello there! Login to continue',
+                              style: TextStyle(fontSize: 16, color: Colors.grey),
+                              textAlign: TextAlign.center),
                           SizedBox(height: 30),
-                          // Name Field
-
-
-                          // Email Field
                           CustomTextField(
                             hintText: 'Email Address / Contact Number',
                             icon: Icons.email,
                             controller: emailController,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your email address';
-                              }
-                              if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) {
-                                return 'Please enter a valid email address';
-                              }
-                              return null;
-                            },
+                            validator: (value) =>
+                            value == null || value.isEmpty ? 'Please enter your email address' : null,
                           ),
-                          // Contact Number Field
-
-                          SizedBox(height: h/40),
-                          // Password Field
+                          SizedBox(height: h / 40),
                           CustomTextField(
                             hintText: 'Password',
                             icon: Icons.lock,
                             obscureText: true,
                             controller: passwordController,
-                            validator: (value) {
-                              if (value == null || value.isEmpty) {
-                                return 'Please enter your password';
-                              }
-
-                              return null;
-                            },
+                            validator: (value) =>
+                            value == null || value.isEmpty ? 'Please enter your password' : null,
                           ),
-                          SizedBox(height: h/90),
-                          // Forgot Password
+                          SizedBox(height: h / 90),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
                               GestureDetector(
-                                onTap: () {
-                                  Get.toNamed('/forgotpassword');
-                                  // Get.to(() => OtpinputscrennView());
-                                },
-                                child: Text(
-                                  'Forgot Password?',
-                                  style: AppTextstyle.blacksmall
-                                ),
+                                onTap: () => Get.toNamed('/forgotpassword'),
+                                child: Text('Forgot Password?', style: AppTextstyle.blacksmall),
                               ),
                             ],
                           ),
-                          SizedBox(height: h/50),
-                          // Sign In Button
+                          SizedBox(height: h / 50),
                           AppButtonlarge(
-                            text: AppLanguage.signinbuttion[AppLanguage.language],
-                            onPress: () {
+                            text: 'Sign In',
+                            onPress: () async {
                               if (_formKey.currentState!.validate()) {
-                                // Form is valid, proceed with navigation
-                                print("Form is valid, proceed with signin.");
-                                if (userType == 'Imam') {
-                                  Get.to(ImmamProfileCreationScreen());
-                                } else if (userType == 'User') {
-                                  Get.to(ProfileCreationScreenView());
+                                isLoading.value = true;
+                                try {
+                                  User? user = await controller.signInUser(
+                                    emailController.text,
+                                    passwordController.text,
+                                    userType
+                                  );
+
+                                  if (user != null) {
+                                    await sessionManager.saveUserSession(user.uid, userType);
+                                    if (userType == 'Imam') {
+                                      Get.off(() => ImmamNavigationBar(), arguments: {
+                                        'userId': user.uid,
+                                        'userType': userType,
+                                      });
+                                    } else {
+                                      Get.off(() => CustomNavigationBar(), arguments: {
+                                        'userId': user.uid,
+                                        'userType': userType,
+                                      });
+                                    }
+                                  } else {
+                                    print("Sign-in failed: User is null.");
+                                  }
+                                } catch (error) {
+                                  print("Error during sign-in: $error");
+                                  Get.snackbar('Sign In Failed', 'Invalid email or password');
+                                } finally {
+                                  isLoading.value = false;
                                 }
-                              } else {
-                                print("Form validation failed.");
                               }
                             },
                             style: AppTextstyle.whitemid,
@@ -150,14 +130,10 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text("New Here? ",
-                                  style: AppTextstyle.blackmid),
+                              Text("New Here? ", style: AppTextstyle.blackmid),
                               GestureDetector(
-                                onTap: () {
-                                  Get.toNamed('/user-signup-screen',arguments: {'userType': userType});
-                                },
-                                child: Text("Sign Up",
-                                    style: AppTextstyle.primarysmall),
+                                onTap: () => Get.toNamed('/user-signup-screen', arguments: {'userType': userType}),
+                                child: Text("Sign Up", style: AppTextstyle.primarysmall),
                               ),
                             ],
                           ),
@@ -169,8 +145,19 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
               ],
             ),
           ),
+          // Full-screen loading overlay
+          Obx(() {
+            return isLoading.value
+                ? Container(
+              color: Colors.black.withOpacity(0.5),
+              child: const Center(
+                child: CircularProgressIndicator(),
+              ),
+            )
+                : const SizedBox.shrink();
+          }),
         ],
-      )
+      ),
     );
   }
 }

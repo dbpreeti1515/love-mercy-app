@@ -85,10 +85,18 @@ class VideoCallView extends GetView<videoCallController> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                _buildCallControlButton(Icons.volume_up, Colors.white),
-                _buildCallControlButton(Icons.mic_off, Colors.grey),
-                _buildCallControlButton(Icons.videocam_off, Colors.grey),
-                _buildCallControlButton(Icons.call_end, Colors.red),
+                _buildCallControlButton(Icons.volume_up, Colors.white,() {
+
+                },),
+                _buildCallControlButton(Icons.mic_off, Colors.grey,() {
+
+                },),
+                _buildCallControlButton(Icons.videocam_off, Colors.grey,() {
+
+                },),
+                _buildCallControlButton(Icons.call_end, Colors.red,() {
+                  Get.back();
+                },),
               ],
             ),
           ),
@@ -98,14 +106,16 @@ class VideoCallView extends GetView<videoCallController> {
   }
 
   // Widget for call control buttons
-  Widget _buildCallControlButton(IconData icon, Color color) {
-    return CircleAvatar(
-      radius: 30,
-      backgroundColor: Colors.black.withOpacity(0.8), // Semi-transparent background
-      child: Icon(icon, color: color, size: 30),
+  Widget _buildCallControlButton(IconData icon, Color color, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap, // Trigger the provided callback function when tapped
+      child: CircleAvatar(
+        radius: 30,
+        backgroundColor: Colors.black.withOpacity(0.8), // Semi-transparent background
+        child: Icon(icon, color: color, size: 30),
+      ),
     );
   }
-
   // Widget for participant thumbnail (small video views)
   Widget _buildParticipantThumbnail(String imageUrl, bool isMuted) {
     return Padding(

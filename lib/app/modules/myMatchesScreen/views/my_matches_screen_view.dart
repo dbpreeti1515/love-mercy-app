@@ -3,30 +3,31 @@ import 'package:get/get.dart';
 import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import '../../../data/Model/Profiles.dart';
 import '../controllers/my_matches_screen_controller.dart';
 
 class MyMatchesScreenView extends StatelessWidget {
-  final String viewType; // Pass this to differentiate between "Recent Views" or "New Matches"
 
-  const MyMatchesScreenView({Key? key, required this.viewType}) : super(key: key);
+  const MyMatchesScreenView({Key? key, }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    // Initialize the controller using Get.put
     final controller = Get.put(MyMatchesScreenController());
+    controller.fetchMatches();
+    // Fetch profiles based on user ID when screen is built
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //
+    // });
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
 
-    // Dynamically update the app bar title based on the view type
-    String appBarTitle = viewType == 'recent' ? 'Recent Views' : 'My Matches';
-
     return Scaffold(
       appBar: AppBar(
         backgroundColor: kPrimaryColor,
-        title: Text(
-          appBarTitle,
-          style: const TextStyle(
+        title: const Text(
+          'My Matches',
+          style: TextStyle(
             color: Colors.white,
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -40,43 +41,52 @@ class MyMatchesScreenView extends StatelessWidget {
           },
         ),
       ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: width * 0.05, vertical: height * 0.02),
-        child: GridView.builder(
-          itemCount: controller.matches.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2, // Display 2 columns
-            mainAxisSpacing: 20,
-            crossAxisSpacing: 20,
-            childAspectRatio: 0.7,
+      body: Obx(() {
+        if (controller.isLoading.value) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: width * 0.05, vertical: height * 0.02),
+          child: GridView.builder(
+            itemCount: controller.matches.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2, // Display 2 columns
+              mainAxisSpacing: 20,
+              crossAxisSpacing: 20,
+              childAspectRatio: 0.7,
+            ),
+            itemBuilder: (BuildContext context, int index) {
+              final profile = controller.matches[index];
+              return _buildProfileCard(profile);
+            },
           ),
-          itemBuilder: (BuildContext context, int index) {
-            final match = controller.matches[index];
-            return _buildMatchCard(match);
-          },
-        ),
-      ),
+        );
+      }),
     );
   }
 
-  // Widget to build each match card with image, gradient overlay, and text
-  Widget _buildMatchCard(Match match) {
-    return InkWell(onTap: (){
-      Get.toNamed("/user-profile-detail-screen");
-    },
+  // Widget to build each profile card with image, gradient overlay, and text
+  Widget _buildProfileCard(Profile profile) {
+    String profileImage = profile.gender.toLowerCase() == 'male'
+        ? Appimages.maleBadge // Use male badge image path
+        : Appimages.FemaleBadge; // Use female badge image path
+
+    return InkWell(
+      onTap: () {
+        Get.toNamed("/user-profile-detail-screen", arguments: profile.userID);
+      },
       child: Stack(
         children: [
-          // Match image with rounded corners
           ClipRRect(
             borderRadius: BorderRadius.circular(12),
             child: Image.asset(
-              Appimages.FemaleBadge, // Replace with your actual image path
-              height: double.infinity, // Make the image fill the card
+              profileImage,
+              height: double.infinity,
               width: double.infinity,
               fit: BoxFit.cover,
             ),
           ),
-          // Gradient overlay
           Positioned.fill(
             child: Container(
               decoration: BoxDecoration(
@@ -89,7 +99,6 @@ class MyMatchesScreenView extends StatelessWidget {
               ),
             ),
           ),
-          // Match details text positioned at the bottom
           Positioned(
             bottom: 10,
             left: 10,
@@ -98,12 +107,12 @@ class MyMatchesScreenView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  '${match.name}, ${match.age} yrs',
+                  '${profile.name}, ${profile.age} yrs',
                   style: AppTextstyle.whiteverysmall,
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  '${match.height}, ${match.city}, ${match.state}',
+                  profile.details,
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 12,
@@ -111,7 +120,7 @@ class MyMatchesScreenView extends StatelessWidget {
                 ),
                 const SizedBox(height: 5),
                 Text(
-                  match.country,
+                  profile.countryOfResidence,
                   style: const TextStyle(
                     color: Colors.white70,
                     fontSize: 14,

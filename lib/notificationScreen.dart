@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 
@@ -16,100 +17,102 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: kPrimaryColor,
         elevation: 1,
         centerTitle: true,
         title: Text(
           'Notifications',
-          style:AppTextstyle.blackmid,
+          style:AppTextstyle.whitemid,
         ),
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.black),
+          icon: Icon(Icons.arrow_back_ios, color: Colors.white),
           onPressed: () {
             Navigator.pop(context);
           },
         ),
       ),
-      body: Column(
-        children: [
-          SizedBox(height: h/30,),
-          ListView(shrinkWrap: true,
-            padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: h * 0.02),
-            children: [
-              _buildNotificationCardWithActions(
-                context,
-                richTitle: RichText(
-                  text: TextSpan(
-                    text: 'Fatima Rehman ',
-                    style: AppTextstyle.blackmid,
-                    children: [
-                      TextSpan(
-                        text: 'has accepted your call request on ',
-                        style: AppTextstyle.black17normal
-                      ),
-                      TextSpan(
-                        text: '2 July 2024 at 10:00 AM EST',
-                        style:  AppTextstyle.blackmid,
-                      ),
-                    ],
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            SizedBox(height: h/30,),
+            ListView(shrinkWrap: true,
+              padding: EdgeInsets.symmetric(horizontal: w * 0.05, vertical: h * 0.02),
+              children: [
+                _buildNotificationCardWithActions(
+                  context,
+                  richTitle: RichText(
+                    text: TextSpan(
+                      text: 'Fatima Rehman ',
+                      style: AppTextstyle.blackmid,
+                      children: [
+                        TextSpan(
+                          text: 'has accepted your call request on ',
+                          style: AppTextstyle.black17normal
+                        ),
+                        TextSpan(
+                          text: '2 July 2024 at 10:00 AM EST',
+                          style:  AppTextstyle.blackmid,
+                        ),
+                      ],
+                    ),
                   ),
+                  time: 'Today, 08:00am',
+                  actions: ['Reschedule', 'Cancel'],
+        
+                  actionIcons: [Icons.schedule_outlined, Icons.cancel],
                 ),
-                time: 'Today, 08:00am',
-                actions: ['Reschedule', 'Cancel'],
-
-                actionIcons: [Icons.schedule_outlined, Icons.cancel],
-              ),
-              SizedBox(height: h /40),
-              _buildNotificationCardWithActions(
-                context,
-                richTitle: RichText(
-                  text: TextSpan(
-                    text: 'You have a call request from ',
-                    style: AppTextstyle.black17normal,
-                    children: [
-                      TextSpan(
-                        text: 'Aisha Malik ',
-                        style: AppTextstyle.blackmid,
-                      ),
-                      TextSpan(
-                        text: 'on ',
-                        style:  AppTextstyle.black17normal,
-                      ),
-                      TextSpan(
-                        text: '1 July 2024 at 03:00 PM EST',
-                        style:  AppTextstyle.blackmid)
-                    ],
+                SizedBox(height: h /40),
+                _buildNotificationCardWithActions(
+                  context,
+                  richTitle: RichText(
+                    text: TextSpan(
+                      text: 'You have a call request from ',
+                      style: AppTextstyle.black17normal,
+                      children: [
+                        TextSpan(
+                          text: 'Aisha Malik ',
+                          style: AppTextstyle.blackmid,
+                        ),
+                        TextSpan(
+                          text: 'on ',
+                          style:  AppTextstyle.black17normal,
+                        ),
+                        TextSpan(
+                          text: '1 July 2024 at 03:00 PM EST',
+                          style:  AppTextstyle.blackmid)
+                      ],
+                    ),
                   ),
+                  time: 'Yesterday, 11:00am',
+                  actions: ['Accept', 'Reschedule', 'Decline'],
+                  actionIcons: [Icons.check_circle, Icons.schedule, Icons.cancel],
                 ),
-                time: 'Yesterday, 11:00am',
-                actions: ['Accept', 'Reschedule', 'Decline'],
-                actionIcons: [Icons.check_circle, Icons.schedule, Icons.cancel],
-              ),
-              SizedBox(height: h /40),
-              _buildTextNotificationCard(
-                context,
-                title: 'Zainab Ahmed responded on your interest:',
-                message: '“JAK for your interest. Unfortunately, I don\'t feel we are a match. May Allah guide you to your best partner, Insha’Allah.”',
-                time: 'Yesterday, 11:00am',
-                imagePath: Appimages.heartFrame, // Pass the file path string, not the SvgPicture widget
-              ),
-              SizedBox(height: h /40),
-              _buildSimpleNotificationCard(
-                context,
-                title: 'You updated your profile picture',
-                time: 'Yesterday, 11:00am',
-                icon: Icons.person_outline,
-              ),
-              SizedBox(height: h /40),
-              _buildSimpleNotificationCard(
-                context,
-                title: 'You updated your password',
-                time: '02 June 2024, 11:30am',
-                icon: Icons.lock_outline_rounded,
-              ),
-            ],
-          ),
-        ],
+                SizedBox(height: h /40),
+                _buildTextNotificationCard(
+                  context,
+                  title: 'Zainab Ahmed responded on your interest:',
+                  message: '“JAK for your interest. Unfortunately, I don\'t feel we are a match. May Allah guide you to your best partner, Insha’Allah.”',
+                  time: 'Yesterday, 11:00am',
+                  imagePath: Appimages.heartFrame, // Pass the file path string, not the SvgPicture widget
+                ),
+                SizedBox(height: h /40),
+                _buildSimpleNotificationCard(
+                  context,
+                  title: 'You updated your profile picture',
+                  time: 'Yesterday, 11:00am',
+                  icon: Icons.person_outline,
+                ),
+                SizedBox(height: h /40),
+                _buildSimpleNotificationCard(
+                  context,
+                  title: 'You updated your password',
+                  time: '02 June 2024, 11:30am',
+                  icon: Icons.lock_outline_rounded,
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

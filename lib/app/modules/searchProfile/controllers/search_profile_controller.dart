@@ -1,19 +1,8 @@
 import 'package:get/get.dart';
 import 'package:swipe_cards/swipe_cards.dart';
 
-class Profile {
-  String name;
-  int age;
-  String details;
-  String image;
+import '../../../data/Model/Profiles.dart';
 
-  Profile({
-    required this.name,
-    required this.age,
-    required this.details,
-    required this.image,
-  });
-}
 
 class SearchProfileController extends GetxController {
   late MatchEngine matchEngine;
@@ -24,27 +13,27 @@ class SearchProfileController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    loadProfiles(); // Load profiles
+    // loadProfiles(); // Load profiles
     initializeSwipeItems(); // Initialize swipe cards
   }
 
-  void loadProfiles() {
-    profiles.addAll([
-      Profile(
-        name: "Fatima Rahman",
-        age: 24,
-        details: "5'2\", Sayed, Islamabad, Pakistan",
-        image: "assets/female1.jpg", // Replace with actual image path
-      ),
-      Profile(
-        name: "Ayesha Malik",
-        age: 25,
-        details: "5'5\", Sheikh, Peshawar, Pakistan",
-        image: "assets/female2.jpg", // Replace with actual image path
-      ),
-      // Add more profiles
-    ]);
-  }
+  // void loadProfiles() {
+  //   profiles.addAll([
+  //     Profile(
+  //       name: "Fatima Rahman",
+  //       age: 24,
+  //       details: "5'2\", Sayed, Islamabad, Pakistan",
+  //       image: "assets/female1.jpg", // Replace with actual image path
+  //     ),
+  //     Profile(
+  //       name: "Ayesha Malik",
+  //       age: 25,
+  //       details: "5'5\", Sheikh, Peshawar, Pakistan",
+  //       image: "assets/female2.jpg", // Replace with actual image path
+  //     ),
+  //     // Add more profiles
+  //   ]);
+  // }
 
   void initializeSwipeItems() {
     swipeItems.clear();

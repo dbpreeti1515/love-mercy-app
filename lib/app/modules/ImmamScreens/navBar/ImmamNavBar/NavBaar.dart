@@ -56,7 +56,8 @@ class _ImmamNavigationBarState extends State<ImmamNavigationBar> {
   final List<Widget> _screens = [
     ImmamHomeScreen(),
     ImammNotificationScreen(),
-    ImmamMeetings(),
+    AllChatScreenView(),
+    // ImmamMeetings(),
     ImmamProfileScreen(),
   ];
 

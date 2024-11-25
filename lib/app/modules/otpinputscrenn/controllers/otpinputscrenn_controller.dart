@@ -4,7 +4,8 @@ import 'package:get/get.dart';
 
 class OtpinputscrennController extends GetxController {
   // List of TextEditingControllers for OTP input
-  List<TextEditingController> otpControllers = List.generate(4, (_) => TextEditingController());
+  List<TextEditingController> otpControllers = List.generate(6, (_) => TextEditingController());
+  var isLoading = false.obs; // Loading indicator
 
   // Timer-related variables
   final resendCodeTime = 30.obs; // Countdown time (in seconds)

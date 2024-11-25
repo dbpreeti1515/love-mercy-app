@@ -67,7 +67,7 @@ part 'app_routes.dart';
 class AppPages {
   AppPages._();
 
-  static const INITIAL = Routes.GET_START;
+  static const INITIAL = Routes.SPLASH_SCREEN;
 
   static final routes = [
     GetPage(
@@ -200,13 +200,13 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.ALL_IMAM_SCREEN,
-      page: () => const AllImamScreenView(),
+      page: () =>  AllImamScreenView(),
       binding: AllImamScreenBinding(),
     ),
     GetPage(
       name: _Paths.MY_MATCHES_SCREEN,
       page: () => MyMatchesScreenView(
-        viewType: 'new_matches',
+
       ),
       binding: MyMatchesScreenBinding(),
     ),
@@ -217,7 +217,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.IMAMM_PROFILE_DETAIL_SCREEN,
-      page: () => const ImammProfileDetailScreenView(),
+      page: () => ImammProfileDetailScreenView(imamData: {}),
       binding: ImammProfileDetailScreenBinding(),
     ),
     GetPage(

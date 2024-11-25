@@ -4,6 +4,7 @@ class UserSignupScreenController extends GetxController {
   // Reactive variables for checkbox states
   final termsAccepted = false.obs;
   final privacyPolicyAccepted = false.obs;
+  var isLoading = false.obs;
 
   // Method to toggle the terms checkbox
   void toggleTermsAccepted() {
