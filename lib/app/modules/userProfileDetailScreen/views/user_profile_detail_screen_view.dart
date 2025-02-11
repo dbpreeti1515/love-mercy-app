@@ -8,6 +8,7 @@ import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import 'package:intl/intl.dart';
+import '../../notificationservice/notificationService.dart';
 import '../../requestCallUser/requestUserCallView.dart';
 import '../controllers/user_profile_detail_screen_controller.dart';
 
@@ -73,7 +74,9 @@ class UserProfileDetailScreenView
                 user['personalSummary'] ?? 'No bio available.',
                 style: AppTextstyle.blacksmallnormal,
               ),
-              SizedBox(height: height * 0.02,),
+              SizedBox(
+                height: height * 0.02,
+              ),
               if (user['gender'] == 'Female' && user['hijabStatus'] != null)
                 Row(
                   children: [
@@ -81,10 +84,12 @@ class UserProfileDetailScreenView
                       "Are you wearing a Hijab?:",
                       style: AppTextstyle.primarysmall,
                     ),
-                    SizedBox(width: width * 0.02,),
+                    SizedBox(
+                      width: width * 0.02,
+                    ),
                     Text(
                       user['hijabStatus'] ?? 'Not provided',
-                      style: AppTextstyle.blackmid,
+                      style: AppTextstyle.blacksmall,
                     ),
                   ],
                 ),
@@ -98,7 +103,8 @@ class UserProfileDetailScreenView
                   '${user['numberOfChildren'] ?? 'N/A'} children'),
               _buildDetailRow(Appimages.eyes, user['eyeColor'] ?? 'N/A'),
               if (user['bodyType'] != null && user['bodyType'] != '')
-              _buildDetailRow(Appimages.editprofile, user['bodyType'] ?? 'N/A'),
+                _buildDetailRow(
+                    Appimages.editprofile, user['bodyType'] ?? 'N/A'),
               // if (user['gender'] == 'Female' && user['hijabStatus'] != null)
               // _buildDetailRow(Appimages.hijab, user['hijabStatus'] ?? 'N/A'),
 
@@ -144,42 +150,43 @@ class UserProfileDetailScreenView
     }
 
     // Set profile image based on gender
-    String profileImage = (user['userAvtarUrl'] != null && user['userAvtarUrl'].isNotEmpty)
-        ? user['userAvtarUrl'] // Use the network image if available
-        : (user['gender']?.toLowerCase() == 'male'
-        ? Appimages.maleBadge // Default male avatar
-        : Appimages.FemaleBadge); // Default female avatar
+    String profileImage =
+        (user['userAvtarUrl'] != null && user['userAvtarUrl'].isNotEmpty)
+            ? user['userAvtarUrl'] // Use the network image if available
+            : (user['gender']?.toLowerCase() == 'male'
+                ? Appimages.maleBadge // Default male avatar
+                : Appimages.FemaleBadge); // Default female avatar
 
     return Stack(
       children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(12),
-          child: profileImage.startsWith('http') || profileImage.startsWith('https')
+          child: profileImage.startsWith('http') ||
+                  profileImage.startsWith('https')
               ? Image.network(
-            user['userAvtarUrl'],
-            height: height / 1.8,
-            width: double.infinity,
-            fit: BoxFit.cover,
-            loadingBuilder: (context, child, loadingProgress) {
-              if (loadingProgress == null) return child;
-              return Center(
-                child: CircularProgressIndicator(),
-              );
-            },
-            errorBuilder: (context, error, stackTrace) => Icon(
-              Icons.broken_image,
-              size: 50,
-              color: Colors.grey,
-            ),
-          )
+                  user['userAvtarUrl'],
+                  height: height / 1.8,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  loadingBuilder: (context, child, loadingProgress) {
+                    if (loadingProgress == null) return child;
+                    return Center(
+                      child: CircularProgressIndicator(),
+                    );
+                  },
+                  errorBuilder: (context, error, stackTrace) => Icon(
+                    Icons.broken_image,
+                    size: 50,
+                    color: Colors.grey,
+                  ),
+                )
               : Image.asset(
-            profileImage,
-            height: height / 1.8,
-            width: double.infinity,
-            fit: BoxFit.cover,
-          ),
+                  profileImage,
+                  height: height / 1.8,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
         ),
-
         Positioned.fill(
           child: Container(
             decoration: BoxDecoration(
@@ -528,24 +535,37 @@ class UserProfileDetailScreenView
   Future<void> addToMatches(String swipedUserId, String loggedInUserId,
       String loggedInUserName, String loggedInUserGender) async {
     try {
-      // Retrieve the user's document
-      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+      // Show loading dialog
+      Get.dialog(
+        Center(child: CircularProgressIndicator()),
+        barrierDismissible: false, // Prevent dismissing manually
+      );
+
+      // Retrieve the swiped user's document
+      DocumentSnapshot swipedUserDoc = await FirebaseFirestore.instance
           .collection('users')
           .doc(swipedUserId)
           .get();
 
-      // Cast the document data to a Map<String, dynamic> and check if messageRequests exists
-      Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
+      if (!swipedUserDoc.exists) {
+        print("User not found.");
+        Get.back(); // Close the loading dialog
+        return;
+      }
+
+      Map<String, dynamic> userData =
+          swipedUserDoc.data() as Map<String, dynamic>;
       List<dynamic> messageRequests = userData.containsKey('messageRequests')
           ? userData['messageRequests']
           : [];
 
-      // Check if an interest request from this user already exists
+      // ✅ Check if an interest request was already sent
       bool alreadySent = messageRequests
           .any((request) => request['senderId'] == loggedInUserId);
 
       if (alreadySent) {
-        // Display the "Interest Already Sent" message and exit the function
+        print("Interest already sent.");
+        Get.back(); // Close the loading dialog
         Get.snackbar(
           "Interest Already Sent",
           "You have already shown interest in this profile. Please wait for approval.",
@@ -554,21 +574,18 @@ class UserProfileDetailScreenView
           colorText: Colors.white,
           icon: Icon(Icons.info, color: Colors.white),
         );
-        return; // Exit the function to prevent showing the success message
+        return;
       }
 
-      // Prepare the interest message
-      String interestMessage = controller.loggedInUserGender.value == "Male"
-          ? "Alsalamoalikon I am interested to talk to you for marriage inshaAllah. "
-          "Please provide dates and times for a video call and make sure you bring your Wali with you in the meeting. - $loggedInUserName"
-          : "Asalaamu Alaikum I am interested in your profile and would like to speak with you for the intention of marriage insha’Allah. View my profile  "
-          " - $loggedInUserName";
+      // ✅ Prepare the interest message
+      String interestMessage = loggedInUserGender == "Male"
+          ? "Asalaamu Alaikum, I am interested to talk to you for marriage inshaAllah. Please provide dates and times for a video call and make sure you bring your Wali with you in the meeting. - $loggedInUserName"
+          : "Asalaamu Alaikum I am interested in your profile and would like to speak with you for the intention of marriage insha’Allah. View my profile. - $loggedInUserName";
 
-      // Get current date and time as a formatted string
       String formattedDateTime =
           DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
 
-      // Add the interest if not already sent
+      // ✅ Add to Firestore (matchedBy + messageRequests)
       await FirebaseFirestore.instance
           .collection('users')
           .doc(swipedUserId)
@@ -576,7 +593,6 @@ class UserProfileDetailScreenView
         'matchedBy': FieldValue.arrayUnion([loggedInUserId]),
         'messageRequests': FieldValue.arrayUnion([
           {
-            // 'senderId': "asas",
             'senderId': loggedInUserId,
             'senderName': loggedInUserName,
             'senderGender': loggedInUserGender,
@@ -587,20 +603,41 @@ class UserProfileDetailScreenView
           }
         ])
       });
+
+      // ✅ Save Notification in Firestore
       final notificationData = {
         'toUserId': swipedUserId,
         'requestedBy': loggedInUserId,
-        'RequestSentByUsername ': loggedInUserName,
+        'RequestSentByUsername': loggedInUserName,
         'message': interestMessage,
         'timestamp': FieldValue.serverTimestamp(),
         'status': 'MessageWaiting',
-        // 'status': "Pending", // Reference to the call request
       };
       await FirebaseFirestore.instance
           .collection('Notifications')
           .add(notificationData);
+      print("Notification created successfully in Firestore.");
 
-      print("Notification created successfully.");
+      // ✅ Check and send Push Notification
+      String? deviceToken = userData['deviceToken'];
+      String playerid = userData['onesignal_player_id'];
+      // ✅ Send push notification if device token is available
+      if (playerid != null && playerid.isNotEmpty) {
+        print("player id = $playerid");
+        await NotificationService().sendOneSignalNotification(
+            playerid.toString(),
+            interestMessage,
+            "New Message Request! 💖",
+            "notification");
+        print("✅ Push notification sent successfully.");
+        print("Push notification sent successfully.");
+      } else {
+        print("No player id token found for user");
+      }
+
+      // Close loading dialog
+      Get.back();
+
       Get.snackbar(
         "Interest Sent",
         "You have shown interest in this profile.",
@@ -610,16 +647,14 @@ class UserProfileDetailScreenView
         icon: Icon(Icons.check_circle, color: Colors.white),
       );
     } catch (e) {
-      print("Error sending call request: $e");
+      print("Error sending request: $e");
+      Get.back(); // Close the loading dialog on error
       Get.snackbar(
         "Error",
-        "Failed to send call request.",
+        "Failed to send interest request.",
         backgroundColor: Colors.red,
         colorText: Colors.white,
       );
-
-      print(
-          "Added $loggedInUserId to $swipedUserId's matchedBy list and sent a message request.");
     }
   }
 
@@ -688,7 +723,6 @@ class UserProfileDetailScreenView
                           style: AppTextstyle.blacksmallnormal,
                           textAlign: TextAlign.justify,
                         ),
-
                         const SizedBox(height: 10),
                         Obx(() => Text(
                               "- ${controller.loggedInUserName.value}",
@@ -764,6 +798,7 @@ class UserProfileDetailScreenView
                       )),
                     ),
                   ),
+
                   // CustomButton(
                   //   textStyle: AppTextstyle.whitemid,
                   //   text: "Send Interest",

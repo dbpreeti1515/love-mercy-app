@@ -15,7 +15,7 @@ class ProfileCreationScreenController extends GetxController {
   // Store userId and userType from arguments
   var profileCompletionPercentage = 0.0.obs; // Observable for percentage
   var hijabStatus = "".obs;
-
+  var selectedTimeZone = ''.obs;
   void selectHijabStatus(String status) {
     hijabStatus.value = status;
   }
@@ -126,7 +126,10 @@ class ProfileCreationScreenController extends GetxController {
     DropdownMenuItem(child: Text("None"), value: "None"),
     DropdownMenuItem(child: Text("1"), value: "1"),
     DropdownMenuItem(child: Text("2"), value: "2"),
-    DropdownMenuItem(child: Text("3+"), value: "3+"),
+    DropdownMenuItem(child: Text("3"), value: "3"),
+    DropdownMenuItem(child: Text("4"), value: "4"),
+    DropdownMenuItem(child: Text("5"), value: "5"),
+    DropdownMenuItem(child: Text("6+"), value: "6+"),
   ];
 
   final List<DropdownMenuItem<String>> eyeColorItems = [
@@ -150,7 +153,7 @@ class ProfileCreationScreenController extends GetxController {
 
   final List<DropdownMenuItem<String>> religiousObservanceItems = [
     DropdownMenuItem(child: Text("Very practicing"), value: "Very practicing"),
-    DropdownMenuItem(child: Text("Mopderatly practicing"), value: "Mopderatly practicing"),
+    DropdownMenuItem(child: Text("Moderately practicing"), value: "Moderately practicing"),
     DropdownMenuItem(child: Text("Working on it"), value: "Working on it"),
   ];
 
@@ -274,6 +277,7 @@ class ProfileCreationScreenController extends GetxController {
           govtIdImageUrl.value = data['govtIdImageUrl'];
           selfieUrl.value = data['selfieUrl'];
           userAvtarUrl.value = data['userAvtarUrl']??"";
+          selectedTimeZone.value = data['femaleTimeZone']??"";
 
 
           selectedHobbies.value = List<String>.from(data['selectedHobbies'] ?? []);
@@ -368,6 +372,15 @@ class ProfileCreationScreenController extends GetxController {
       );
       return;
     }
+    if (selectedGender.value == "Female" && selectedTimeZone.value.isEmpty) {
+      Get.snackbar(
+        "Timezone Not Selected",
+        "Please select your Timezone",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return;
+    }
 
     if (selectedGender.value == "Female" && !isWaliAgreementChecked.value) {
       Get.snackbar(
@@ -412,6 +425,7 @@ class ProfileCreationScreenController extends GetxController {
         "hijabStatus": selectedGender.value == "Female" ? hijabStatus.value : null,
 
         "profileStatus": "complete",
+        'femaleTimeZone': selectedTimeZone.value,
       };
 
       await _firestore.collection(userType == "imam" ? 'imams' : 'users').doc(userId).update(profileData);

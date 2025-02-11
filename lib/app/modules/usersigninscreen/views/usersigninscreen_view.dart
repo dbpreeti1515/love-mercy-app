@@ -10,6 +10,8 @@ import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 import '../../../../navbar.dart';
 import '../../../utils/AppWidgets.dart';
+import '../../../zegoService/zegoService.dart';
+import '../../notificationservice/notificationService.dart';
 import '../../session_Management/sessionManagement.dart';
 import '../controllers/usersigninscreen_controller.dart';
 
@@ -94,24 +96,43 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
                           AppButtonlarge(
                             text: 'Sign In',
                             onPress: () async {
+                              NotificationService notificationservice = NotificationService();
+                              String? deviceToken = await notificationservice.getToken();
+                              String? playerToken = await notificationservice.getPlayerId();
                               if (_formKey.currentState!.validate()) {
                                 isLoading.value = true;
                                 try {
                                   User? user = await controller.signInUser(
                                     emailController.text,
                                     passwordController.text,
-                                    userType
+                                    userType,deviceToken?? '',playerToken??'',
                                   );
 
                                   if (user != null) {
                                     await sessionManager.saveUserSession(user.uid, userType);
+                                    String collectionName = (userType == 'Imam') ? 'imams' : 'users';
+
+                                    DocumentSnapshot userDoc = await FirebaseFirestore.instance
+
+                                        .collection(collectionName)
+                                        .doc(user.uid)
+                                        .get();
+
+                                    String userName = userDoc.exists ? userDoc['name'] ?? 'Unknown User' : 'Unknown User';
+                                    // ZegoCallService.initZegoCallService(
+                                    //   appID: yourAppID, // Your Zego app ID
+                                    //   appSign: yourAppSign, // Your App Sign
+                                    //   userID: user.uid, // User ID
+                                    //   userName: userName??"guest", // User Name
+                                    // );
                                     await ZegoUIKitPrebuiltCallInvitationService().init(
                                       appID: yourAppID /*input your AppID*/,
                                       appSign: yourAppSign /*input your AppSign*/,
                                       userID: user.uid,
-                                      userName:  'Guest',
+                                      userName:  userName??'Guest',
                                       plugins: [ZegoUIKitSignalingPlugin()],
                                     );
+
                                     if (userType == 'Imam') {
                                       Get.off(() => ImmamNavigationBar(), arguments: {
                                         'userId': user.uid,

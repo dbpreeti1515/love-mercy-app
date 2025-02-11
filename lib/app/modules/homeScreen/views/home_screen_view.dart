@@ -1,19 +1,29 @@
+
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/MyScheduled/mySchedulecCallController.dart';
 import 'package:inloveandmercy/app/modules/recentProfile/recentProfileView.dart';
 import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import 'package:inloveandmercy/match_preference_screen.dart';
 import 'package:intl/intl.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 
 import '../../../../appDrawer.dart';
 import '../../../../notificationScreen.dart';
 import '../../../data/Model/Profiles.dart';
 import '../../../utils/appColour.dart';
 import '../../FamilyScreen/FamilyMeeting.dart';
+import '../../MyScheduled/myScheduleCallScreen.dart';
 import '../../editFemaleSlot/editFemaleSlotView.dart';
 import '../../femaleVideoCall/joincall.dart';
+import '../../femaleVideoCall/videocall.dart';
+import '../../likesProfile/interestShown.dart';
+import '../../likesProfile/myLikes.dart';
 import '../../myMatchesScreen/views/my_matches_screen_view.dart';
 import '../../partner/PartnerPrefrence.dart';
 import '../../profileCreationScreen/views/profile_creation_screen_view.dart';
@@ -21,7 +31,8 @@ import '../../session_Management/sessionManagement.dart';
 import '../controllers/home_screen_controller.dart';
 
 class HomeScreenView extends GetView<HomeScreenController> {
-  const HomeScreenView({super.key});
+  HomeScreenView({super.key});
+  final myscheduleCallController = MyschedulecallController();
 
   @override
   Widget build(BuildContext context) {
@@ -198,7 +209,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                                       Get.toNamed('/my-subcription-screen');
                                     },
                                     child: Container(
-                                      width: w / 2.6,
+                                      width: w / 2.7,
                                       alignment: Alignment.center,
                                       padding: EdgeInsets.symmetric(
                                           horizontal: w / 40, vertical: h / 70),
@@ -213,7 +224,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                                         children: [
                                           AppTextNunito(
                                             text: 'Upgrade Now',
-                                            style: AppTextstyle.whitemid,
+                                            style: AppTextstyle.whitesmall,
                                           ),
                                           Icon(
                                             Icons.arrow_forward_ios,
@@ -323,17 +334,21 @@ class HomeScreenView extends GetView<HomeScreenController> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text('My Availability', style: AppTextstyle.primarysmall),
+                      Text('My Availability', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),),
                       TextButton(
                         onPressed: () {
                           Get.to(EditFemaleSlotScreen());
                         },
                         child: Text('Edit Availability',
-                            style: AppTextstyle.greysmallunderline),
+                            style:  TextStyle(fontSize: 14, color: Colors.grey),),
                       ),
                     ],
                   ),
                   Obx(() {
+                    final Timezone = controller.femaleTimeZone.value;
+
+                    print('Selected Time Zone: $Timezone');  // Debugging line
+                    // Debugging line
                     if (controller.availability.isNotEmpty) {
                       // Display availability cards if data is available
                       return Column(
@@ -343,11 +358,14 @@ class HomeScreenView extends GetView<HomeScreenController> {
                           final parsedDate =
                               DateTime.parse(availabilityItem['date']);
 
-                          final formattedDate = DateFormat('MMM d, yyyy h:mm a')
+
+
+                          final formattedDate = DateFormat('MMM d, yyyy')
                               .format(parsedDate);
 
                           return AvailabilityFemaleScheduleCard(
                             sessionType: 'Pre-Marital Consultations',
+                            // TimeZone: Timezone.toString(),
                             availableDates: [
                               {
                                 'date': formattedDate,
@@ -391,23 +409,26 @@ class HomeScreenView extends GetView<HomeScreenController> {
                 //     text: "Profile", style: AppTextstyle.blackmidlight),
                 SizedBox(height: h / 90),
                 // Profile completion section here...
-
-                sectionHeadingNormal('Profiles Tailored for You', 'Start meaningful connections today',),
-
-                const SizedBox(height: 8),
-                Obx(() {
-                  if (controller.AllProfilesViews.isEmpty) {
-                    return Center(child: Text("No Profiles available"));
-                  }
-                  return Container(
-                    height: h / 3, // Adjust as needed
-                    child: horizontalList(h, w, controller.AllProfilesViews),
-                  );
+                // My Schedule Call Section
+                sectionHeading('My Scheduled Calls', 'See your upcoming calls', () {
+                  // Navigate to the screen where users can manage their calls (optional)
+                  Get.to(MyScheduleCallScreen());
                 }),
-                // New Matches Section
+                const SizedBox(height: 8),
+// Inside your Obx widget
+
+
+                  // Return the scheduled calls list container if there are calls
+                 Container(
+                    // height: h / 3, // Adjust as needed for the height of the list container
+                    child: scheduledCallsList(h, w), // Your list of calls
+                  ),
+
                 const SizedBox(height: 8),
 
-                sectionHeading('New Matches', 'Discover potential matches', () {
+
+
+                sectionHeading('My Matches', 'Discover potential matches', () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -428,9 +449,48 @@ class HomeScreenView extends GetView<HomeScreenController> {
                   );
                 }),
                 const SizedBox(height: 16),
-
-                // Recent Views Section
-
+                sectionHeading('My Likes', 'Profiles you like', () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => MyLikesScreenView(),
+                    ),
+                  );
+                }),
+                const SizedBox(height: 8),
+                // horizontalList(h, w, controller.newMatches),
+                // Inside your Obx widget
+                Obx(() {
+                  if (controller.likes.isEmpty) {
+                    return Center(child: Text("No likes profiles available"));
+                  }
+                  return Container(
+                    height: h / 3, // Adjust as needed
+                    child: horizontalList(h, w, controller.likes),
+                  );
+                }),
+                const SizedBox(height: 16),
+                sectionHeading('Liked Me', 'Show interest in your profile', () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => Interestshown(),
+                    ),
+                  );
+                }),
+                const SizedBox(height: 8),
+                // horizontalList(h, w, controller.newMatches),
+                // Inside your Obx widget
+                Obx(() {
+                  if (controller.Profilelikesme.isEmpty) {
+                    return Center(child: Text("No likes profiles available"));
+                  }
+                  return Container(
+                    height: h / 3, // Adjust as needed
+                    child: horizontalList(h, w, controller.Profilelikesme),
+                  );
+                }),
+                const SizedBox(height: 16),
                 sectionHeading('Recent Views', 'See who viewed your profile',
                         () {
                       Navigator.push(
@@ -442,7 +502,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                     }),
                 const SizedBox(height: 8),
                 Obx(() {
-                  if (controller.matches.isEmpty) {
+                  if (controller.recentViews.isEmpty) {
                     return Center(child: Text("No Recent views available"));
                   }
                   return Container(
@@ -450,6 +510,23 @@ class HomeScreenView extends GetView<HomeScreenController> {
                     child: horizontalList(h, w, controller.recentViews),
                   );
                 }),
+                const SizedBox(height: 8),
+
+                sectionHeadingNormal('Profiles Tailored for You', 'Start meaningful connections today',),
+
+                const SizedBox(height: 8),
+                Obx(() {
+                  if (controller.AllProfilesViews.isEmpty) {
+                    return Center(child: Text("No Profiles available"));
+                  }
+                  return Container(
+                    height: h / 3, // Adjust as needed
+                    child: horizontalList(h, w, controller.AllProfilesViews),
+                  );
+                }),
+                // Recent Views Section
+
+
 
                 // New Matches Section
               ],
@@ -495,7 +572,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                               image: profile.image.startsWith('http') || profile.image.startsWith('https')
                                   ? NetworkImage(profile.image) as ImageProvider
                                   : AssetImage(profile.image) as ImageProvider,
-                              fit: BoxFit.cover,
+                              fit: BoxFit.fill,
                               onError: (exception, stackTrace) {
                                 print("Error loading image: $exception");
                               },
@@ -507,15 +584,13 @@ class HomeScreenView extends GetView<HomeScreenController> {
                         child: Container(
                           padding:
                               EdgeInsets.only(left: h / 90, bottom: h / 70),
-                          alignment: Alignment.centerLeft,
+                          // alignment: Alignment.centerLeft,
                           height: h / 20,
                           width: w * 0.4,
                           color: Colors.black12,
-                          child: Center(
-                            child: AppTextNunito(
-                              text: profile.name,
-                              style: AppTextstyle.whitesmall,
-                            ),
+                          child: AppTextNunito(textAlign: TextAlign.center,
+                            text: profile.name.capitalize ?? '',
+                            style: AppTextstyle.whitesmall,
                           ),
                         ),
                       ),
@@ -547,7 +622,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                       height: h / 20,
                       width: w / 2.8,
                       decoration: BoxDecoration(
-                        border: Border.all(color: Colors.orange, width: 2),
+                        border: Border.all(color: Colors.orange, width: 1),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: AppTextNunito(
@@ -564,16 +639,203 @@ class HomeScreenView extends GetView<HomeScreenController> {
       ),
     );
   }
-
-// Async function to fetch profile data and navigate
   Future<void> navigateToUserProfile(dynamic profile) async {
-    // Fetch the uid and check if it exists
-    final userId = profile.userID;
-    if (userId != null) {
-      // Navigate to the user profile screen
+    // Step 1: Clear the previous userId (if stored in a local variable)
+    String userId = "";  // Reset the userId before fetching the new one
+    print("User id before clearing: $userId");
+
+    // Step 2: Fetch the new userId from the profile
+    final newUserId = profile.userID;
+
+    if (newUserId != null) {
+      // Step 3: Now that we have the new userId, navigate to the user profile screen
+      userId = newUserId;  // Set the userId to the new one
+      print("User id After clearing: $userId");
+
       await Get.toNamed("/user-profile-detail-screen", arguments: userId);
     } else {
+      // Handle the case where userId is null
       print("Error: User ID is null.");
     }
   }
+
+  Widget scheduledCallsList(double h, double w) {
+    String _formatDate(String originalDate) {
+      try {
+        final parsedDate = DateTime.parse(originalDate);
+        // List of month names
+        const monthNames = [
+          'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+        ];
+
+        String monthName = monthNames[parsedDate.month - 1];
+        return "$monthName ${parsedDate.day}, ${parsedDate.year}";
+      } catch (e) {
+        print("Error parsing date: $e");
+        return originalDate; // Return the original date if parsing fails
+      }
+    }
+
+    final MyScheduledCallController = MyschedulecallController();
+
+    return Obx(() {
+      if (controller.isLoading.value) {
+        return Center(child: CircularProgressIndicator()); // Show loading indicator
+      }
+      if (controller.scheduledCalls.isEmpty) {
+        return Center(child: Text('No scheduled calls available.'));
+      }
+
+      // Get today's date in 'yyyy-MM-dd' format to match with the dates in scheduledCalls
+      String todayDate = DateFormat('yyyy-MM-dd').format(DateTime.now());
+
+      // Filter the scheduled calls to show only today's meetings
+      var todaysScheduledCalls = controller.scheduledCalls.where((call) {
+        String callDate = call['date'] as String? ?? '';
+        return callDate == todayDate; // Compare the date with today's date
+      }).toList();
+
+      if (todaysScheduledCalls.isEmpty) {
+        return Center(child: Text('No meetings scheduled for today.'));
+      }
+
+      return ListView.builder(
+        physics: NeverScrollableScrollPhysics(),
+        shrinkWrap: true,
+        itemCount: todaysScheduledCalls.length,
+        itemBuilder: (context, index) {
+          var call = todaysScheduledCalls[index];
+          String requestedByName = call['requestedByName'] as String? ?? 'Unknown';
+          String formattedDate = _formatDate(call['date'] as String? ?? 'Unknown');
+          String initial = requestedByName.isNotEmpty ? requestedByName[0] : 'N/A';
+
+          return Card(
+            margin: const EdgeInsets.only(bottom: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(15),
+            ),
+            elevation: 5,  // Add shadow to the card for better visibility
+            child: Container(
+              decoration: BoxDecoration(
+                color: Colors.white,  // Set background color to white
+                borderRadius: BorderRadius.circular(15),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: h / 90, vertical: h / 90),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: kPrimaryColor,
+                          radius: 30,
+                          child: Text(
+                            initial.capitalize ?? "",  // Display the first letter of `requestedByName`
+                            style: AppTextstyle.whitemidlarge,
+                          ),
+                        ),
+                        SizedBox(width: w / 20),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                requestedByName.capitalize ?? "",  // Display full name
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.black,  // Change text color to black for readability on white background
+                                ),
+                              ),
+                              Text(
+                                'Call requested by ${requestedByName.capitalize}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.black54,  // Slightly lighter text color
+                                ),
+                              ),
+                              Wrap(
+                                spacing: 5,
+                                children: [
+                                  Text(
+                                    formattedDate,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                  Text(
+                                    call['time'] as String? ?? 'No Time',
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.black54,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: 2),
+                              call['scheduledById'] == controller.loggedInUserid
+                                  ? SizedBox()
+                                  : Row(
+                                children: [
+                                  Text(
+                                    "Schedule With: ",
+                                    style: AppTextstyle.blacksmall12,
+                                  ),
+                                  Text(
+                                    call['scheduledByName'] != null
+                                        ? call['scheduledByName'][0].toUpperCase() + call['scheduledByName'].substring(1).toLowerCase()
+                                        : '',
+                                    style: AppTextstyle.primarysmall16,
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: h / 90),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
+    });
+  }
+
+
+}
+void _showConfirmationDialog(BuildContext context,
+    {required String title,
+      required String content,
+      required VoidCallback confirmAction}) {
+  showDialog(
+    context: context,
+    builder: (BuildContext context) {
+      return AlertDialog(
+        title: Text(title),
+        content: Text(content),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop(); // Close the dialog
+            },
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.of(context).pop(); // Close the dialog
+              confirmAction(); // Execute the confirmed action
+            },
+            child: const Text('Confirm'),
+          ),
+        ],
+      );
+    },
+  );
 }

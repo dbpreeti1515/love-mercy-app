@@ -7,6 +7,7 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../../navbar.dart';
+import '../notificationservice/notificationService.dart';
 import '../session_Management/sessionManagement.dart';
 
 class RequestUserCallController extends GetxController {
@@ -43,6 +44,10 @@ class RequestUserCallController extends GetxController {
   void onClose() {
     super.onClose();
     print("RequestUserCallController instance deleted for user ID: $userId");
+    print("RequestUserCallController instance deleted for user ID: $userId");
+    Get.delete<RequestUserCallController>(tag: userId, force: true);
+    // Get.delete<RequestUserCallController>(tag: userId);
+
   }
 
   Future<void> fetchUserAvailability() async {
@@ -58,6 +63,7 @@ class RequestUserCallController extends GetxController {
       if (userDoc.exists) {
         Map<String, dynamic> data = userDoc.data() as Map<String, dynamic>;
         userName.value = data['name'] ?? 'User';
+        availableTimeZone.value =  data['femaleTimeZone'] ?? '';
 
         if (data['availability'] == null || data['availability'].isEmpty) {
           availabilityErrorMessage.value = "${userName.value} has not added any availability for meetings.";
@@ -70,7 +76,7 @@ class RequestUserCallController extends GetxController {
         availableDates.value = availability.keys.map((date) {
           return DateFormat('yyyy-MM-dd').parse(date);
         }).toList();
-        availableTimeZone.value = availability.values.first['timeZone'] ?? '';
+
 
         if (availableDates.isNotEmpty) {
           loadAvailableSlotsForDay(availableDates.first);
@@ -126,7 +132,7 @@ class RequestUserCallController extends GetxController {
         return;
       }
 
-      // Check if the same user (loggedInUserId) has already made a request
+      // Check if the same user has already made a request
       final callRequestsSnapshot = await FirebaseFirestore.instance
           .collection('callRequests')
           .where('requestedBy', isEqualTo: loggedInUserId)
@@ -146,10 +152,24 @@ class RequestUserCallController extends GetxController {
         return;
       }
 
+      // Retrieve recipient's document from Firestore
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(userId)
+          .get();
+
+      // ✅ Check if "deviceToken" exists in Firestore
+      String? deviceToken;
+      String? playerid;
+      if (userDoc.exists && userDoc.data() != null) {
+        Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
+        deviceToken = userData.containsKey('deviceToken') ? userData['deviceToken'] : null;
+        playerid = userData.containsKey('onesignal_player_id') ? userData['onesignal_player_id'] : null;
+      }
+
       // Create new request data
       final requestData = {
         'requestedBy': loggedInUserId,
-        // 'reqestedByName':
         'requestedTo': userId,
         'requestedToName': userName.value,
         'date': selectedDate.value,
@@ -163,7 +183,7 @@ class RequestUserCallController extends GetxController {
           .collection('callRequests')
           .add(requestData);
 
-      print("Call request sent successfully: ${callRequestDoc.id}");
+      print("✅ Call request sent successfully: ${callRequestDoc.id}");
 
       // Create a notification for the recipient user
       final notificationData = {
@@ -175,17 +195,45 @@ class RequestUserCallController extends GetxController {
       };
 
       await FirebaseFirestore.instance.collection('Notifications').add(notificationData);
+      print("✅ Notification created successfully.");
 
-      print("Notification created successfully.");
+      // ✅ Show Success Snackbar (Always)
       Get.snackbar(
         "Success",
-        "Call request  sent successfully.",
+        "Call request sent successfully.",
         backgroundColor: Colors.green,
         colorText: Colors.white,
       );
-      Get.to(CustomNavigationBar());
+
+      // ✅ Send push notification only if "deviceToken" exists
+      if (deviceToken != null && deviceToken.isNotEmpty) {
+        try {
+          // await NotificationService().sendPushNotification(
+          //   deviceToken,
+          //   "New Call Request 📞",
+          //   "You have a new call request on ${selectedDate.value} at ${selectedTimeSlot.value}.",
+          // );
+          print("player id = $playerid");
+          await NotificationService().sendOneSignalNotification(
+              playerid.toString(),
+              "You have a new call request on ${selectedDate.value} at ${selectedTimeSlot.value}.",
+              "New Call Request 📞",
+            "home"
+            // "A call request to you has been canceled.",
+          );
+          print("✅ Push notification sent successfully.");
+        } catch (e) {
+          print("❌ Failed to send push notification: $e");
+        }
+      } else {
+        print("⚠️ No device token found for user: $userId. Push notification skipped.");
+      }
+
+      // Navigate to the main screen after sending the request
+      Get.offAll(CustomNavigationBar());
+
     } catch (e) {
-      print("Error sending call request: $e");
+      print("❌ Error sending call request: $e");
       Get.snackbar(
         "Error",
         "Failed to send call request.",

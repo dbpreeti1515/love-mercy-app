@@ -1,5 +1,8 @@
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/MyScheduled/myScheduleCallScreen.dart';
+import 'package:inloveandmercy/navbar.dart';
 
+import '../../notificationScreen.dart';
 import '../Policies/LicenseAgreement/bindings/license_agreement_binding.dart';
 import '../Policies/LicenseAgreement/views/license_agreement_view.dart';
 import '../modules/PrivacyPolicy/bindings/privacy_policy_binding.dart';
@@ -32,6 +35,8 @@ import '../modules/homeScreen/bindings/home_screen_binding.dart';
 import '../modules/homeScreen/views/home_screen_view.dart';
 import '../modules/imammProfileDetailScreen/bindings/imamm_profile_detail_screen_binding.dart';
 import '../modules/imammProfileDetailScreen/views/imamm_profile_detail_screen_view.dart';
+import '../modules/likesProfile/interestShown.dart';
+import '../modules/likesProfile/myLikes.dart';
 import '../modules/myMatchesScreen/bindings/my_matches_screen_binding.dart';
 import '../modules/myMatchesScreen/views/my_matches_screen_view.dart';
 import '../modules/mySubcriptionScreen/bindings/my_subcription_screen_binding.dart';
@@ -184,7 +189,7 @@ class AppPages {
     ),
     GetPage(
       name: _Paths.HOME_SCREEN,
-      page: () => const HomeScreenView(),
+      page: () =>  HomeScreenView(),
       binding: HomeScreenBinding(),
     ),
     GetPage(
@@ -195,7 +200,7 @@ class AppPages {
       }),    ),
     GetPage(
       name: _Paths.ALL_CHAT_SCREEN,
-      page: () => const AllChatScreenView(),
+      page: () => CustomNavigationBar(initialIndex: 2),
       binding: AllChatScreenBinding(),
     ),
     GetPage(
@@ -206,7 +211,12 @@ class AppPages {
     GetPage(
       name: _Paths.MY_MATCHES_SCREEN,
       page: () => MyMatchesScreenView(
-
+      ),
+      binding: MyMatchesScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.MY_LIKES_SCREEN,
+      page: () => MyLikesScreenView(
       ),
       binding: MyMatchesScreenBinding(),
     ),
@@ -224,6 +234,21 @@ class AppPages {
       name: _Paths.MY_SUBCRIPTION_SCREEN,
       page: () =>  MySubcriptionScreenView(),
       binding: MySubcriptionScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.MY_INTERESTSHOWN_SCREEN,
+      page: () =>  Interestshown(),
+      // binding: MySubcriptionScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.MY_SCHEDULECALLSCREEN_SCREEN,
+      page: () =>  MyScheduleCallScreen(),
+      // binding: MySubcriptionScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.NOTIFICATION_SCREEN,
+      page: () => NotificationScreen(),
+      // binding: MySubcriptionScreenBinding(),
     ),
   ];
 }

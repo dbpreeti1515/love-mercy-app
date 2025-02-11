@@ -36,25 +36,54 @@ class TermsandconditionsView extends GetView<TermsandconditionsController> {
               SizedBox(height: 24.0),
               Text(
                 'AGREEMENT TO OUR LEGAL TERMS',
-                style: AppTextstyle.primaryMidsmall.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: AppTextstyle.primarysmall,
               ),
-              SizedBox(height: 16.0),
+              const SizedBox(height: 16.0),
               Text(
-                'We are In Love & Mercy ("Company," "we," "us," "our"), a company registered in Ohio, United States at 12175 Emma Lane, Parma Heights, OH 44130. We operate the website https://inloveandmercy.com (the "Site"), the mobile application In Love & Mercy (the "App"), as well as any other related products and services that refer or link to these legal terms (the "Legal Terms") (collectively, the "Services").',
+                'We are In Love & Mercy ("Company," "we," "us," "our"), a company registered in Ohio, United States at 12175 Emma Lane, Parma Heights, OH 44130.',
                 style: AppTextstyle.blacksmall12,
               ),
-              SizedBox(height: 16.0),
+              Text(
+                'We operate the website https://inloveandmercy.com (the "Site"), the mobile application In Love & Mercy (the "App"), as well as any other related products and services that refer or link to these legal terms (the "Legal Terms") (collectively, the "Services").',
+                style: AppTextstyle.blacksmall12,
+              ),
               Text(
                 'We believe the best way to get to know your future spouse is by allowing a safe Islamic compliant option in which you can safely meet someone and solidify good intentions in sha’ Allah.',
                 style: AppTextstyle.blacksmall12,
               ),
-              SizedBox(height: 16.0),
               Text(
-                'You can contact us by email at inloveandmercy@gmail.com or by mail to 12175 Emma Lane, Parma Heights, OH 44130, United States.',
+                'You can contact us by email at inloveandmercy@gmail.com or by mail to:',
                 style: AppTextstyle.blacksmall12,
               ),
+              Text(
+                'In Love & Mercy',
+                style: AppTextstyle.blacksmall12,
+              ),
+              Text(
+                '12175 Emma Lane',
+                style: AppTextstyle.blacksmall12,
+              ),
+              Text(
+                'Parma Heights, OH 44130, United States',
+                style: AppTextstyle.blacksmall12,
+              ),
+              Text(
+                'These Legal Terms constitute a legally binding agreement made between you, whether personally or on behalf of an entity ("you"), and In Love & Mercy, concerning your access to and use of the Services. You agree that by accessing the Services, you have read, understood, and agreed to be bound by all of these Legal Terms. IF YOU DO NOT AGREE WITH ALL OF THESE LEGAL TERMS, THEN YOU ARE EXPRESSLY PROHIBITED FROM USING THE SERVICES AND YOU MUST DISCONTINUE USE IMMEDIATELY.',
+                style: AppTextstyle.blacksmall12,
+              ),
+              Text(
+                'We will provide you with prior notice of any scheduled changes to the Services you are using. The modified Legal Terms will become effective upon posting or notifying you by inloveandmercy@gmail.com, as stated in the email message. By continuing to use the Services after the effective date of any changes, you agree to be bound by the modified terms.',
+                style: AppTextstyle.blacksmall12,
+              ),
+              Text(
+                'The Services are intended for users who are at least 18 years old. Persons under the age of 18 are not permitted to use or register for the Services.',
+                style: AppTextstyle.blacksmall12,
+              ),
+              Text(
+                'We recommend that you print a copy of these Legal Terms for your records.',
+                style: AppTextstyle.blacksmall12,
+              ),
+
               SizedBox(height: 24.0),
               Text(
                 'TABLE OF CONTENTS',

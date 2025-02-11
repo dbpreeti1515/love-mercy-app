@@ -15,6 +15,7 @@ class ImamModel {
   String? profilePictureUrl;
   String? status;
   String? profileStatus;
+  String? deviceToken;
 
   ImamModel({
     this.uid,
@@ -32,7 +33,8 @@ class ImamModel {
     this.offersWaliService = false,
     this.profilePictureUrl,
     this.status,
-    this.profileStatus
+    this.profileStatus,
+    this.deviceToken
   });
 
   // Converts from a Map to an ImamModel object
@@ -54,6 +56,7 @@ class ImamModel {
       profilePictureUrl: data['profilePictureUrl'] ?? '',
       status: data['status'] ?? '',
       profileStatus: data['profileStatus'] ?? '',
+      deviceToken: data['deviceToken']??""
     );
   }
 
@@ -74,7 +77,8 @@ class ImamModel {
       'offersWaliService': offersWaliService,
       'profilePictureUrl': profilePictureUrl,
       'status': status,
-      'profileStatus': profileStatus
+      'profileStatus': profileStatus,
+      'deviceToken':deviceToken,
     };
   }
 }

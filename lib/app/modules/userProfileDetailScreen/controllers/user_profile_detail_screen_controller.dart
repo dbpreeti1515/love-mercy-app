@@ -8,6 +8,7 @@ class UserProfileDetailScreenController extends GetxController {
   var user = {}.obs; // Store the user data
   var isLoading = true.obs;
   var membershipStatus = 'inactive'.obs; // New reactive variable for membership status
+  final RxString userId = ''.obs;
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final RxString loggedInUserName = ''.obs;
@@ -17,8 +18,10 @@ class UserProfileDetailScreenController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    final userId = Get.arguments; // Get userId from arguments
-    checkMembershipStatusAndFetchProfile(userId);
+    userId.value = Get.arguments; // Get userId from arguments
+    print("User ID123456: $userId");
+    // userId = ""; // Get userId from arguments
+    checkMembershipStatusAndFetchProfile(userId.value);
     fetchLoggedInUserData();
   }
 
@@ -122,6 +125,7 @@ class UserProfileDetailScreenController extends GetxController {
     // Clear user data and reset loading state
     user.value = {};
     isLoading.value = true;
+    userId.value = '';
     super.onClose();
   }
 }

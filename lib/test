@@ -1,0 +1,1194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.inloveandmercy.backgroundtask</string>
+	</array>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Inloveandmercy</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>inloveandmercy</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.464827540556-iok8t10ojlvumm8k8nqnottedvom4oog</string>
+			</array>
+		</dict>
+	</array>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>api.stripe.com</key>
+			<dict>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+				<key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
+				<false/>
+				<key>NSTemporaryExceptionMinimumTLSVersion</key>
+				<string>TLSv1.2</string>
+			</dict>
+		</dict>
+	</dict>
+	<key>NSAppleMusicUsageDescription</key>
+	<string>Enable payments using Apple Pay.</string>
+	<key>NSApplePayUsageDescription</key>
+	<string>We need Apple Pay access for secure payments.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Scan your card to add it automatically</string>
+	<key>NSCameraUsageDescription
+    &lt;string&gt;To scan cards&lt;/string&gt;</key>
+	<string>To scan cards</string>
+	<key>NSContactsUsageDescription</key>
+	<string>We need access to your contacts to help you invite friends to join the app.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>We need access to your microphone for audio during video calls.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>We need access to your photo library to upload and select images.</string>
+	<key>StripePublishableKey</key>
+	<string>pk_test_51P6vYERuxro6TCCjutuNa6GzvpEi31Ap9ugXoxMRX3RgKEqKlaGod9vkxMnRKiXTcrZqj6uk2wOX6zQlby9wMLwh00SUk3G9IG</string>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+		<string>external-accessory</string>
+		<string>fetch</string>
+		<string>processing</string>
+		<string>remote-notification</string>
+		<string>voip</string>
+	</array>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>com.apple.developer.in-app-payments</key>
+	<array>
+		<string>merchant.com.inloveandmercy</string>
+	</array>
+</dict>
+</plist>
+
+
+Notification Serevice
+
+import 'dart:convert';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/material.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/homeScreen/controllers/home_screen_controller.dart';
+import '../../../main.dart';
+import '../../data/Model/userSignupModel.dart';
+import '../session_Management/sessionManagement.dart'; // Import SessionManager
+import 'package:http/http.dart' as http;
+
+class NotificationService {
+   final HomeScreenController homeScreenController = HomeScreenController();
+   final FirebaseMessaging _firebaseMessaging = FirebaseMessaging.instance;
+   final FlutterLocalNotificationsPlugin _flutterLocalNotificationsPlugin =
+   FlutterLocalNotificationsPlugin();
+   Rxn<UserModel?> user = Rxn<UserModel?>();
+
+   // Flag to prevent duplicate notifications
+   bool isNotificationAlreadyShown = false;
+
+   Future<void> initialize() async {
+      print("[DEBUG] Initializing Firebase...");
+      await Firebase.initializeApp();
+      print("[DEBUG] Firebase initialized.");
+      print("[DEBUG] Requesting notification permissions...");
+      await _requestPermission();
+      print("[DEBUG] Initializing local notifications...");
+      await _initializeLocalNotifications();
+      print("[DEBUG] Setting up foreground notification handler...");
+      setupForegroundNotificationHandler();
+      print("[DEBUG] Setting up background notification handler...");
+      _setupBackgroundNotificationHandler();
+      print("[DEBUG] Setting up token refresh handler...");
+      _setupTokenRefreshHandler();
+      print("[DEBUG] Handling notifications in terminated state...");
+      _handleTerminatedNotification();
+      print("[DEBUG] Notification service initialization complete.");
+   }
+
+   Future<void> _requestPermission() async {
+      NotificationSettings settings = await _firebaseMessaging.requestPermission(
+         alert: true,
+         badge: true,
+         sound: true,
+      );
+      print("[DEBUG] Notification permission status: ${settings.authorizationStatus}");
+      if (settings.authorizationStatus != AuthorizationStatus.authorized) {
+         print("[DEBUG] User declined or has not accepted permissions.");
+      }
+   }
+
+   Future<void> _initializeLocalNotifications() async {
+      const AndroidInitializationSettings androidInitializationSettings =
+      AndroidInitializationSettings('@mipmap/ic_launcher');
+      const DarwinInitializationSettings iosInitializationSettings =
+      DarwinInitializationSettings(
+         requestAlertPermission: true,
+         requestBadgePermission: true,
+         requestSoundPermission: true,
+         defaultPresentAlert: true,
+         defaultPresentBadge: true,
+         defaultPresentSound: true,
+      );
+      const InitializationSettings initializationSettings =
+      InitializationSettings(
+         android: androidInitializationSettings,
+         iOS: iosInitializationSettings,
+      );
+      print("[DEBUG] Initializing FlutterLocalNotificationsPlugin...");
+      await _flutterLocalNotificationsPlugin.initialize(
+         initializationSettings,
+         onDidReceiveNotificationResponse: (NotificationResponse response) async {
+            print("[DEBUG] Notification tapped: ${response.payload}");
+            _handleNotificationTap(response);
+         },
+      );
+   }
+   void setupForegroundNotificationHandler() {
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+         print("[DEBUG] Foreground notification received: ${message.data}");
+
+         // Only show manual notification if the message does NOT already have a "notification" payload
+         if (message.notification == null) {
+            showNotification(message.data);
+         } else {
+            print("[DEBUG] iOS will handle notification display, skipping manual notification.");
+         }
+      });
+   }
+
+   // void setupForegroundNotificationHandler() {
+   //    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+   //       if (!isNotificationAlreadyShown) {
+   //          isNotificationAlreadyShown = true; // Set flag
+   //          showNotification(message.data);
+   //       }
+   //    });
+   // }
+
+   void _setupBackgroundNotificationHandler() {
+      FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
+   }
+   Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+      await Firebase.initializeApp();
+      print("[DEBUG] Background notification received: ${message.messageId}");
+
+      // Do not manually show notification if FCM already delivers it
+      if (message.notification == null) {
+         showNotification(message.data);
+      } else {
+         print("[DEBUG] iOS will handle background notification.");
+      }
+   }
+
+   // Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+   //    await Firebase.initializeApp();
+   //    if (!isNotificationAlreadyShown) {
+   //       isNotificationAlreadyShown = true; // Set flag
+   //       showNotification(message.data);
+   //    }
+   //    print("[DEBUG] Background notification received: ${message.messageId}");
+   // }
+
+   Future<void> showNotification(Map<String, dynamic> message) async {
+      print("[DEBUG] New Notification Received: $message");
+
+      // Retrieve user session from local storage
+      SessionManager sessionManager = SessionManager();
+      Map<String, String?> sessionData = await sessionManager.getUserSession();
+      Map<String, String?> userDetails = await sessionManager.getUserDetail();
+
+      String userId = sessionData['userId'] ?? 'Unknown User';
+      String userType = sessionData['userType'] ?? 'Unknown Type';
+      String userName = userDetails['userName'] ?? 'Unknown Name';
+
+      print("[DEBUG] User Session -> ID: $userId, Type: $userType, Name: $userName");
+
+      String notificationType = message['notificationType'] ?? 'unknown';
+      String messageContent = message['messageContent'] ?? 'No Content';
+
+      if (notificationType == 'message') {
+         String messageTitle = userName; // Show user's name in notification title
+
+         const AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
+            'default_channel',
+            'Default',
+            channelDescription: 'Default notification channel',
+            importance: Importance.max,
+            priority: Priority.high,
+         );
+
+         const DarwinNotificationDetails iosDetails = DarwinNotificationDetails(
+            sound: "default",
+         );
+
+         const NotificationDetails notificationDetails = NotificationDetails(
+            android: androidDetails,
+            iOS: iosDetails,
+         );
+
+         await _flutterLocalNotificationsPlugin.show(
+            DateTime.now().millisecondsSinceEpoch ~/ 1000,
+            messageTitle,
+            messageContent,
+            notificationDetails,
+         );
+      }
+
+      // Reset the flag after the notification is shown
+      isNotificationAlreadyShown = false;
+   }
+
+   void _handleNotificationTap(NotificationResponse response) {
+      print("[DEBUG] Handling notification tap...");
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+         _navigateToNotificationScreen();
+      });
+   }
+
+   void _navigateToNotificationScreen() {
+      final context = navigatorKey.currentContext;
+      if (context != null) {
+         print("[DEBUG] Navigating to the notification screen.");
+         // Get.to(NotificationDetails());
+      } else {
+         print("[DEBUG] Navigator context is null, cannot navigate.");
+      }
+   }
+
+   Future<String> getToken() async {
+      String token = await _firebaseMessaging.getToken() ?? '';
+      print("[DEBUG] FCM Token retrieved: $token");
+      return token;
+   }
+
+   void _setupTokenRefreshHandler() {
+      _firebaseMessaging.onTokenRefresh.listen((newToken) {
+         print("[DEBUG] Token refreshed: $newToken");
+      });
+   }
+
+   void _handleTerminatedNotification() {
+      FirebaseMessaging.instance
+          .getInitialMessage()
+          .then((RemoteMessage? message) {
+         if (message != null) {
+            print("[DEBUG] Notification opened from terminated state: ${message.data}");
+            _navigateToNotificationScreen();
+         }
+      });
+   }
+
+
+
+   Future<void> sendPushNotification(
+       String token, String title, String body) async {
+      Uri url = Uri.parse("https://sendnotification-rnl64e75aa-uc.a.run.app"); // ✅ Updated URL
+
+      Map<String, dynamic> notificationData = {
+         "token": token,
+         "title": title,
+         "body": body,
+      };
+
+
+      try {
+         var response = await http.post(
+            url,
+            headers: {"Content-Type": "application/json"},
+            body: jsonEncode(notificationData),
+         );
+
+         if (response.statusCode == 200) {
+            print("✅ Push notification sent successfully!");
+         } else {
+            print("❌ Failed to send push notification: ${response.body}");
+         }
+      } catch (e) {
+         print("❌ Error sending push notification: $e");
+      }
+   }
+}
+
+
+
+//////////////////////////////////Video callllll/////////////
+
+
+
+
+
+// Flutter Core
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'dart:async';
+
+// State Management
+import 'package:get/get.dart';
+
+// Firebase
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+// Navigation
+import 'package:inloveandmercy/navbar.dart';
+import 'package:no_screenshot/no_screenshot.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
+// import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
+import 'package:zego_uikit_prebuilt_video_conference/zego_uikit_prebuilt_video_conference.dart';
+import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
+import '../../utils/constant.dart';
+import '../ImmamScreens/navBar/ImmamNavBar/NavBaar.dart';
+import 'package:zego_uikit_prebuilt_video_conference/zego_uikit_prebuilt_video_conference.dart'
+    as conference;
+
+// Utilities
+import 'package:uuid/uuid.dart';
+
+// ZEGOCLOUD SDKs
+
+// Custom Controllers and Services
+import '../MyScheduled/mySchedulecCallController.dart';
+import '../notificationservice/notificationService.dart';
+import '../session_Management/sessionManagement.dart';
+
+class VideoConferencePage extends StatefulWidget {
+  final String conferenceID;
+  final String? userid;
+  final String? username;
+  final String? ScheduleById;
+  final String? ScheduleByName;
+  final List<String>? participantIDs; // Optional participant IDs
+
+  const VideoConferencePage({
+    Key? key,
+    required this.conferenceID,
+    this.userid,
+    this.ScheduleById,
+    this.ScheduleByName,
+    this.username,
+    this.participantIDs,
+  }) : super(key: key);
+
+  @override
+  _VideoConferencePageState createState() => _VideoConferencePageState();
+}
+
+class _VideoConferencePageState extends State<VideoConferencePage> {
+  late String effectiveUserID;
+  late String effectiveUserName;
+  String? userGender;
+  String? userType;
+  String? UserByid;
+  final MyschedulecallController controller =
+      Get.put(MyschedulecallController());
+  final SessionManager sessionManager = SessionManager();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  static const MethodChannel platform =
+      MethodChannel('com.inloveandmercy.screenshot');
+  Timer? _timer; // For managing the timer
+  DateTime? _callStartTime;
+  Rx<Duration> callDuration = Duration.zero.obs; // Make call duration reactive
+  final NoScreenshot _noScreenshot = NoScreenshot.instance;
+  bool _isScreenshotProtectionEnabled = false;
+  Map<String, DateTime> participantJoinTimes =
+      {}; // Track participant join times
+  StreamSubscription? participantSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    print("Schedule By ID in VideoConferencePage: ${widget.ScheduleById}");
+    effectiveUserID = widget.userid ?? Uuid().v4();
+    effectiveUserName = widget.username ?? "Guest";
+    fetchUserData(); // Fetch user data during initialization
+    _onCallStart();
+    _enableScreenshotProtection();
+    _listenToParticipantChanges();
+  }
+
+  void startCallTimer() {
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
+      callDuration.value =
+          callDuration.value + Duration(seconds: 1); // Update reactive variable
+    });
+  }
+
+  void _listenToParticipantChanges() {
+    participantSubscription = _firestore
+        .collection('Calls')
+        .doc(widget.conferenceID)
+        .snapshots()
+        .listen((snapshot) {
+      if (snapshot.exists) {
+        final data = snapshot.data();
+        final participants = data?['participants'] as List<dynamic>? ?? [];
+        print("Current participants: $participants");
+        // Handle participant state here (e.g., update UI or logs)
+      }
+    });
+  }
+
+  Future<void> fetchUserData() async {
+    try {
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+      final userTypeFromSession = session['userType'];
+      print("Session userId: $userId, userType: $userType");
+      if (userId != null && userTypeFromSession != null) {
+        final userDoc = await _firestore
+            .collection(
+              userTypeFromSession == "Imam" ? 'imams' : 'users',
+            )
+            .doc(userId)
+            .get();
+
+        if (userDoc.exists) {
+          final userData = userDoc.data()!;
+          setState(() {
+            effectiveUserName = userData['name'] ?? "Guest";
+            userGender = userData['gender'] ?? "Unknown";
+            userType = userTypeFromSession;
+            UserByid = userId;
+          });
+        }
+      }
+    } catch (e) {
+      print("Error fetching user data: $e");
+    }
+  }
+
+  void _onCallStart() async {
+    _callStartTime = DateTime.now();
+    startCallTimer();
+    _firestore.collection('Calls').doc(widget.conferenceID).set({
+      'conferenceID': widget.conferenceID,
+      'startTime': _callStartTime,
+      'endTime': null,
+      'status': 'In Progress',
+      'initiator': {
+        'userID': effectiveUserID,
+        'userName': effectiveUserName,
+      },
+      'participants': [],
+    }, SetOptions(merge: true));
+
+    print("Call started at $_callStartTime");
+  }
+
+  void _onParticipantJoin(String participantID, String participantName) {
+    final joinTime = DateTime.now();
+    participantJoinTimes[participantID] = joinTime;
+
+    _firestore.collection('Calls').doc(widget.conferenceID).update({
+      'participants': FieldValue.arrayUnion([
+        {
+          'userID': participantID,
+          'userName': participantName,
+          'joinedAt': joinTime,
+        }
+      ]),
+    });
+
+    print("Participant joined: $participantName at $joinTime");
+  }
+
+  // void _onParticipantLeave(String participantID, String participantName) {
+  //   final leaveTime = DateTime.now();
+  //   final joinTime = participantJoinTimes[participantID] ?? leaveTime;
+  //   final duration = leaveTime.difference(joinTime);
+  //
+  //   _firestore.collection('Calls').doc(widget.conferenceID).update({
+  //     'participants': FieldValue.arrayUnion([
+  //       {
+  //         'userID': participantID,
+  //         'userName': participantName,
+  //         'joinedAt': joinTime,
+  //         'leftAt': leaveTime,
+  //         'duration': duration.inSeconds,
+  //       }
+  //     ]),
+  //   });
+  //
+  //   print(
+  //       "Participant left: $participantName at $leaveTime after $duration seconds");
+  // }
+  void _onParticipantLeave(String participantID, String participantName) async {
+    final leaveTime = DateTime.now();
+    final joinTime = participantJoinTimes[participantID] ?? leaveTime;
+    final duration = leaveTime.difference(joinTime);
+
+    DocumentReference callRef = _firestore.collection('Calls').doc(widget.conferenceID);
+
+    try {
+      // Get the latest call data
+      DocumentSnapshot callSnapshot = await callRef.get();
+
+      if (callSnapshot.exists) {
+        Map<String, dynamic> callData = callSnapshot.data() as Map<String, dynamic>;
+
+        List<String> joinedUsers = List<String>.from(callData['joinedUsers'] ?? []);
+        String startedById = callData['startedById'] ?? '';
+
+        // Remove the participant from joinedUsers
+        joinedUsers.remove(participantID);
+
+        // Prepare update data
+        Map<String, dynamic> updateData = {
+          'joinedUsers': joinedUsers,
+          'participants': FieldValue.arrayUnion([
+            {
+              'userID': participantID,
+              'userName': participantName,
+              'joinedAt': joinTime,
+              'leftAt': leaveTime,
+              'duration': duration.inSeconds,
+            }
+          ]),
+        };
+
+        // If the participant was the call starter, remove them
+        if (participantID == startedById) {
+          updateData['startedById'] = FieldValue.delete();
+          updateData['startedByName'] = FieldValue.delete();
+        }
+
+        // Update Firestore
+        await callRef.update(updateData);
+
+        print(
+            "Participant left: $participantName at $leaveTime after $duration seconds");
+      }
+    } catch (e) {
+      print("Error updating call data: $e");
+    }
+  }
+
+  void _onCallEnd() async {
+    await _disableScreenshotProtection(); // Disable screenshot protection
+
+    _timer?.cancel();
+    final callEndTime = DateTime.now();
+    final totalCallDuration = callEndTime.difference(_callStartTime!);
+
+    _firestore.collection('Calls').doc(widget.conferenceID).update({
+      'endTime': callEndTime,
+      'duration': totalCallDuration.inSeconds, // Duration in seconds
+      'status': 'Completed',
+    });
+
+    print("Call ended at $callEndTime, total duration: $totalCallDuration");
+  }
+
+  Future<void> onMeetingEnd(String callerId) async {
+    try {
+      final querySnapshot = await _firestore
+          .collection('ScheduledCalls')
+          .where('callerId', isEqualTo: callerId)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        final doc = querySnapshot.docs.first;
+
+        //Schedule call cut
+        // await doc.reference.delete();
+
+        Get.snackbar(
+            "Meeting Ended", "The meeting has been successfully ended.",
+            backgroundColor: Colors.green, colorText: Colors.white);
+      } else {
+        print("No document found for callerId: $callerId");
+      }
+
+      // Display the popup based on gender and user type
+      print("User Gender = $userGender, User Type = $userType");
+      if (userGender == 'Male' && userType == 'User') {
+        _showRequestAgainPopup(effectiveUserName, UserByid);
+      }
+      if (userType == "Imam") {
+        Get.off(ImmamNavigationBar());
+      }
+      if (userType == "User" && userGender == 'Female') {
+        Get.off(CustomNavigationBar());
+        // await doc.reference.delete();
+      } else {
+        Get.back();
+      }
+    } catch (e) {
+      Get.snackbar("Error", "Failed to end the meeting.",
+          backgroundColor: Colors.red, colorText: Colors.white);
+    }
+  }
+
+  Future<void> _showRequestAgainPopup(username, userID) async {
+    await Future.delayed(
+        Duration(milliseconds: 100)); // Delay to ensure UI thread is free
+    Get.defaultDialog(
+      title: "Request Another Call",
+      middleText:
+          "Would you like to request another call? You can connect with the user again.",
+      confirm: ElevatedButton(
+        onPressed: () {
+          if (widget.ScheduleById != null && widget.ScheduleById!.isNotEmpty) {
+            sendNotificationToScheduledById(widget.ScheduleById!, username,
+                userID, widget.ScheduleByName.toString());
+          } else {
+            Get.snackbar(
+                "Error", "Schedule By ID is missing. Cannot send request.",
+                backgroundColor: Colors.red, colorText: Colors.white);
+          }
+          Get.offAll(CustomNavigationBar(
+            initialIndex: 0,
+          ));
+        },
+        child: const Text("Yes"),
+      ),
+      cancel: TextButton(
+        onPressed: () {
+          Get.off(CustomNavigationBar());
+        },
+        child: const Text("No"),
+      ),
+    );
+  }
+
+  List<ZegoUIKitUser> _buildInvitees() {
+    if (widget.participantIDs == null || widget.participantIDs!.isEmpty) {
+      return [];
+    }
+
+    return widget.participantIDs!
+        .map((id) => ZegoUIKitUser(id: id, name: "Participant $id"))
+        .toList();
+  }
+
+  @override
+  void dispose() {
+    participantSubscription?.cancel();
+    _onCallEnd();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final invitees = _buildInvitees();
+
+    return Scaffold(
+      // appBar: AppBar(
+      //   title: const Text("Video Conference"),
+      // ),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            ZegoUIKitPrebuiltVideoConference(
+              appID: yourAppID,
+              appSign: yourAppSign,
+              userID: effectiveUserID,
+              userName: effectiveUserName,
+              conferenceID: widget.conferenceID,
+              config: ZegoUIKitPrebuiltVideoConferenceConfig(
+                duration: ZegoVideoConferenceDurationConfig(isVisible: true),
+                background: Container(
+                  color: Colors.black54,
+                ),
+                leaveConfirmDialogInfo: ZegoLeaveConfirmDialogInfo(
+                  title: "Leave the conference",
+                  message:
+                      "Are you sure to leave the conference the meeting will be remove after left the meet?",
+                  cancelButtonName: "Cancel",
+                  confirmButtonName: "Confirm",
+                ),
+                audioVideoViewConfig:
+                    conference.ZegoPrebuiltAudioVideoViewConfig(
+                  useVideoViewAspectFill:
+                      true, // Ensures the video fills the container
+                  foregroundBuilder: (context, size, user, extraInfo) {
+                    return Text(
+                      user?.name ?? "Unknown",
+                      style: TextStyle(color: Colors.white, fontSize: 16),
+                    );
+                  },
+                  backgroundBuilder: (context, size, user, extraInfo) {
+                    return Container(color: Colors.black54);
+                  },
+                ),
+                onLeave: () async {
+                  await onMeetingEnd(widget.conferenceID);
+                  _onCallEnd();
+                  _onParticipantLeave(effectiveUserID, effectiveUserName);
+                  await FirebaseFirestore.instance
+                      .collection('ScheduledCalls')
+                      .where('callerId', isEqualTo: widget.conferenceID)
+                      .get()
+                      .then((snapshot) {
+                    if (snapshot.docs.isNotEmpty) {
+                      snapshot.docs.first.reference.update({
+                        'status': 'Call Complete',
+                        'CompleteAt': Timestamp.now(),
+                      });
+                    }
+                  });
+                  await FirebaseFirestore.instance
+                      .collection('ImamCalls')
+                      .where('callerId', isEqualTo: widget.conferenceID)
+                      .get()
+                      .then((snapshot) {
+                    if (snapshot.docs.isNotEmpty) {
+                      snapshot.docs.first.reference.update({
+                        'status': 'Call Complete',
+                        'CompleteAt': Timestamp.now(),
+                      });
+                    }
+                  });
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> sendNotificationToScheduledById(String scheduledById,
+      String username, String byUser, String scheduleBy) async {
+    try {
+      // Save notification to Firestore
+      await FirebaseFirestore.instance.collection('Notifications').add({
+        'byUserId': byUser,
+        'requestSentby': username,
+        'toUserId': scheduledById,
+        'RequestSentToUsername': scheduleBy,
+        'message':
+            "Asalaamu alaikum, $username has requested another call with you.",
+        'timestamp': Timestamp.now(),
+        'status': 'waiting', // You can use 'unread' or 'new' for tracking
+      });
+
+      print("Notification saved to Firestore successfully.");
+
+      // Retrieve the recipient's device token
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(scheduledById)
+          .get();
+
+      String? deviceToken = userDoc['deviceToken'];
+
+      // ✅ Send push notification if device token is available
+      if (deviceToken != null && deviceToken.isNotEmpty) {
+        await NotificationService().sendPushNotification(
+          deviceToken,
+          "Revise Call Request 📞",
+          "Asalaamu alaikum, $username has requested another call with you.",
+        );
+        print("Push notification sent successfully.");
+      } else {
+        print(
+            "No device token found for user: $scheduledById. Push notification skipped.");
+      }
+
+      Get.snackbar(
+        "Request Sent",
+        "Your request for another call has been sent.",
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      print("Error sending notification: $e");
+      Get.snackbar(
+        "Error",
+        "Failed to send the request.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    }
+  }
+
+  Future<void> _enableScreenshotProtection() async {
+    try {
+      bool result = await _noScreenshot.screenshotOff();
+      setState(() {
+        _isScreenshotProtectionEnabled = result;
+      });
+      debugPrint('Screenshot protection enabled: $result');
+    } catch (e) {
+      debugPrint('Failed to enable screenshot protection: $e');
+    }
+  }
+
+  Future<void> _disableScreenshotProtection() async {
+    try {
+      bool result = await _noScreenshot.screenshotOn();
+      setState(() {
+        _isScreenshotProtectionEnabled = !result;
+      });
+      debugPrint('Screenshot protection disabled: $result');
+    } catch (e) {
+      debugPrint('Failed to disable screenshot protection: $e');
+    }
+  }
+}
+/////////////////////////female slot ////////
+
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/homeScreen/views/home_screen_view.dart';
+import 'package:intl/intl.dart';
+import '../../../navbar.dart';
+import '../session_Management/sessionManagement.dart';
+
+class EditFemaleSlotController extends GetxController {
+  var selectedDate = DateTime.now().obs;
+  var selectedTimeZone = ''.obs;
+  var timeSlotsByDate = <String, List<String>>{}.obs;
+  var selectedFromTime = ''.obs;
+  var selectedToTime = ''.obs;
+  var setFromTime = ''.obs;
+  var setToTime = ''.obs;
+
+
+
+
+  // TextEditingController fromTimeController = TextEditingController();
+  // TextEditingController toTimeController = TextEditingController();
+  TextEditingController dateController = TextEditingController();
+  final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  //
+  List<String> availableTimes = List.generate(
+    24 * 2, // 24 hours * 2 slots per hour (30 min intervals)
+        (index) => DateFormat.jm().format(
+      DateTime(2023, 1, 1, index ~/ 2, (index % 2) * 30),
+    ),
+  );
+  @override
+  void onInit() {
+    super.onInit();
+    dateController.text = DateFormat('MM/dd/yyyy, EEEE').format(selectedDate.value);
+    fetchAvailability(); // Fetch availability on initialization
+  }
+
+  // Future<void> fetchAvailability() async {
+  //   try {
+  //     final SessionManager sessionManager = SessionManager();
+  //     final session = await sessionManager.getUserSession();
+  //     final userId = session['userId'];
+  //
+  //     DocumentSnapshot userDoc = await _firestore.collection('users').doc(userId).get();
+  //     if (userDoc.exists && userDoc.data() != null) {
+  //       final data = userDoc.data() as Map<String, dynamic>;
+  //
+  //       if (data['availability'] != null) {
+  //         Map<String, dynamic> availability = data['availability'];
+  //         selectedTimeZone.value = availability['timeZone'] ?? '';
+  //
+  //         DateTime today = DateTime.now();
+  //         Map<String, List<String>> validAvailability = {};
+  //         bool hasPastDates = false;
+  //
+  //         // Filter to include only today and future dates
+  //         availability.forEach((date, slotData) {
+  //           DateTime slotDate = DateFormat('yyyy-MM-dd').parse(date);
+  //           if (slotDate.isAfter(today) || slotDate.isAtSameMomentAs(today)) {
+  //             validAvailability[date] = List<String>.from(slotData['timeSlots']);
+  //           } else {
+  //             hasPastDates = true; // Flag to indicate there's past data to delete
+  //           }
+  //         });
+  //
+  //         // Update timeSlotsByDate to show only valid (today and future) dates
+  //         timeSlotsByDate.assignAll(validAvailability);
+  //
+  //         // If past dates are found, update Firebase to remove them
+  //         if (hasPastDates) {
+  //           await saveFilteredAvailability(validAvailability);
+  //         }
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("Error fetching availability: $e");
+  //   }
+  // }
+  Future<void> fetchAvailability() async {
+    try {
+      final SessionManager sessionManager = SessionManager();
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      DocumentSnapshot userDoc = await _firestore.collection('users').doc(userId).get();
+      if (userDoc.exists && userDoc.data() != null) {
+        final data = userDoc.data() as Map<String, dynamic>;
+
+        if (data['availability'] != null) {
+          Map<String, dynamic> availability = data['availability'];
+
+          DateTime today = DateTime.now();
+          Map<String, List<String>> validAvailability = {};
+          bool hasPastDates = false;
+
+          availability.forEach((date, slotData) {
+            DateTime slotDate = DateFormat('yyyy-MM-dd').parse(date);
+            if (slotDate.isAfter(today) || slotDate.isAtSameMomentAs(today)) {
+              validAvailability[date] = List<String>.from(slotData['timeSlots']);
+
+              // Assign the correct timezone for the selected date
+              if (date == DateFormat('yyyy-MM-dd').format(selectedDate.value)) {
+                selectedTimeZone.value = slotData['timeZone'] ?? '';
+              }
+            } else {
+              hasPastDates = true;
+            }
+          });
+
+          timeSlotsByDate.assignAll(validAvailability);
+
+          if (hasPastDates) {
+            await saveFilteredAvailability(validAvailability);
+          }
+        }
+      }
+    } catch (e) {
+      print("Error fetching availability: $e");
+    }
+  }
+
+
+  Future<void> saveFilteredAvailability(Map<String, List<String>> validAvailability) async {
+    try {
+      final SessionManager sessionManager = SessionManager();
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      await _firestore.collection('users').doc(userId).update({
+        'availability': validAvailability.map((date, slots) => MapEntry(date, {
+          'timeSlots': slots,
+          'timeZone': selectedTimeZone.value,
+        })),
+      });
+    } catch (e) {
+      print("Error saving filtered availability: $e");
+    }
+  }
+  void toggleFromTimePickerVisibility() {
+    isFromTimePickerVisible.value = !isFromTimePickerVisible.value;
+    if (isToTimePickerVisible.value) isToTimePickerVisible.value = false;
+  }
+
+  void toggleToTimePickerVisibility() {
+    isToTimePickerVisible.value = !isToTimePickerVisible.value;
+    if (isFromTimePickerVisible.value) isFromTimePickerVisible.value = false;
+  }
+
+  void updateFromTime(DateTime time) {
+   selectedFromTime.value = time;
+  }
+
+  void updateToTime(DateTime time) {
+    selectedToTime.value = time;
+  }
+  // void updateSelectedDate(DateTime newDate) {
+  //   selectedDate.value = newDate;
+  //   dateController.text = DateFormat('MM/dd/yyyy, EEEE').format(newDate);
+  // }
+
+
+  void updateSelectedDate(DateTime newDate) {
+    selectedDate.value = newDate;
+    dateController.text = DateFormat('MM/dd/yyyy, EEEE').format(newDate);
+  }
+  Future<bool> addNewSlot() async {
+    String fromFormatted = DateFormat.jm().format(
+      DateFormat("h:mm a").parse(selectedFromTime.value),
+    );
+    String toFormatted = DateFormat.jm().format(
+      DateFormat("h:mm a").parse(selectedToTime.value),
+    );
+
+    String timeSlot = "$fromFormatted - $toFormatted ${selectedTimeZone.value}";
+
+    String dateKey = DateFormat('yyyy-MM-dd').format(selectedDate.value);
+
+    if (timeSlotsByDate.containsKey(dateKey)) {
+      timeSlotsByDate[dateKey]?.add(timeSlot);
+    } else {
+      timeSlotsByDate[dateKey] = [timeSlot];
+    }
+
+    // Save the updated availability to Firebase
+    await saveAvailability();
+
+    clearFields();
+    return true;
+  }
+
+  void clearFields() {
+    selectedFromTime.value = '';
+    selectedToTime.value = '';
+    // isFromTimePickerVisible.value = false;
+    // isToTimePickerVisible.value = false;
+  }
+
+
+
+  // Future<bool> addNewSlot() async {
+  //   String fromFormatted = DateFormat.jm().format(fromTime.value); // Format time
+  //   String timeSlot = "$fromFormatted"; // Include timezone
+  //
+  //   String dateKey = DateFormat('yyyy-MM-dd').format(selectedDate.value);
+  //
+  //   if (timeSlotsByDate.containsKey(dateKey)) {
+  //     timeSlotsByDate[dateKey]?.add(timeSlot);
+  //   } else {
+  //     timeSlotsByDate[dateKey] = [timeSlot];
+  //   }
+  //
+  //   // Ensure data consistency
+  //   timeSlotsByDate[dateKey] = timeSlotsByDate[dateKey]!;
+  //
+  //   clearFields();
+  //   return true; // Success
+  // }
+
+
+
+  void removeTimeSlot(String dateKey, String timeSlot) async {
+    // Remove the specified time slot
+    timeSlotsByDate[dateKey]?.remove(timeSlot);
+
+    // If there are no slots left on that date, remove the entire date entry
+    if (timeSlotsByDate[dateKey]?.isEmpty ?? true) {
+      timeSlotsByDate.remove(dateKey);
+    } else {
+      // Reassign to trigger UI update if there are still slots
+      timeSlotsByDate[dateKey] = timeSlotsByDate[dateKey]!;
+    }
+
+    // Save changes to Firebase and pass isRemoval as true
+    await saveAvailability(isRemoval: true);
+  }
+
+  Future<void> saveAvailability({bool isRemoval = false}) async {
+    try {
+      final SessionManager sessionManager = SessionManager();
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      // Save availability to Firestore
+      await _firestore.collection('users').doc(userId).update({
+        'availability': timeSlotsByDate.map((date, slots) => MapEntry(date, {
+          'timeSlots': slots,
+          'timeZone': selectedTimeZone.value,
+        })),
+      });
+
+      // Navigate only after successful save
+      Get.to(() => CustomNavigationBar());
+
+      // Show snackbar for success or removal
+      Get.snackbar(
+        isRemoval ? "Slot Removed" : "Success",
+        isRemoval
+            ? "The selected time slot was removed successfully."
+            : "Availability saved successfully.",
+        backgroundColor: isRemoval ? Colors.orange : Colors.green,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      // Show error snackbar if saving fails
+      Get.snackbar(
+        "Error",
+        "Failed to save availability.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      print("Error saving availability: $e");
+    }
+  }
+  // Future<void> saveAvailability({bool isRemoval = false}) async {
+  //   try {
+  //     final SessionManager sessionManager = SessionManager();
+  //     final session = await sessionManager.getUserSession();
+  //     final userId = session['userId'];
+  //
+  //     // Save availability with time slots only (remove timezone)
+  //     await _firestore.collection('users').doc(userId).update({
+  //       'availability': timeSlotsByDate.map((date, slots) => MapEntry(date, {
+  //         'timeSlots': slots, // Only save the time slots, no timezone
+  //       })),
+  //     });
+  //
+  //     // Navigate only after successful save
+  //     Get.to(() => CustomNavigationBar());
+  //
+  //     // Show snackbar for success or removal
+  //     Get.snackbar(
+  //       isRemoval ? "Slot Removed" : "Success",
+  //       isRemoval
+  //           ? "The selected time slot was removed successfully."
+  //           : "Availability saved successfully.",
+  //       backgroundColor: isRemoval ? Colors.orange : Colors.green,
+  //       colorText: Colors.white,
+  //     );
+  //   } catch (e) {
+  //     // Show error snackbar if saving fails
+  //     Get.snackbar(
+  //       "Error",
+  //       "Failed to save availability.",
+  //       backgroundColor: Colors.red,
+  //       colorText: Colors.white,
+  //     );
+  //     print("Error saving availability: $e");
+  //   }
+  // }
+
+
+
+
+
+}
+

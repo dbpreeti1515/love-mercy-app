@@ -35,6 +35,10 @@ abstract class Routes {
   static const USER_PROFILE_DETAIL_SCREEN = _Paths.USER_PROFILE_DETAIL_SCREEN;
   static const IMAMM_PROFILE_DETAIL_SCREEN = _Paths.IMAMM_PROFILE_DETAIL_SCREEN;
   static const MY_SUBCRIPTION_SCREEN = _Paths.MY_SUBCRIPTION_SCREEN;
+  static const MY_LIKES_SCREEN = _Paths.MY_LIKES_SCREEN;
+  static const MY_MATCH_SCREEN = _Paths.MY_MATCH_SCREEN;
+  static const MY_INTEREST_SHOWN = _Paths.MY_INTERESTSHOWN_SCREEN;
+  static const MY_SCHEDULECALLSCREEN_SCREEN = _Paths.MY_SCHEDULECALLSCREEN_SCREEN;
 }
 
 abstract class _Paths {
@@ -70,4 +74,8 @@ abstract class _Paths {
   static const USER_PROFILE_DETAIL_SCREEN = '/user-profile-detail-screen';
   static const IMAMM_PROFILE_DETAIL_SCREEN = '/imamm-profile-detail-screen';
   static const MY_SUBCRIPTION_SCREEN = '/my-subcription-screen';
+  static const MY_LIKES_SCREEN = '/my-likes-screen';
+  static const MY_MATCH_SCREEN = '/my-match-screen';
+  static const MY_INTERESTSHOWN_SCREEN = '/interest-screen';
+  static const MY_SCHEDULECALLSCREEN_SCREEN = '/schedulecall-screen';
 }

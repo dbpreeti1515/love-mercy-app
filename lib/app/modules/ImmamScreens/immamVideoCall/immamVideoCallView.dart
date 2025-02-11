@@ -120,22 +120,42 @@ class ImmamvideocallView extends GetView<ImmamvideocallController> {
   }
 
   Widget _buildJoinCallButton(ImmamvideocallController controller, double h, double w) {
-    return CustomButton(
-      text: "Schedule Call",
-      onTap: () {
-        controller.saveScheduledCallToFirebase(
-          callRequestId: callRequestId,
-          requestedById: requestedbyId,
-          requestedByname: requestedByName,
-          date: date,
-          time: time,
-          ImamID: controller.selectedImamDetails['imamID'],
-          ImamName: controller.selectedImamDetails['imamName'],
-        );
-      },
-      height: h / 17,
-      width: w / 2.6,
-      textStyle: AppTextstyle.whitemid,
-    );
+    return Obx(() {
+      // Check if the call has been scheduled
+      bool isCallScheduled = controller.isCallScheduled.value;
+
+      return Column(
+        children: [
+          // CircleAvatar is shown when the call is scheduled
+          if (isCallScheduled)
+            CircleAvatar(
+              radius: 30,
+              backgroundColor: kPrimaryColor,
+              child: Icon(Icons.check, color: Colors.white),
+            ),
+          SizedBox(height: 10),
+          CustomButton(
+            text: isCallScheduled ? "Call Scheduled" : "Schedule Call",
+            onTap: () {
+              if (!isCallScheduled) {
+                controller.saveScheduledCallToFirebase(
+                  callRequestId: callRequestId,
+                  requestedById: requestedbyId,
+                  requestedByname: requestedByName,
+                  date: date,
+                  time: time,
+                  ImamID: controller.selectedImamDetails['imamID'],
+                  ImamName: controller.selectedImamDetails['imamName'],
+                );
+              }
+            },
+            height: h / 17,
+            width: w / 2.6,
+            textStyle: AppTextstyle.whitemid,
+          ),
+        ],
+      );
+    });
   }
+
 }

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../../../navbar.dart';
 import '../StripeService/stripeService.dart';
+import '../notificationservice/notificationService.dart';
 import '../session_Management/sessionManagement.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:timezone/data/latest.dart' as tz;
@@ -421,6 +422,27 @@ class waliRequestController extends GetxController {
           .add(notificationData);
 
       print("Notification created successfully.");
+      String? imamDeviceToken;
+      if (imamId != null) {
+        DocumentSnapshot imamDoc = await FirebaseFirestore.instance
+            .collection('imams')
+            .doc(imamId)
+            .get();
+
+        imamDeviceToken = imamDoc.data() != null ? imamDoc.get('onesignal_player_id') as String? : null;
+      }
+      if (imamId != null && imamDeviceToken != null && imamDeviceToken.isNotEmpty) {
+        await NotificationService().sendOneSignalNotification(
+            imamDeviceToken,
+            "You have a new call request for ${selectedDate.value} at ${selectedTimeSlot.value}.",
+            "New Call Request 📞",
+            "home"
+          // "A call request to you has been canceled.",
+        );
+        print("Push notification sent to Imam.");
+      } else if (imamId != null) {
+        print("No device token found for Imam: $imamId. Push notification skipped.");
+      }
       // Get.snackbar(
       //   "Success",
       //   "Call request and notification sent successfully.",

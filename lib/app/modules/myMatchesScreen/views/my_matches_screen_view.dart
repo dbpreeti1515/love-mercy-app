@@ -12,7 +12,8 @@ class MyMatchesScreenView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(MyMatchesScreenController());
-    controller.fetchMatches();
+
+    // controller.fetchMatches();
 
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;

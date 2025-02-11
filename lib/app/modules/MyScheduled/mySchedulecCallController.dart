@@ -2,19 +2,24 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/MyScheduled/myScheduleCallScreen.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 
 import '../femaleVideoCall/videocall.dart';
 import '../session_Management/sessionManagement.dart';
 
 class MyschedulecallController extends GetxController {
   // Observable list to store scheduled calls
+  static MyschedulecallController get instance=> Get.find();
   var scheduledCalls = <Map<String, dynamic>>[].obs;
   var isLoading = false.obs; // Loading indicator
   var loggedInUserName = ''.obs; // Store logged-in user name
   var loggedInUserGender = ''.obs; // Store logged-in user gender
   var loggedInUserid = ''.obs; // Store logged-in user ID
   final sessionManager = SessionManager();
+
+
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
   @override

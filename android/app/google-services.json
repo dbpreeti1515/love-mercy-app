@@ -7,6 +7,50 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:464827540556:android:924ec9258981949ba680e9",
+        "android_client_info": {
+          "package_name": "com.inloveandmercy.DatingApp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "464827540556-rgo3tge3dd7bsvsb5bilvedtj9uuf5et.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inloveandmercy.DatingApp",
+            "certificate_hash": "9403f0f755993bab048236bde81d02a2cb6e8042"
+          }
+        },
+        {
+          "client_id": "464827540556-gijmq7hbib8quq1k6nj7irf82evsqnih.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDOmdqUxnUthirUmwIoPtip64Rf5pYQ76Y"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "464827540556-gijmq7hbib8quq1k6nj7irf82evsqnih.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "464827540556-iok8t10ojlvumm8k8nqnottedvom4oog.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.inloveandmercy.inlove-Mercy"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:464827540556:android:193512b3d6012407a680e9",
         "android_client_info": {
           "package_name": "com.inloveandmercy.inloveandmercy"
@@ -14,11 +58,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "464827540556-uqoq72m26302qq5qv91hojcsiq2rm83l.apps.googleusercontent.com",
+          "client_id": "464827540556-aintg8hsca7strpk9vpvep9ejuoa9cs4.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.inloveandmercy.inloveandmercy",
-            "certificate_hash": "0c891f5ae1aa69ebaed63e84071e7046cdb92049"
+            "certificate_hash": "9403f0f755993bab048236bde81d02a2cb6e8042"
           }
         },
         {

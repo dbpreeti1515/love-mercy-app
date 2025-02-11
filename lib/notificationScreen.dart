@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import 'package:rxdart/rxdart.dart';
 
 import 'app/modules/homeScreen/controllers/home_screen_controller.dart';
+import 'app/modules/notificationservice/notificationService.dart';
 import 'app/modules/requestCallUser/requestUserCallView.dart';
 import 'app/modules/session_Management/sessionManagement.dart';
 
@@ -64,7 +65,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
       print("Error clearing notifications: $e");
     }
   }
-
   Future<void> updateNotificationStatus(String notificationId, String newStatus) async {
     try {
       final notificationSnapshot = await _firestore.collection('Notifications').doc(notificationId).get();
@@ -86,19 +86,24 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
       // Create new notification based on the updated status
       Map<String, dynamic> newNotificationData;
+      String notificationMessage = "";
 
       if (newStatus == 'accepted') {
+        notificationMessage =
+        "Asalaamu alaikum. ${requestedByName} is interested in another call. Feel free to schedule another call.";
         newNotificationData = {
           'toUserId': requestedBy,
-          'message': "Asalaamu alaikum. ${requestedByName} is interested in another call. Feel free to schedule another call.",
+          'message': notificationMessage,
           'status': 'Request Accepted',
           'timestamp': FieldValue.serverTimestamp(),
           'requestedBy': toUserId,
         };
       } else if (newStatus == 'denied') {
+        notificationMessage =
+        "${Homecontroller.userName.value} is no longer interested to continue, JazakAllahu khairyn for your time and May Allah bring you the best spouse.";
         newNotificationData = {
           'toUserId': requestedBy,
-          'message': "${Homecontroller.userName.value} is no longer interested to continue, JazakAllahu khairyn for your time and May Allah bring you the best spouse.",
+          'message': notificationMessage,
           'status': 'Request Denied',
           'timestamp': FieldValue.serverTimestamp(),
           'requestedBy': toUserId,
@@ -109,6 +114,36 @@ class _NotificationScreenState extends State<NotificationScreen> {
 
       await _firestore.collection('Notifications').add(newNotificationData);
       print("Notification sent to requester: $requestedBy");
+
+      // ✅ Retrieve the recipient's device token
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(requestedBy)
+          .get();
+
+      String? deviceToken = userDoc['deviceToken'];
+      String playerid = userDoc['onesignal_player_id'];
+
+      // ✅ Send push notification if device token is available
+      if (playerid != null && playerid.isNotEmpty) {
+        // await NotificationService().sendPushNotification(
+        //   deviceToken,
+        //   "Call Request Update 📞",
+        //   notificationMessage,
+        // );
+        print("player id = $playerid");
+        await NotificationService().sendOneSignalNotification(
+            playerid.toString(),
+            notificationMessage,
+            "Call Request Update 📞",
+            "notification"
+          // "A call request to you has been canceled.",
+        );
+        print("✅ Push notification sent successfully.");
+        print("Push notification sent successfully.");
+      } else {
+        print("No device token found for user: $requestedBy. Push notification skipped.");
+      }
 
       // Success Snackbar
       Get.snackbar(
@@ -128,6 +163,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       print("Error updating notification status: $e");
     }
   }
+
 
   @override
   Widget build(BuildContext context) {

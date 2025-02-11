@@ -75,58 +75,76 @@ class FemalevideocallView extends GetView<FemalevideocallController> {
           icon: Icon(Icons.arrow_back_ios, color: Colors.white),
         ),
       ),
-      body: Padding(
-        padding: EdgeInsets.all(w / 20),
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(),
-              const SizedBox(height: 20),
-              _buildDateTimeSection(),
-              const SizedBox(height: 20),
-              _buildAddImamOption(controller),
-              const SizedBox(height: 20),
-              Obx(() {
-                if (controller.addImam.value) {
-                  if (controller.isLoading.value) {
-                    return Center(child: CircularProgressIndicator());
-                  } else if (controller.imamSchedule.isEmpty) {
-                    return Center(
-                      child: Column(
-                        children: [
-                          Text(
-                            "No Imam subscribed. Please subscribe to an Imam to schedule a call.",
-                            style: AppTextstyle.greysmall15,
-                            textAlign: TextAlign.center,
+      body: Stack(
+        children: [
+          Padding(
+            padding: EdgeInsets.all(w / 20),
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildHeader(),
+                  const SizedBox(height: 20),
+                  _buildDateTimeSection(),
+                  const SizedBox(height: 20),
+                  _buildAddImamOption(controller),
+                  const SizedBox(height: 20),
+                  Obx(() {
+                    if (controller.addImam.value) {
+                       if (controller.imamSchedule.isEmpty) {
+                        return Center(
+                          child: Column(
+                            children: [
+                              Text(
+                                "No Imam subscribed. Please subscribe to an Imam to schedule a call.",
+                                style: AppTextstyle.greysmall15,
+                                textAlign: TextAlign.center,
+                              ),
+                              SizedBox(height: h / 90),
+                              CustomButton(
+                                  text: "Add Imam",
+                                  onTap: () {
+                                    Navigator.of(context).push(MaterialPageRoute(
+                                      builder: (_) =>
+                                          CustomNavigationBar(initialIndex: 3),
+                                    ));
+                                  },
+                                  height: h / 20,
+                                  width: w / 2.5,
+                                  textStyle: AppTextstyle.whitemid)
+                            ],
                           ),
-                          SizedBox(height: h / 90),
-                          CustomButton(
-                              text: "Add Imam",
-                              onTap: () {
-                                Navigator.of(context).push(MaterialPageRoute(
-                                  builder: (_) =>
-                                      CustomNavigationBar(initialIndex: 3),
-                                ));
-                              },
-                              height: h / 20,
-                              width: w / 2.5,
-                              textStyle: AppTextstyle.whitemid)
-                        ],
-                      ),
-                    );
-                  } else {
-                    return _buildSubscribedImamDetails(controller);
-                  }
-                } else {
-                  return SizedBox.shrink();
-                }
-              }),
-              const SizedBox(height: 20),
-              _buildActionButtons(controller, h, w),
-            ],
+                        );
+                      } else {
+                        return _buildSubscribedImamDetails(controller);
+                      }
+                    } else {
+                      return SizedBox.shrink();
+                    }
+                  }),
+                  const SizedBox(height: 20),
+                  _buildActionButtons(controller, h, w),
+                ],
+              ),
+            ),
           ),
-        ),
+          Obx(() {
+            if (controller.isScheduling.value) {
+              return Container(
+                width: double.infinity,
+                height: double.infinity,
+                color: Colors.black.withOpacity(0.5), // Semi-transparent background
+                child: Center(
+                  child: CircularProgressIndicator(
+                    color: kPrimaryColor,
+                  ),
+                ),
+              );
+            } else {
+              return SizedBox.shrink();
+            }
+          }),
+        ],
       ),
     );
   }
@@ -276,4 +294,6 @@ class FemalevideocallView extends GetView<FemalevideocallController> {
       textStyle: AppTextstyle.whitemid,
     );
   }
+
+
 }

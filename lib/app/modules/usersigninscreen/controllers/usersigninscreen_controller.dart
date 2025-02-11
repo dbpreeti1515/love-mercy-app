@@ -9,7 +9,7 @@ class UsersigninscreenController extends GetxController {
 
   RxBool isLoading = false.obs;
 
-  Future<User?> signInUser(String email, String password, String selectedUserType) async {
+  Future<User?> signInUser(String email, String password, String selectedUserType, String deviceToken, String playerToken) async {
     isLoading.value = true;
 
     try {
@@ -39,8 +39,18 @@ class UsersigninscreenController extends GetxController {
         password: password,
       );
 
+      User? user = userCredential.user;
+      if (user != null) {
+        // 🔥 Save deviceToken in Firestore based on user type
+        await _firestore.collection(collection).doc(user.uid).update({
+          'deviceToken': deviceToken,
+          'onesignal_player_id':playerToken
+        });
+        print("[DEBUG] Device Token saved in Firestore for $selectedUserType.");
+      }
+
       isLoading.value = false;
-      return userCredential.user;
+      return user;
     } on FirebaseAuthException catch (e) {
       isLoading.value = false;
       String errorMessage = e.code == 'user-not-found'
@@ -50,6 +60,11 @@ class UsersigninscreenController extends GetxController {
           : 'Sign-in failed. Please try again.';
 
       MySnackBar.showError(title: 'Sign In Failed', message: errorMessage);
+      return null;
+    } catch (error) {
+      isLoading.value = false;
+      print("[ERROR] Failed to sign in: $error");
+      MySnackBar.showError(title: 'Sign In Failed', message: 'Something went wrong. Please try again.');
       return null;
     }
   }

@@ -2,49 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <!-- App Transport Security Configuration -->
-   <key>NSAppTransportSecurity</key>
-   <dict>
-       <key>NSExceptionDomains</key>
-       <dict>
-           <key>api.stripe.com</key>
-           <dict>
-               <key>NSIncludesSubdomains</key>
-               <true/>
-               <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-               <false/>
-               <key>NSTemporaryExceptionMinimumTLSVersion</key>
-               <string>TLSv1.2</string>
-           </dict>
-       </dict>
-   </dict>
-
-
-    <!-- Firebase Reverse Client ID for Authentication -->
-    <key>CFBundleURLTypes</key>
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
     <array>
-        <dict>
-            <key>CFBundleURLSchemes</key>
-            <array>
-                <!-- Replace with your actual Reverse Client ID from GoogleService-Info.plist -->
-                <string>com.googleusercontent.apps.464827540556-iok8t10ojlvumm8k8nqnottedvom4oog</string>
-            </array>
-        </dict>
+        <string>com.inloveandmercy.backgroundtask</string>
     </array>
-
-    <!-- Stripe Merchant Identifier for Apple Pay -->
-    <key>NSApplePayUsageDescription</key>
-    <string>We need Apple Pay access for secure payments.</string>
-
-    <key>com.apple.developer.in-app-payments</key>
-    <array>
-        <string>merchant.com.inloveandmercy</string>
-    </array>
-    <key>StripePublishableKey</key>
-    <string>pk_test_51P6vYERuxro6TCCjutuNa6GzvpEi31Ap9ugXoxMRX3RgKEqKlaGod9vkxMnRKiXTcrZqj6uk2wOX6zQlby9wMLwh00SUk3G9IG</string>
-
-
-    <!-- General App Configuration -->
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
     <key>CFBundleDevelopmentRegion</key>
@@ -63,65 +24,63 @@
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
     <string>$(FLUTTER_BUILD_NAME)</string>
-    <key>CFBundleSignature</key>
-    <string>????</string>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>com.googleusercontent.apps.464827540556-iok8t10ojlvumm8k8nqnottedvom4oog</string>
+            </array>
+        </dict>
+    </array>
     <key>CFBundleVersion</key>
     <string>$(FLUTTER_BUILD_NUMBER)</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
-    <key>UIApplicationSupportsIndirectInputEvents</key>
-    <true/>
-
-    <!-- Background Modes -->
-       <key>UIBackgroundModes</key>
-       <array>
-           <string>audio</string>
-           <string>external-accessory</string>
-           <string>fetch</string>
-           <string>processing</string>
-           <string>remote-notification</string>
-           <string>voip</string>
-       </array>
-
-       <!-- Background Task Scheduler Permitted Identifiers -->
-       <key>BGTaskSchedulerPermittedIdentifiers</key>
-       <array>
-           <string>com.inloveandmercy.backgroundtask</string>
-       </array>
-    <!-- Permissions for Camera and Microphone Access -->
-    <key>NSCameraUsageDescription</key>
-    <string>We need access to your camera for video calls.</string>
-    <key>NSMicrophoneUsageDescription</key>
-    <string>We need access to your microphone for audio during video calls.</string>
-
-    <!-- Permissions for Photo Library Access -->
-    <key>NSPhotoLibraryUsageDescription</key>
-    <string>We need access to your photo library to upload and select images.</string>
-    <key>NSContactsUsageDescription</key>
-    <string>We need access to your contacts to help you invite friends to join the app.</string>
-
-
-<!-- Permissions for Apple Pay -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSExceptionDomains</key>
+        <dict>
+            <key>api.stripe.com</key>
+            <dict>
+                <key>NSIncludesSubdomains</key>
+                <true/>
+                <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
+                <false/>
+                <key>NSTemporaryExceptionMinimumTLSVersion</key>
+                <string>TLSv1.2</string>
+            </dict>
+        </dict>
+    </dict>
     <key>NSAppleMusicUsageDescription</key>
     <string>Enable payments using Apple Pay.</string>
-
-
+    <key>NSApplePayUsageDescription</key>
+    <string>We need Apple Pay access for secure payments.</string>
     <key>NSCameraUsageDescription</key>
-    <string>Scan your card to add it automatically</string>
-    <key>NSCameraUsageDescription
-    &lt;string&gt;To scan cards&lt;/string&gt;</key>
-    <string>To scan cards</string>
-
-
-
-
-    <!-- Launch Screen -->
+    <string>We require camera access to scan cards and connect during calls.</string>
+    <key>NSContactsUsageDescription</key>
+    <string>We need access to your contacts to help you invite friends to join the app.</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>We need access to your microphone for audio during video calls.</string>
+    <key>NSPhotoLibraryUsageDescription</key>
+    <string>We need access to your photo library to upload and select images.</string>
+    <key>StripePublishableKey</key>
+    <string>pk_test_51P6vYERuxro6TCCjutuNa6GzvpEi31Ap9ugXoxMRX3RgKEqKlaGod9vkxMnRKiXTcrZqj6uk2wOX6zQlby9wMLwh00SUk3G9IG</string>
+    <key>UIApplicationSupportsIndirectInputEvents</key>
+    <true/>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>audio</string>
+        <string>external-accessory</string>
+        <string>fetch</string>
+        <string>processing</string>
+        <string>remote-notification</string>
+        <string>voip</string>
+    </array>
     <key>UILaunchStoryboardName</key>
     <string>LaunchScreen</string>
     <key>UIMainStoryboardFile</key>
     <string>Main</string>
-
-    <!-- Supported Interface Orientations -->
     <key>UISupportedInterfaceOrientations</key>
     <array>
         <string>UIInterfaceOrientationPortrait</string>
@@ -134,6 +93,10 @@
         <string>UIInterfaceOrientationPortraitUpsideDown</string>
         <string>UIInterfaceOrientationLandscapeLeft</string>
         <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>com.apple.developer.in-app-payments</key>
+    <array>
+        <string>merchant.com.inloveandmercy</string>
     </array>
 </dict>
 </plist>

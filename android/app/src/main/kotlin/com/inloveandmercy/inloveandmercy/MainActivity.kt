@@ -1,4 +1,4 @@
-package com.inloveandmercy.inloveandmercy
+package com.inloveandmercy.DatingApp
 
 import android.app.Activity
 import android.os.Bundle

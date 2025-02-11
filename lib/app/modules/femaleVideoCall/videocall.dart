@@ -1,3 +1,4 @@
+
 // Flutter Core
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -19,7 +20,7 @@ import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 import '../../utils/constant.dart';
 import '../ImmamScreens/navBar/ImmamNavBar/NavBaar.dart';
 import 'package:zego_uikit_prebuilt_video_conference/zego_uikit_prebuilt_video_conference.dart'
-    as conference;
+as conference;
 
 // Utilities
 import 'package:uuid/uuid.dart';
@@ -28,6 +29,7 @@ import 'package:uuid/uuid.dart';
 
 // Custom Controllers and Services
 import '../MyScheduled/mySchedulecCallController.dart';
+import '../notificationservice/notificationService.dart';
 import '../session_Management/sessionManagement.dart';
 
 class VideoConferencePage extends StatefulWidget {
@@ -50,7 +52,6 @@ class VideoConferencePage extends StatefulWidget {
 
   @override
   _VideoConferencePageState createState() => _VideoConferencePageState();
-
 }
 
 class _VideoConferencePageState extends State<VideoConferencePage> {
@@ -60,21 +61,20 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
   String? userType;
   String? UserByid;
   final MyschedulecallController controller =
-      Get.put(MyschedulecallController());
+  Get.put(MyschedulecallController());
   final SessionManager sessionManager = SessionManager();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   static const MethodChannel platform =
-      MethodChannel('com.inloveandmercy.screenshot');
+  MethodChannel('com.inloveandmercy.screenshot');
   Timer? _timer; // For managing the timer
   DateTime? _callStartTime;
   Rx<Duration> callDuration = Duration.zero.obs; // Make call duration reactive
   final NoScreenshot _noScreenshot = NoScreenshot.instance;
   bool _isScreenshotProtectionEnabled = false;
   Map<String, DateTime> participantJoinTimes =
-      {}; // Track participant join times
+  {}; // Track participant join times
   StreamSubscription? participantSubscription;
 
-  Duration _callDuration = Duration.zero; // To store the call duration
   @override
   void initState() {
     super.initState();
@@ -82,28 +82,16 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
     effectiveUserID = widget.userid ?? Uuid().v4();
     effectiveUserName = widget.username ?? "Guest";
     fetchUserData(); // Fetch user data during initialization
-    // enableScreenshotRestriction();
-    // ScreenshotRestriction.disableScreenshotRestriction(); // Call the method to disable screenshots
-
-
     _onCallStart();
     _enableScreenshotProtection();
     _listenToParticipantChanges();
-    // initZegoSDK();
   }
-
 
   void startCallTimer() {
     _timer = Timer.periodic(Duration(seconds: 1), (timer) {
       callDuration.value =
           callDuration.value + Duration(seconds: 1); // Update reactive variable
     });
-  }
-
-  String _formatDuration(Duration duration) {
-    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return "$minutes:$seconds";
   }
 
   void _listenToParticipantChanges() {
@@ -130,8 +118,8 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
       if (userId != null && userTypeFromSession != null) {
         final userDoc = await _firestore
             .collection(
-              userTypeFromSession == "Imam" ? 'imams' : 'users',
-            )
+          userTypeFromSession == "Imam" ? 'imams' : 'users',
+        )
             .doc(userId)
             .get();
 
@@ -150,11 +138,9 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
     }
   }
 
-  void _onCallStart() async{
-    // await _enableScreenshotProtection(); // Enable screenshot protection
+  void _onCallStart() async {
     _callStartTime = DateTime.now();
     startCallTimer();
-
     _firestore.collection('Calls').doc(widget.conferenceID).set({
       'conferenceID': widget.conferenceID,
       'startTime': _callStartTime,
@@ -187,28 +173,93 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
     print("Participant joined: $participantName at $joinTime");
   }
 
-  void _onParticipantLeave(String participantID, String participantName) {
+  // void _onParticipantLeave(String participantID, String participantName) {
+  //   final leaveTime = DateTime.now();
+  //   final joinTime = participantJoinTimes[participantID] ?? leaveTime;
+  //   final duration = leaveTime.difference(joinTime);
+  //
+  //   _firestore.collection('Calls').doc(widget.conferenceID).update({
+  //     'participants': FieldValue.arrayUnion([
+  //       {
+  //         'userID': participantID,
+  //         'userName': participantName,
+  //         'joinedAt': joinTime,
+  //         'leftAt': leaveTime,
+  //         'duration': duration.inSeconds,
+  //       }
+  //     ]),
+  //   });
+  //
+  //   print(
+  //       "Participant left: $participantName at $leaveTime after $duration seconds");
+  // }
+  void _onParticipantLeave(String participantID, String participantName) async {
     final leaveTime = DateTime.now();
     final joinTime = participantJoinTimes[participantID] ?? leaveTime;
     final duration = leaveTime.difference(joinTime);
 
-    _firestore.collection('Calls').doc(widget.conferenceID).update({
-      'participants': FieldValue.arrayUnion([
-        {
-          'userID': participantID,
-          'userName': participantName,
-          'joinedAt': joinTime,
-          'leftAt': leaveTime,
-          'duration': duration.inSeconds,
-        }
-      ]),
-    });
+    DocumentReference callRef = _firestore.collection('Calls').doc(widget.conferenceID);
 
-    print(
-        "Participant left: $participantName at $leaveTime after $duration seconds");
+    try {
+      // --- Update Calls Collection (Log Leave Time, Don't Remove from joinedUsers) ---
+      await callRef.update({
+        'participants': FieldValue.arrayUnion([
+          {
+            'userID': participantID,
+            'userName': participantName,
+            'joinedAt': joinTime,
+            'leftAt': leaveTime,
+            'duration': duration.inSeconds,
+          }
+        ]),
+      });
+      print("Updated Calls: Logged participant leave time and duration.");
+
+      // --- Find the correct ScheduledCalls document where conferenceID matches ---
+      QuerySnapshot scheduledCallSnapshot = await _firestore
+          .collection('ScheduledCalls')
+          .where('callerId', isEqualTo: widget.conferenceID)
+          .get();
+
+      if (scheduledCallSnapshot.docs.isNotEmpty) {
+        DocumentSnapshot scheduledCallDoc = scheduledCallSnapshot.docs.first;
+        DocumentReference scheduledCallRef = scheduledCallDoc.reference;
+
+        Map<String, dynamic> scheduledCallData = scheduledCallDoc.data() as Map<String, dynamic>;
+
+        List<String> scheduledJoinedUsers = List<String>.from(scheduledCallData['joinedUsers'] ?? []);
+        List<String> startedByIds = List<String>.from(scheduledCallData['startedById'] ?? []);
+        List<String> startedByNames = List<String>.from(scheduledCallData['startedByName'] ?? []);
+
+        // Remove participant from joined users
+        scheduledJoinedUsers.remove(participantID);
+
+        // If the user was one of the starters, remove them
+        if (startedByIds.contains(participantID)) {
+          startedByIds.remove(participantID);
+          startedByNames.remove(participantName);
+        }
+
+        // Prepare update data
+        Map<String, dynamic> scheduledUpdateData = {
+          'joinedUsers': scheduledJoinedUsers,
+          'startedById': startedByIds.isNotEmpty ? startedByIds : FieldValue.delete(),
+          'startedByName': startedByNames.isNotEmpty ? startedByNames : FieldValue.delete(),
+        };
+
+        // Update Firestore
+        await scheduledCallRef.update(scheduledUpdateData);
+        print("Updated ScheduledCalls: Removed participant and cleared starter details if needed.");
+      }
+    } catch (e) {
+      print("Error updating call data: $e");
+    }
   }
 
-  void _onCallEnd() async{
+
+
+
+  void _onCallEnd() async {
     await _disableScreenshotProtection(); // Disable screenshot protection
 
     _timer?.cancel();
@@ -224,24 +275,6 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
     print("Call ended at $callEndTime, total duration: $totalCallDuration");
   }
 
-  // Future<void> enableScreenshotRestriction() async {
-  //   try {
-  //     await platform.invokeMethod('enableScreenshotRestriction');
-  //     print("Screenshot restriction enabled.");
-  //   } on PlatformException catch (e) {
-  //     print("Failed to enable screenshot restriction: ${e.message}");
-  //   }
-  // }
-
-  // Future<void> disableScreenshotRestriction() async {
-  //   try {
-  //     await platform.invokeMethod('disableScreenshotRestriction');
-  //     print("Screenshot restriction disabled.");
-  //   } on PlatformException catch (e) {
-  //     print("Failed to disable screenshot restriction: ${e.message}");
-  //   }
-  // }
-
   Future<void> onMeetingEnd(String callerId) async {
     try {
       final querySnapshot = await _firestore
@@ -253,7 +286,7 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
         final doc = querySnapshot.docs.first;
 
         //Schedule call cut
-        await doc.reference.delete();
+        // await doc.reference.delete();
 
         Get.snackbar(
             "Meeting Ended", "The meeting has been successfully ended.",
@@ -266,7 +299,6 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
       print("User Gender = $userGender, User Type = $userType");
       if (userGender == 'Male' && userType == 'User') {
         _showRequestAgainPopup(effectiveUserName, UserByid);
-
       }
       if (userType == "Imam") {
         Get.off(ImmamNavigationBar());
@@ -284,24 +316,38 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
   }
 
   Future<void> _showRequestAgainPopup(username, userID) async {
-    await Future.delayed(Duration(milliseconds: 100)); // Delay to ensure UI thread is free
+    await Future.delayed(
+        Duration(milliseconds: 100)); // Delay to ensure UI thread is free
     Get.defaultDialog(
       title: "Request Another Call",
-      middleText: "Would you like to request another call? You can connect with the user again.",
+      middleText:
+      "Would you like to request another call? You can connect with the user again.",
       confirm: ElevatedButton(
         onPressed: () {
           if (widget.ScheduleById != null && widget.ScheduleById!.isNotEmpty) {
-            sendNotificationToScheduledById(widget.ScheduleById!, username, userID, widget.ScheduleByName);
+            sendNotificationToScheduledById(widget.ScheduleById!, username,
+                userID, widget.ScheduleByName.toString(),"Revise Call Request 📞","Asalaamu alaikum, $username has requested another call with you.");
           } else {
-            Get.snackbar("Error", "Schedule By ID is missing. Cannot send request.",
+            Get.snackbar(
+                "Error", "Schedule By ID is missing. Cannot send request.",
                 backgroundColor: Colors.red, colorText: Colors.white);
           }
-          Get.offAll(CustomNavigationBar(initialIndex: 0,));
+          Get.offAll(CustomNavigationBar(
+            initialIndex: 0,
+          ));
         },
         child: const Text("Yes"),
       ),
       cancel: TextButton(
         onPressed: () {
+          if (widget.ScheduleById != null && widget.ScheduleById!.isNotEmpty) {
+            sendNotificationToScheduledById(widget.ScheduleById!, username,
+                userID, widget.ScheduleByName.toString(),"Revise Call Request 📞","Asalaamu alaikum, $username is no longer interested in the call");
+          } else {
+            Get.snackbar(
+                "Error", "Schedule By ID is missing. Cannot send request.",
+                backgroundColor: Colors.red, colorText: Colors.white);
+          }
           Get.off(CustomNavigationBar());
         },
         child: const Text("No"),
@@ -338,8 +384,8 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
         child: Stack(
           children: [
             ZegoUIKitPrebuiltVideoConference(
-              appID: yourAppID ,
-              appSign: yourAppSign ,
+              appID: yourAppID,
+              appSign: yourAppSign,
               userID: effectiveUserID,
               userName: effectiveUserName,
               conferenceID: widget.conferenceID,
@@ -351,14 +397,14 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
                 leaveConfirmDialogInfo: ZegoLeaveConfirmDialogInfo(
                   title: "Leave the conference",
                   message:
-                      "Are you sure to leave the conference the meeting will be remove after left the meet?",
+                  "Are you sure to leave the conference the meeting will be remove after left the meet?",
                   cancelButtonName: "Cancel",
                   confirmButtonName: "Confirm",
                 ),
                 audioVideoViewConfig:
-                    conference.ZegoPrebuiltAudioVideoViewConfig(
+                conference.ZegoPrebuiltAudioVideoViewConfig(
                   useVideoViewAspectFill:
-                      true, // Ensures the video fills the container
+                  true, // Ensures the video fills the container
                   foregroundBuilder: (context, size, user, extraInfo) {
                     return Text(
                       user?.name ?? "Unknown",
@@ -370,9 +416,6 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
                   },
                 ),
                 onLeave: () async {
-                  // await disableScreenshotRestriction();
-                  // await ScreenshotRestriction.enableScreenshotRestriction(); // Call the method to disable screenshots
-
                   await onMeetingEnd(widget.conferenceID);
                   _onCallEnd();
                   _onParticipantLeave(effectiveUserID, effectiveUserName);
@@ -409,39 +452,61 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
     );
   }
 
-  Future<void> sendNotificationToScheduledById(
-      String scheduledById, username, byUser, Scheduleby) async {
+  Future<void> sendNotificationToScheduledById(String scheduledById,
+      String username, String byUser, String scheduleBy,String tittle,String Description) async {
     try {
+      // Save notification to Firestore
       await FirebaseFirestore.instance.collection('Notifications').add({
         'byUserId': byUser,
         'requestSentby': username,
         'toUserId': scheduledById,
-        'RequestSentToUsername ': Scheduleby,
+        'RequestSentToUsername': scheduleBy,
         'message':
-            "Asalaamu alaikum, $username has requested another call with you.",
+        "Asalaamu alaikum, $username has requested another call with you.",
         'timestamp': Timestamp.now(),
         'status': 'waiting', // You can use 'unread' or 'new' for tracking
       });
+
+      print("Notification saved to Firestore successfully.");
+
+      // Retrieve the recipient's device token
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(scheduledById)
+          .get();
+
+      String? deviceToken = userDoc['onesignal_player_id'];
+
+      // ✅ Send push notification if device token is available
+      if (deviceToken != null && deviceToken.isNotEmpty) {
+        await NotificationService().sendOneSignalNotification(
+          deviceToken,
+          tittle,
+          Description,"callSchedule"
+        );
+        print("Push notification sent successfully.");
+      } else {
+        print(
+            "No device token found for user: $scheduledById. Push notification skipped.");
+      }
+
       Get.snackbar(
-          "Request Sent", "Your request for another call has been sent.",
-          backgroundColor: Colors.green, colorText: Colors.white);
+        "Request Sent",
+        "Your request for another call has been sent.",
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
     } catch (e) {
-      Get.snackbar("Error", "Failed to send the request.",
-          backgroundColor: Colors.red, colorText: Colors.white);
       print("Error sending notification: $e");
+      Get.snackbar(
+        "Error",
+        "Failed to send the request.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
     }
   }
 
-  void _onAllUsersLeft() {
-    print("All users have left the conference. Ending the call.");
-    // Add your logic here when the call ends, e.g., notify the admin
-    Get.snackbar(
-      "Call Ended",
-      "All participants have left the conference.",
-      backgroundColor: Colors.red,
-      colorText: Colors.white,
-    );
-  }
   Future<void> _enableScreenshotProtection() async {
     try {
       bool result = await _noScreenshot.screenshotOff();
@@ -465,25 +530,4 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
       debugPrint('Failed to disable screenshot protection: $e');
     }
   }
-
 }
-
-// class ScreenshotRestriction {
-//   static const MethodChannel _channel = MethodChannel('com.inloveandmercy.screenshot');
-//
-//   static Future<void> disableScreenshotRestriction() async {
-//     try {
-//       await _channel.invokeMethod('disableScreenshotRestriction');
-//     } catch (e) {
-//       print('Error disabling screenshot restriction: $e');
-//     }
-//   }
-//
-//   static Future<void> enableScreenshotRestriction() async {
-//     try {
-//       await _channel.invokeMethod('enableScreenshotRestriction');
-//     } catch (e) {
-//       print('Error enabling screenshot restriction: $e');
-//     }
-//   }
-// }

@@ -172,7 +172,7 @@ class AppTextstyle {
   static final TextStyle blackmidlight = GoogleFonts.roboto(
     textStyle: TextStyle(
       fontWeight: FontWeight.w600,
-      fontSize: 18,
+      fontSize: 14,
       color: Colors.black,
     ),);
 

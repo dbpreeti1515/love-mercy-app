@@ -1,4 +1,8 @@
+import 'dart:io';
+
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
@@ -7,6 +11,7 @@ import 'package:inloveandmercy/app/modules/partner/PartnerPrefrence.dart';
 import 'package:inloveandmercy/app/modules/partner/PartnerPrefrenceController.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/notificationScreen.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'app/modules/MyScheduled/myScheduleCallScreen.dart';
 import 'app/modules/myMatchesScreen/views/my_matches_screen_view.dart';
@@ -170,6 +175,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                     text: 'Logout',
                     onTap: () async{
                       ZegoUIKitPrebuiltCallInvitationService().uninit();
+                      await _removeDeviceToken();
                       await _logout();
                       // Get.toNamed('/usersigninscreen');
                     },
@@ -182,12 +188,53 @@ class _CustomDrawerState extends State<CustomDrawer> {
       ),
     );
   }
+  Future<void> _removeDeviceToken() async {
+    User? user = FirebaseAuth.instance.currentUser;
+
+    if (user != null) {
+      String? currentToken = await FirebaseMessaging.instance.getToken();
+
+      if (currentToken != null) {
+        DocumentReference userDocRef =
+        FirebaseFirestore.instance.collection('users').doc(user.uid);
+
+        // Retrieve the user document
+        DocumentSnapshot userDoc = await userDocRef.get();
+
+        // Check if the document contains the "deviceToken" field before accessing it
+        if (userDoc.exists && userDoc.data() != null) {
+          Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
+
+          if (userData.containsKey('deviceToken')) {
+            String? storedToken = userData['deviceToken'];
+
+            if (storedToken == currentToken) {
+              await userDocRef.update({
+                'deviceToken': FieldValue.delete(),
+              });
+
+              print("✅ Current device token removed from Firestore.");
+            } else {
+              print("ℹ️ Stored token does not match the current device token. No action taken.");
+            }
+          } else {
+            print("⚠️ 'deviceToken' field does not exist in Firestore document.");
+          }
+        } else {
+          print("⚠️ User document does not exist.");
+        }
+      } else {
+        print("⚠️ Failed to get current device token.");
+      }
+    }
+  }
+
 
   // Helper method to build individual drawer items
   Widget _buildDrawerItem(BuildContext context, {required Widget icon, required String text, required GestureTapCallback onTap}) {
     return ListTile(
       leading: icon,
-      title: Text(
+          title: Text(
         text,
         style: const TextStyle(
           fontSize: 16.0,

@@ -1,8 +1,13 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/notificationservice/fcm_Service.dart';
+import 'package:inloveandmercy/app/modules/notificationservice/notificationService.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
+import '../../MyScheduled/mySchedulecCallController.dart';
 import '../../notificationservice/local_notification_service.dart';
 import '../../../data/Model/Profiles.dart';
 import '../../session_Management/sessionManagement.dart';
@@ -10,10 +15,11 @@ import 'package:permission_handler/permission_handler.dart';
 
 class HomeScreenController extends GetxController {
   static HomeScreenController get instance=> Get.find();
-
+  final myscheduleCallController = MyschedulecallController();
+  // NotificationService notificationService = NotificationService();
   final sessionManager = SessionManager();
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-
+  var scheduledCalls = <Map<String, dynamic>>[].obs;
   var userName = ''.obs;
   var profileCompletion = 0.0.obs;
   var isLoading = true.obs;
@@ -21,20 +27,41 @@ class HomeScreenController extends GetxController {
   var AllProfilesViews = <Profile>[].obs;
   var newMatches = <Profile>[].obs;
   var matches = <Profile>[].obs;
+  var likes = <Profile>[].obs;
+  var Profilelikesme = <Profile>[].obs;
   String currentUserGender = '';
   String currentUserID = '';
-  var selectedTimeZone = ''.obs;
+  RxString selectedTimeZone = ''.obs;
+  RxString femaleTimeZone = ''.obs;
+
   var subcriptionPlan = ''.obs;
   var subscriptionStatus = ''.obs; // Observable for subscription status
-
+  var loggedInUserName = ''.obs; // Store logged-in user name
+  var loggedInUserGender = ''.obs; // Store logged-in user gender
+  var loggedInUserid = ''.obs; // Store logged-in user ID
   var availability = <Map<String, dynamic>>[]
       .obs; // Observable for availability data
 
   @override
+  Future<void> getPlayerId() async {
+    final user = await OneSignal.User.pushSubscription.id;
+    print("OneSignal Player ID: $user");
+  }
   void initState() {
+    print("home1");
+    // notificationService.requestNotificationPermission();
+    // notificationService.getDeviceToken();
+    // if (Get.context != null) {
+    //   notificationService.firebaseInit(Get.context!);
+    // }if (Get.context != null) {
+    //   notificationService.setupInteractMessage(Get.context!);
+    // }
+    FcmService.firebaseInit();
+    print("home2");
 
     // 1. This method call when app in terminated state and you get a notification
     // when you click on notification app open from terminated state and you can get notification data in this method
+
 
     FirebaseMessaging.instance.getInitialMessage().then(
           (message) {
@@ -82,7 +109,13 @@ class HomeScreenController extends GetxController {
   void onInit() {
     super.onInit();
     fetchUserData();
+    initState();
+    getPlayerId();
     checkAndRequestPermissions();
+    listenToScheduledCalls();
+    listenToImamCalls();
+    listenForMeetingDeletions();
+    print("myschedule call ${scheduledCalls}");
 
   }
 
@@ -118,6 +151,9 @@ class HomeScreenController extends GetxController {
           currentUserGender = userData['gender'] ?? '';
           currentUserID = userId;
           subscriptionStatus.value =userData['subscription_status'];
+          femaleTimeZone.value = userData['femaleTimeZone']??"";
+          print(selectedTimeZone);
+          print("1111111");
 
           // Check subscription details
           final status = userData['subscription_status'];
@@ -148,8 +184,10 @@ class HomeScreenController extends GetxController {
           // Proceed to fetch other data
           await fetchRecentlyViewedProfiles();
           await fetchMatches();
+          await fetchLikes();
           await fetchAvailability();
           await fetchAllProfiles();
+          await fetchInterestShown();
         }
       }
     } catch (e) {
@@ -210,6 +248,79 @@ class HomeScreenController extends GetxController {
       print("Error fetching recently viewed profiles: $e");
     }
   }
+  Future<void> fetchLikes() async {
+    try {
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      if (userId == null) {
+        print("User ID is null. Cannot fetch liked profiles.");
+        return;
+      }
+
+      // Fetch the logged-in user's document
+      final userDoc = await _firestore.collection('users').doc(userId).get();
+
+      // Get the list of liked profile IDs
+      List<String> likedProfileIds = List<String>.from(
+          userDoc.data()?['likedProfiles'] ?? []);
+
+      if (likedProfileIds.isNotEmpty) {
+        // Fetch profiles of users that the logged-in user has liked
+        final likedProfilesSnapshot = await _firestore
+            .collection('users')
+            .where(FieldPath.documentId, whereIn: likedProfileIds)
+            .get();
+
+        likes.value = likedProfilesSnapshot.docs.map((doc) =>
+            Profile.fromMap(doc.data(), doc.id)).toList();
+        print("Liked Profiles: $likes");
+      } else {
+        likes.clear();
+      }
+    } catch (e) {
+      print("Error fetching liked profiles: $e");
+    }
+
+  }
+  Future<void> fetchInterestShown() async {
+    try {
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      if (userId == null) {
+        print("User ID is null. Cannot fetch liked profiles.");
+        return;
+      }
+
+      // Fetch the logged-in user's document
+      final userDoc = await _firestore.collection('users').doc(userId).get();
+
+      // Get the list of users who liked the logged-in user
+      List<String> likedByIds = List<String>.from(userDoc.data()?['likedBy'] ?? []);
+
+      if (likedByIds.isNotEmpty) {
+        // Fetch details of users who liked the logged-in user
+        final likedProfilesSnapshot = await _firestore
+            .collection('users')
+            .where(FieldPath.documentId, whereIn: likedByIds)
+            .get();
+
+        // Update Profilelikesme with the fetched data
+        Profilelikesme.value = likedProfilesSnapshot.docs
+            .map((doc) => Profile.fromMap(doc.data(), doc.id))
+            .toList();
+
+        print("✅ Profiles that liked me: ${Profilelikesme.length}");
+      } else {
+        Profilelikesme.clear();
+        print("ℹ️ No users have liked this profile yet.");
+      }
+    } catch (e) {
+      print("❌ Error fetching liked me data: $e");
+    }
+  }
+
 
   Future<void> fetchMatches() async {
     try {
@@ -221,23 +332,27 @@ class HomeScreenController extends GetxController {
         return;
       }
 
+      // Get user document
       final userDoc = await _firestore.collection('users').doc(userId).get();
-      List<String> matchedByIds = List<String>.from(
-          userDoc.data()?['matchedBy'] ?? []);
+      Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>? ?? {};
 
-      if (matchedByIds.isNotEmpty) {
+      // Fetch matched user IDs from 'matches' field
+      List<String> matchedUserIds = List<String>.from(userData['matches'] ?? []);
+
+      if (matchedUserIds.isNotEmpty) {
         final matchedProfilesSnapshot = await _firestore
             .collection('users')
-            .where(FieldPath.documentId, whereIn: matchedByIds)
+            .where(FieldPath.documentId, whereIn: matchedUserIds)
             .get();
 
-        matches.value = matchedProfilesSnapshot.docs.map((doc) =>
-            Profile.fromMap(doc.data(), doc.id)).toList();
+        matches.value = matchedProfilesSnapshot.docs
+            .map((doc) => Profile.fromMap(doc.data(), doc.id))
+            .toList();
       } else {
         matches.clear();
       }
     } catch (e) {
-      print("Error fetching matches: $e");
+      print("❌ Error fetching matches: $e");
     }
   }
 
@@ -254,25 +369,24 @@ class HomeScreenController extends GetxController {
           Map<String, dynamic> availabilityData = data['availability'];
           selectedTimeZone.value = availabilityData['timeZone'] ?? '';
 
-          DateTime today = DateTime.now();
+          DateTime today = DateTime(DateTime.now().year, DateTime.now().month, DateTime.now().day);
           Map<String, Map<String, dynamic>> validAvailabilityData = {};
-          bool hasPastDates = false;
 
-          // Filter availability for current and future dates only
-          availability.value = availabilityData.entries
-              .where((entry) {
-            DateTime date = DateTime.parse(entry.key);
-            if (date.isAfter(today) || date.isAtSameMomentAs(today)) {
-              validAvailabilityData[entry.key] = {
-                'timeSlots': List<String>.from(entry.value['timeSlots'] ?? []),
-                'timeZone': entry.value['timeZone'] ?? selectedTimeZone.value,
+          // Keep only today and future dates
+          availabilityData.forEach((dateKey, value) {
+            DateTime date = DateTime.parse(dateKey);
+            DateTime dateOnly = DateTime(date.year, date.month, date.day);
+
+            if (!dateOnly.isBefore(today)) {  // Keeps today and future dates
+              validAvailabilityData[dateKey] = {
+                'timeSlots': List<String>.from(value['timeSlots'] ?? []),
+                'timeZone': value['timeZone'] ?? selectedTimeZone.value,
               };
-              return true;
-            } else {
-              hasPastDates = true; // Flag if past dates are found
-              return false;
             }
-          })
+          });
+
+          // Update the availability list with filtered data
+          availability.value = validAvailabilityData.entries
               .map((entry) => {
             'date': entry.key,
             'timeSlots': List<String>.from(entry.value['timeSlots'] ?? []),
@@ -280,12 +394,10 @@ class HomeScreenController extends GetxController {
           })
               .toList();
 
-          // If past dates exist, update Firestore to remove them
-          if (hasPastDates) {
-            await _firestore.collection('users').doc(userId).update({
-              'availability': validAvailabilityData,
-            });
-          }
+          // Remove only past dates from Firestore
+          await _firestore.collection('users').doc(userId).update({
+            'availability': validAvailabilityData,
+          });
         } else {
           availability.clear();
         }
@@ -295,6 +407,10 @@ class HomeScreenController extends GetxController {
       availability.clear();
     }
   }
+
+
+
+
   Future<void> checkAndRequestPermissions() async {
     Map<Permission, PermissionStatus> statuses = await [
       Permission.camera,
@@ -332,5 +448,165 @@ class HomeScreenController extends GetxController {
       textCancel: "Cancel",
     );
   }
+
+  void listenToScheduledCalls() {
+    _listenToCalls('ScheduledCalls');
+  }
+
+  void listenToImamCalls() {
+    _listenToCalls('ImamCalls');
+  }
+
+  void _listenToCalls(String collectionName) {
+    isLoading.value = true;
+    try {
+      sessionManager.getUserSession().then((session) {
+        final userId = session['userId'];
+
+        if (userId != null) {
+          // Create streams for each query
+          final streams = [
+            _firestore
+                .collection(collectionName)
+                .where('scheduledById', isEqualTo: userId)
+                .snapshots(),
+            _firestore
+                .collection(collectionName)
+                .where('requestedById', isEqualTo: userId)
+                .snapshots(),
+            _firestore
+                .collection(collectionName)
+                .where('ImamID', isEqualTo: userId)
+                .snapshots(),
+          ];
+
+          // Listen to each stream and process the results
+          for (var stream in streams) {
+            stream.listen((snapshot) {
+              final calls = snapshot.docs.map((doc) {
+                final data = doc.data() as Map<String, dynamic>;
+                data['id'] = doc.id;
+                data['collection'] = collectionName;
+                data['sourceCollection'] =
+                    collectionName; // Add source collection
+                return data;
+              }).toList();
+
+              // Update the scheduledCalls list with deduplicated data
+              _updateScheduledCalls(calls);
+            });
+          }
+        }
+      });
+    } catch (e) {
+      print("Error listening to $collectionName: $e");
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  void _updateScheduledCalls(List<Map<String, dynamic>> newCalls) {
+    final Map<String, Map<String, dynamic>> uniqueCalls = {};
+
+    // Add existing calls to the map
+    for (var call in scheduledCalls) {
+      uniqueCalls[call['callerId']] = call;
+    }
+
+    // Add or update calls with new data
+    for (var call in newCalls) {
+      uniqueCalls[call['callerId']] = call;
+    }
+
+    // Update the observable list with deduplicated calls
+    scheduledCalls.assignAll(uniqueCalls.values.toList());
+  }
+
+  // Cancel and delete a call for both Scheduled and Imam Calls
+  Future<void> cancelAndDeleteScheduledCall(String callerId) async {
+    isLoading.value = true;
+    try {
+      final session = await sessionManager.getUserSession();
+      final userId = session['userId'];
+
+      if (userId == null || userId.isEmpty) {
+        Get.snackbar("Error", "User ID is missing. Cannot cancel the call.");
+        return;
+      }
+
+      // Cancel and delete from ScheduledCalls
+      await _cancelAndDeleteCallFromCollection(
+          'ScheduledCalls', callerId, userId);
+
+      // Cancel and delete from ImamCalls
+      await _cancelAndDeleteCallFromCollection('ImamCalls', callerId, userId);
+
+      Get.snackbar(
+        "Success",
+        "Call canceled and removed successfully.",
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      Get.snackbar(
+        "Error",
+        "Failed to cancel and delete the call: $e",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> _cancelAndDeleteCallFromCollection(
+      String collectionName, String callerId, String userId) async {
+    final querySnapshot = await _firestore
+        .collection(collectionName)
+        .where('callerId', isEqualTo: callerId)
+        .get();
+
+    if (querySnapshot.docs.isNotEmpty) {
+      final callDoc = querySnapshot.docs.first;
+      final callData = callDoc.data();
+
+      // Move the call to CanceledCalls collection
+      await _firestore
+          .collection('CanceledCalls')
+          .doc(callData['callerId'])
+          .set({
+        ...callData,
+        'canceledById': userId,
+        'canceledAt': Timestamp.now(),
+      });
+
+      // Delete the original call document
+      await callDoc.reference.delete();
+
+      // Remove the call from the observable list
+      scheduledCalls.removeWhere((call) => call['callerId'] == callerId);
+    }
+  }
+
+  // Listen for meeting deletions
+  void listenForMeetingDeletions() {
+    _listenForDeletions('ScheduledCalls');
+    _listenForDeletions('ImamCalls');
+  }
+
+  void _listenForDeletions(String collectionName) {
+    _firestore.collection(collectionName).snapshots().listen((snapshot) {
+      for (var change in snapshot.docChanges) {
+        if (change.type == DocumentChangeType.removed) {
+          final callerId = change.doc['callerId'];
+          scheduledCalls.removeWhere((call) => call['callerId'] == callerId);
+          print("Meeting with ID $callerId removed from $collectionName.");
+        }
+      }
+    });
+  }
+
+
+
 
 }

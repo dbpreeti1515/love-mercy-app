@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'contactUsController.dart';
 
 class ContactScreen extends GetView<ContactusController> {
@@ -116,12 +117,15 @@ class ContactScreen extends GetView<ContactusController> {
                   Row(
                     children: [
                       _buildSocialMediaIcon(
+                        onTap: () => _launchURL('https://www.facebook.com/people/In-Love-Mercy/61571498535139/'),
+
                         icon: Icons.facebook,
                         color: Colors.blue,
                         title: 'Facebook',
                       ),
                       const SizedBox(width: 20),
                       _buildSocialMediaIcon(
+                        onTap: (){},
                         icon: Icons.insert_chart,
                         color: Colors.purple,
                         title: 'Instagram',
@@ -136,8 +140,15 @@ class ContactScreen extends GetView<ContactusController> {
       ),
     );
   }
-
+  void _launchURL(String url) async {
+    if (await canLaunch(url)) {
+      await launch(url);
+    } else {
+      Get.snackbar("Error", "Could not launch $url", snackPosition: SnackPosition.BOTTOM);
+    }
+  }
   Widget _buildSocialMediaIcon({
+    required void Function() onTap,
     required IconData icon,
     required Color color,
     required String title,
@@ -150,6 +161,12 @@ class ContactScreen extends GetView<ContactusController> {
           title,
           style: const TextStyle(fontSize: 16),
         ),
+        onTap != null
+            ? GestureDetector(
+          onTap: onTap,
+          child: const Icon(Icons.arrow_forward_ios, color: Colors.purple),
+        )
+            : const SizedBox(),
       ],
     );
   }

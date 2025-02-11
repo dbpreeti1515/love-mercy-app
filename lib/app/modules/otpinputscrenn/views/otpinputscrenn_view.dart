@@ -6,6 +6,7 @@ import '../../ImmamScreens/ProfileCreation/ImmamProfileCreation.dart';
 import 'package:inloveandmercy/app/utils/appColour.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
+import '../../notificationservice/notificationService.dart';
 import '../../profileCreationScreen/views/avtarSelection.dart';
 import '../../session_Management/sessionManagement.dart';
 import '../controllers/otpinputscrenn_controller.dart';
@@ -133,6 +134,8 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
                               controller.isLoading.value = true; // Show loading overlay
                               String otp = controller.otpControllers.map((c) => c.text).join();
                               print("Entered OTP: $otp");
+                              NotificationService notificationservice = NotificationService();
+
 
                               if (otp.length == 6) {
                                 try {
@@ -145,6 +148,7 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
                                     userType: userType,
                                     // profileVisits: 0, // Initialize profile visits
                                     verificationId: verificationId,
+                                    deviceToken:await notificationservice.getToken()
                                   );
 
                                   if (userId != null) {

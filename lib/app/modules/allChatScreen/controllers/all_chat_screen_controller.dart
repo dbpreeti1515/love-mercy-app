@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
+import '../../notificationservice/notificationService.dart';
 import '../../session_Management/sessionManagement.dart';
 
 class AllChatScreenController extends GetxController {
@@ -165,11 +166,10 @@ class AllChatScreenController extends GetxController {
     }
   }
 
-  Future<void> cancelCall(String callRequestId,
-      {bool isImamCall = false}) async {
+  Future<void> cancelCall(String callRequestId, {bool isImamCall = false}) async {
     try {
       final session = await sessionManager.getUserSession();
-      final userId = session['userId'];
+      final String? userId = session['userId'];
 
       if (userId == null || userId.isEmpty) {
         Get.snackbar("Error", "User ID is missing. Cannot cancel the call.");
@@ -179,23 +179,50 @@ class AllChatScreenController extends GetxController {
       // Determine which collection to use based on `isImamCall`
       final collectionName = isImamCall ? 'ImmamCallRequests' : 'callRequests';
 
-      // Get the specific call request from the database
-      final callDoc =
-          await _firestore.collection(collectionName).doc(callRequestId).get();
+      // Get the specific call request from Firestore
+      final DocumentSnapshot callDoc = await _firestore.collection(collectionName).doc(callRequestId).get();
 
       if (!callDoc.exists) {
         Get.snackbar("Error", "Call request not found.");
         return;
       }
 
-      final callData = callDoc.data();
+      final Map<String, dynamic>? callData = callDoc.data() as Map<String, dynamic>?;
+
+      if (callData == null) {
+        Get.snackbar("Error", "Invalid call data.");
+        return;
+      }
+
+      final String requestedBy = callData['requestedBy'] ?? ''; // User who sent the request
+      final String requestedTo = callData['requestedTo'] ?? ''; // User who received the request
+
+      // Determine the opposite user (who should receive the notification)
+      String oppositeUserId = (userId == requestedBy) ? requestedTo : requestedBy;
+
+      if (oppositeUserId.isEmpty) {
+        Get.snackbar("Error", "Could not determine the recipient of the cancellation notification.");
+        return;
+      }
+
+      // Retrieve recipient's document from Firestore
+      DocumentSnapshot userDoc = await _firestore.collection('users').doc(oppositeUserId).get();
+
+      // ✅ Check if "deviceToken" exists in Firestore
+      String? deviceToken;
+      String? playerid;
+      if (userDoc.exists && userDoc.data() != null) {
+        Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
+        deviceToken = userData.containsKey('deviceToken') ? userData['deviceToken'] : null;
+        playerid = userData.containsKey('onesignal_player_id') ? userData['onesignal_player_id'] : null;
+      }
 
       // Save cancellation details in a new collection `CanceledCalls`
       await _firestore.collection('CanceledCalls').add({
         'callRequestId': callRequestId,
         'canceledBy': userId,
         'timestamp': Timestamp.now(),
-        ...callData ?? {}, // Include original call data if needed
+        ...callData, // Include original call data
       });
 
       // Delete the call request from Firestore
@@ -208,14 +235,53 @@ class AllChatScreenController extends GetxController {
         callRequests.removeWhere((call) => call['id'] == callRequestId);
       }
 
+      // ✅ Create a cancellation notification **only for the opposite user**
+      final notificationData = {
+        'toUserId': oppositeUserId,
+        'message': "A call request has been canceled.",
+        'timestamp': FieldValue.serverTimestamp(),
+        'status': 'callreqcanceled',
+        'relatedCallRequestId': callRequestId, // Reference to the canceled call request
+      };
+
+      await _firestore.collection('Notifications').add(notificationData);
+      print("✅ Cancellation notification created for user: $oppositeUserId");
+
+      // ✅ Send push notification **only to the opposite user**
+      if (deviceToken != null && deviceToken.isNotEmpty) {
+        try {
+          // await NotificationService().sendPushNotification(
+          //   deviceToken,
+          //   "Call Request Canceled ❌",
+          //   "A call request to you has been canceled.",
+          // );
+          print("player id = $playerid");
+          await NotificationService().sendOneSignalNotification(
+            playerid.toString(),
+              "A call request to you has been canceled.",
+              "Call Request Canceled ❌",
+            "home"
+            // "A call request to you has been canceled.",
+          );
+
+          print("✅ Push notification sent to user: $oppositeUserId");
+        } catch (e) {
+          print("❌ Failed to send push notification: $e");
+        }
+      } else {
+        print("⚠️ No device token found for user: $oppositeUserId. Push notification skipped.");
+      }
+
       Get.snackbar("Success", "Call canceled successfully.",
           backgroundColor: Colors.green, colorText: Colors.white);
+
     } catch (e) {
-      print("Error canceling call: $e");
+      print("❌ Error canceling call: $e");
       Get.snackbar("Error", "Failed to cancel the call.",
           backgroundColor: Colors.red, colorText: Colors.white);
     }
   }
+
 
   // Use loggedInUserGender for any gender-based logic
   bool isUserFemale() {

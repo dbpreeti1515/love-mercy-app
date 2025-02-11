@@ -23,6 +23,8 @@ class ImmamvideocallController extends GetxController {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   var imamsList = <Map<String, dynamic>>[].obs; // Observable list to store imam data
   var selectedImam = Rx<Map<String, dynamic>?>(null); // Store selected Imam
+  // New reactive variable to manage scheduled call state
+  var isCallScheduled = false.obs;
 
   void selectImam(Map<String, dynamic> imam) {
     selectedImam.value = imam;
@@ -151,11 +153,12 @@ class ImmamvideocallController extends GetxController {
           .collection('ImmamCallRequests')
           .doc(callRequestId)
           .delete();
-
+      // Update the state to indicate the call is scheduled
+      isCallScheduled.value = true;
 
       Get.snackbar("Success", "Call scheduled successfully!",
           backgroundColor: Colors.green, colorText: Colors.white);
-      Get.off(() => MyScheduleCallScreen());
+      Get.offAll(() => MyScheduleCallScreen());
     } catch (e) {
       Get.snackbar("Error", "Failed to schedule call.",
           backgroundColor: Colors.red, colorText: Colors.white);

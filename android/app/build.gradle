@@ -29,19 +29,27 @@ if (keystorePropertiesFile.exists()) {
 
 android {
     compileSdkVersion 34
-    namespace = "com.inloveandmercy.inloveandmercy"
+    namespace = "com.inloveandmercy.DatingApp"
     ndkVersion = "23.1.7779620"
 
+//    compileOptions {
+//        sourceCompatibility = JavaVersion.VERSION_1_8
+//        targetCompatibility = JavaVersion.VERSION_1_8
+//    }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_1_8
-        targetCompatibility = JavaVersion.VERSION_1_8
-    }
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_1_8
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17
+    }
+//    kotlinOptions {
+//        jvmTarget = "17"
+//    }
+
     defaultConfig {
-        applicationId = "com.inloveandmercy.inloveandmercy"
+        applicationId = "com.inloveandmercy.DatingApp"
         minSdkVersion 23
         targetSdkVersion 34
         versionCode flutterVersionCode.toInteger()

@@ -1650,6 +1650,7 @@ class ScheduledCallCardMale extends StatelessWidget {
 
 class AvailabilityFemaleScheduleCard extends StatelessWidget {
   final String sessionType;
+  final String? TimeZone;
   final String? sessionSubType;
   final String? Heading;
   final List<Map<String, dynamic>> availableDates; // List of dates and times
@@ -1660,6 +1661,7 @@ class AvailabilityFemaleScheduleCard extends StatelessWidget {
     Key? key,
     required this.sessionType,
     this.Heading,
+    this.TimeZone,
     this.sessionSubType,
     required this.availableDates,
     this.onEditTap,
@@ -1702,6 +1704,7 @@ class AvailabilityFemaleScheduleCard extends StatelessWidget {
                         date['date'],
                         date['times'],
                         onEditTap,
+                        TimeZone.toString(),
                       ),
                       if (availableDates.indexOf(date) != availableDates.length - 1)
                         Divider(thickness: 1, color: Colors.grey.shade300),
@@ -1717,9 +1720,9 @@ class AvailabilityFemaleScheduleCard extends StatelessWidget {
   }
 
   // Method to build each date row
-  Widget _buildDateRow(String date, List<String> times, VoidCallback? onEditTap) {
+  Widget _buildDateRow(String date, List<String> times, VoidCallback? onEditTap,String TimeZone) {
     return Padding(
-      padding: const EdgeInsets.only(top: 8.0, bottom: 8.0),
+      padding: const EdgeInsets.only(top: 4.0, bottom: 4.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1730,19 +1733,29 @@ class AvailabilityFemaleScheduleCard extends StatelessWidget {
                 date,
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
+
+              // Text(
+              //   TimeZone,
+              //   style: TextStyle(fontWeight: FontWeight.bold),
+              // ),
               GestureDetector(
                 onTap: onEditTap,
                 child: Text('Edit', style: TextStyle(color: Colors.grey, decoration: TextDecoration.underline)),
               ),
             ],
           ),
-          SizedBox(height: 10),
+          // Text(
+          //   'TimeZone: $TimeZone',
+          //   style: TextStyle(fontWeight: FontWeight.bold),
+          // ),
+
+          SizedBox(height: 5),
           Wrap(
             spacing: 8,
             runSpacing: 0,
             children: times.map((time) {
               return Chip(
-                label: Text(time, style: TextStyle(color: Colors.deepOrange)),
+                label: Text(time, style: TextStyle(color: Colors.deepOrange,)),
                 backgroundColor: Colors.white,
                 shape: StadiumBorder(side: BorderSide(color: Colors.orange)),
               );

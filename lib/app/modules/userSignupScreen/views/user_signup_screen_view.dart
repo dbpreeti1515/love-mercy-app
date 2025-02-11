@@ -7,6 +7,7 @@ import 'package:inloveandmercy/app/modules/ReturnPolicy/views/return_policy_view
 import 'package:inloveandmercy/app/modules/Termsandconditions/views/termsandconditions_view.dart';
 import 'package:inloveandmercy/app/modules/consentCookieBannerScreen/views/consent_cookie_banner_screen_view.dart';
 import 'package:inloveandmercy/app/modules/disclaimerscreen/views/disclaimerscreen_view.dart';
+import 'package:inloveandmercy/app/modules/notificationservice/notificationService.dart';
 import 'package:inloveandmercy/app/utils/appColour.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
@@ -352,13 +353,17 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                     controller.isLoading.value = true;
                                     controller.checkIfEmailAlreadyRegistered(emailController.text);
                                     controller.checkIfEmailExists(emailController.text);
+                                    NotificationService notificationservice = NotificationService();
                                     await _signupService.signUpUser(
+
                                       context: context,
                                       name: nameController.text,
                                       email: emailController.text,
                                       contactNumber: contactController.text,
                                       password: passwordController.text,
                                       userType: userType,
+                                      deviceToken:await notificationservice.getToken(),
+                                      playerToken: await notificationservice.getPlayerId()
                                     );
 
                                     // await

@@ -6,6 +6,7 @@ import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:timezone_dropdown/timezone_dropdown.dart';
 import '../../../Policies/LicenseAgreement/views/license_agreement_view.dart';
 import '../../Termsandconditions/views/termsandconditions_view.dart';
 import '../controllers/profile_creation_screen_controller.dart';
@@ -267,7 +268,7 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                     onChanged: (String? newValue) {
                       controller.numberOfChildren.value = newValue ?? "";
                     },
-                    enabled: controller.maritalStatus.value != "Single", // Disable if marital status is "Single"
+                    // enabled: controller.maritalStatus.value != "Single", // Disable if marital status is "Single"
                   );
                 }),
                 SizedBox(height: h / 90),
@@ -379,6 +380,15 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                     },
                   );
                 }),
+              if (controller.selectedGender.value == "Female") ...[
+                SizedBox(height: h * 0.02),
+                AppTextRoboto(
+                  text: "Select your Timezone",
+                  style: AppTextstyle.blacklight,
+                ),
+                // SizedBox(height: h / 90),
+                _buildTimezoneDropdown(),
+              ],
                 SizedBox(height: h / 30),
                 AppTextRoboto(
                   text: "Do you pray 5 daily prayers?",
@@ -429,6 +439,8 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                     ],
                   ),
                 ],
+
+
 
                 SizedBox(height: h / 40),
                 AppTextRoboto(
@@ -624,16 +636,16 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                 ),
                 SizedBox(height: h / 90),
 
-                Center(
-                  child: AppButtonlarge(
-                    text: "Verify ID",style: AppTextstyle.whitemid,
-                    onPress: () {
-                      Get.to(Avtarselection(userGender: "female",));
-
-                      // Get.toNamed("/verify-youridentity-screen");
-                    },
-                  ),
-                ),
+                // Center(
+                //   child: AppButtonlarge(
+                //     text: "Verify ID",style: AppTextstyle.whitemid,
+                //     onPress: () {
+                //       Get.to(Avtarselection(userGender: "female",));
+                //
+                //       // Get.toNamed("/verify-youridentity-screen");
+                //     },
+                //   ),
+                // ),
                 SizedBox(height: h / 40),
               ],
             ),
@@ -749,4 +761,20 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
       ],
     );
   }
+  Widget _buildTimezoneDropdown() {
+    return Row(
+      children: [
+        Expanded(
+          child: TimezoneDropdown(
+            hintText: 'Select Timezone',
+            // inputLineColor: Colors.orange,
+            onTimezoneSelected: (String timeZone) {
+              controller.selectedTimeZone.value = timeZone;
+            },
+          ),
+        )
+      ],
+    );
+  }
 }
+

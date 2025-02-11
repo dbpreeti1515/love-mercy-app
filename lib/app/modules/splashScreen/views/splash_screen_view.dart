@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 
 class SplashScreenView extends GetView<SplashScreenController> {
   SplashScreenView({super.key});
+  // final controller = SplashScreenController();
 
   @override
   Widget build(BuildContext context) {

@@ -1,3 +1,4 @@
+import 'package:dropdown_timepicker/dropdown_timepicker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_time_picker_spinner/flutter_time_picker_spinner.dart';
 import 'package:get/get.dart';
@@ -80,62 +81,9 @@ class EditFemaleSlotScreen extends GetView<EditFemaleSlotController> {
               },
             ),
             SizedBox(height: h / 30),
-
-            Text("Select Time:", style: AppTextstyle.blackmid),
-            Row(
-              children: [
-                Expanded(
-                  child: GestureDetector(
-                    onTap: controller.toggleFromTimePickerVisibility,
-                    child: AbsorbPointer(
-                      child: CustomTextFormField(
-                        controller: controller.fromTimeController,
-                        hintText: "From Time",
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(width: 10),
-                Text("To", style: AppTextstyle.greyysmall),
-                SizedBox(width: 10),
-                Expanded(
-                  child: GestureDetector(
-                    onTap: controller.toggleToTimePickerVisibility,
-                    child: AbsorbPointer(
-                      child: CustomTextFormField(
-                        controller: controller.toTimeController,
-                        hintText: "To Time",
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-
-            Obx(() {
-              if (controller.isFromTimePickerVisible.value) {
-                return buildTimePicker(context, (time) {
-                  controller.updateFromTime(time);
-                  controller.fromTimeController.text =
-                      DateFormat.jm().format(time);
-                });
-              } else {
-                return SizedBox.shrink();
-              }
-            }),
-
-            Obx(() {
-              if (controller.isToTimePickerVisible.value) {
-                return buildTimePicker(context, (time) {
-                  controller.updateToTime(time);
-                  controller.toTimeController.text =
-                      DateFormat.jm().format(time);
-                });
-              } else {
-                return SizedBox.shrink();
-              }
-            }),
+            TimeDropdownPicker(),
             SizedBox(height: h / 30),
+            Text("Select TimeZone:", style: AppTextstyle.blackmid),
 
             _buildTimezoneDropdown(),
             SizedBox(height: h / 30),
@@ -166,44 +114,12 @@ class EditFemaleSlotScreen extends GetView<EditFemaleSlotController> {
 
             SizedBox(height : h/50),
 
+
           ],
         ),
       ),
     );
   }
-
-  Widget buildTimePicker(
-      BuildContext context, Function(DateTime) onTimeChange) {
-    final h = MediaQuery.of(context).size.height;
-    final w = MediaQuery.of(context).size.width;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20.0),
-      child: Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-            children: [
-              Text("Hours", style: AppTextstyle.blackmid),
-              Text("Minutes", style: AppTextstyle.blackmid),
-              Text("AM/PM", style: AppTextstyle.blackmid),
-            ],
-          ),
-          SizedBox(height: h / 60),
-          TimePickerSpinner(
-            is24HourMode: false,
-            normalTextStyle: AppTextstyle.blackmid,
-            highlightedTextStyle: AppTextstyle.primaryMidsmall,
-            spacing: w / 4,
-            itemHeight: 60,
-            isForce2Digits: true,
-            onTimeChange: onTimeChange,
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildTimezoneDropdown() {
     return Row(
       children: [
@@ -218,5 +134,95 @@ class EditFemaleSlotScreen extends GetView<EditFemaleSlotController> {
         )
       ],
     );
+  }
+
+}
+
+
+
+class TimeDropdownPicker extends StatefulWidget {
+  @override
+  State<TimeDropdownPicker> createState() => _TimeDropdownPickerState();
+}
+
+class _TimeDropdownPickerState extends State<TimeDropdownPicker> {
+  final EditFemaleSlotController controller = Get.find();
+
+  List<String> generateTimeSlots() {
+    List<String> timeSlots = [];
+    for (int hour = 0; hour < 24; hour++) {
+      for (int minute = 0; minute < 60; minute += 5) {
+        String period = hour < 12 ? "AM" : "PM";
+        int displayHour = hour % 12 == 0 ? 12 : hour % 12;
+        String time = "$displayHour:${minute.toString().padLeft(2, '0')} $period";
+        timeSlots.add(time);
+      }
+    }
+    return timeSlots;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    List<String> timeSlots = generateTimeSlots();
+
+    return Obx(() => Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text("Select Time", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+        const SizedBox(height: 10),
+        if (controller.selectedFromTime.isNotEmpty && controller.selectedToTime.isNotEmpty)
+          Text(
+            "Selected Time: ${controller.selectedFromTime} - ${controller.selectedToTime}",
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Text("From: ", style: TextStyle(fontSize: 14)),
+            const SizedBox(width: 5),
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                decoration: InputDecoration(border: OutlineInputBorder()),
+                value: controller.selectedFromTime.value.isEmpty ? null : controller.selectedFromTime.value,
+                hint: Text("--Select--"),
+                onChanged: (String? newValue) {
+                  if (newValue != null) {
+                    controller.updateFromTime(newValue); // ✅ Fix Here
+                  }
+                },
+                items: timeSlots.map((String time) {
+                  return DropdownMenuItem<String>(
+                    value: time,
+                    child: Text(time),
+                  );
+                }).toList(),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text("To: ", style: TextStyle(fontSize: 14)),
+            const SizedBox(width: 5),
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                decoration: InputDecoration(border: OutlineInputBorder()),
+                value: controller.selectedToTime.value.isEmpty ? null : controller.selectedToTime.value,
+                hint: Text("--Select--"),
+                onChanged: (String? newValue) {
+                  if (newValue != null) {
+                    controller.updateToTime(newValue); // ✅ Fix Here
+                  }
+                },
+                items: timeSlots.map((String time) {
+                  return DropdownMenuItem<String>(
+                    value: time,
+                    child: Text(time),
+                  );
+                }).toList(),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 15),
+      ],
+    ));
   }
 }

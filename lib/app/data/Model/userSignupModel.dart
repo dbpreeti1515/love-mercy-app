@@ -38,6 +38,7 @@ class UserModel {
   final String? subscriptionStatus;
   final int? subscriptionMaxProfileVisit;
   String? profileStatus;
+  String? deviceToken;
 
 
   UserModel({
@@ -70,6 +71,7 @@ class UserModel {
     this.isWaliAgreementChecked,
     this.govtIdImageUrl,
     this.selfieUrl,
+    this.deviceToken,
     //======Subcription==//
     this.subscriptionPlan,
     this.subscriptionPrice = 0.0,
@@ -79,6 +81,7 @@ class UserModel {
     this.subscriptionStatus = 'inactive', // default status is 'inactive'
     this.subscriptionMaxProfileVisit = 10, // default value for max profile visit
     this.profileStatus
+
   });
 
   Map<String, dynamic> toMap() {
@@ -112,6 +115,7 @@ class UserModel {
       'isWaliAgreementChecked': isWaliAgreementChecked,
       'govtIdImageUrl': govtIdImageUrl,
       'selfieUrl': selfieUrl,
+      'deviceToken': deviceToken,
 
       //==========//
       'subscription_plan': subscriptionPlan,
@@ -156,6 +160,7 @@ class UserModel {
       isWaliAgreementChecked: map['isWaliAgreementChecked'],
       govtIdImageUrl: map['govtIdImageUrl'],
       selfieUrl: map['selfieUrl'],
+      deviceToken: map['deviceToken'],
       //======//
       subscriptionPlan: map['subscription_plan'],
       subscriptionPrice: map['subscription_price'] ?? 0.0,

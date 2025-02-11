@@ -179,18 +179,18 @@ class ImmamHomeScreen extends GetView<ImmamHomeController> {
                                   Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceBetween,
-                                    crossAxisAlignment: CrossAxisAlignment
-                                        .start, // Align items to top
+                                    // crossAxisAlignment: CrossAxisAlignment
+                                    //     .start, // Align items to top
                                     children: [
                                       CircleAvatar(
                                         backgroundColor: kPrimaryColor,
                                         radius: 30, // Adjust size as needed
                                         child: Text(
-                                          initial, // Display the first letter of `requestedByName`
+                                          initial.capitalize??"", // Display the first letter of `requestedByName`
                                           style: AppTextstyle.whitemidlarge,
                                         ),
                                       ),
-                                      SizedBox(width: w / 90),
+                                      SizedBox(width: w / 30),
                                       Expanded(
                                         child: Column(
                                           crossAxisAlignment:
@@ -199,14 +199,14 @@ class ImmamHomeScreen extends GetView<ImmamHomeController> {
                                             Text(
                                               requestedByName, // Display full name
                                               style: const TextStyle(
-                                                fontSize: 18,
+                                                fontSize: 14,
                                                 fontWeight: FontWeight.bold,
                                               ),
                                             ),
                                             Text(
                                               'Call requested by $requestedByName',
                                               style: const TextStyle(
-                                                fontSize: 14,
+                                                fontSize: 12,
                                                 color: Colors.grey,
                                               ),
                                             ),

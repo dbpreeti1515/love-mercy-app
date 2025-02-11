@@ -21,6 +21,8 @@ class SignupService {
     required String contactNumber,
     required String password,
     required String userType,
+    required String deviceToken,
+    required String playerToken,
     required BuildContext context,
   }) async {
     isLoading.value = true; // Show loading overlay
@@ -74,6 +76,8 @@ class SignupService {
             'password': password,
             'userType': userType,
             'verificationId': verificationId,
+            'deviceToken' : deviceToken,
+            'onesignal_player_id' :playerToken,
           });
           print('Verification ID stored: $verificationId');
         },
@@ -104,6 +108,7 @@ class SignupService {
     required String password,
     required String userType,
     required String verificationId,
+    required String deviceToken
   }) async {
     isLoading.value = true; // Show loading overlay
     try {
@@ -135,7 +140,8 @@ class SignupService {
           contactNumber: contactNumber,
           userType: userType,
           status: 'active',
-          profileStatus: 'Incomplete'
+          profileStatus: 'Incomplete',
+          deviceToken : deviceToken
           // Add other Imam-specific fields here if needed
         );
         await saveUserData(newUser);
@@ -147,7 +153,8 @@ class SignupService {
           contactNumber: contactNumber,
           userType: userType,
           govt_Idstatus: 'Not verify',
-          profileStatus: 'Incomplete'
+          profileStatus: 'Incomplete',
+            deviceToken: deviceToken
         );
         await saveUserData(newUser);
       }
