@@ -11,6 +11,7 @@ import 'package:zego_uikit_signaling_plugin/zego_uikit_signaling_plugin.dart';
 import '../../../../navbar.dart';
 import '../../../utils/AppWidgets.dart';
 import '../../../zegoService/zegoService.dart';
+import '../../appInfo/thanku_screen.dart';
 import '../../notificationservice/notificationService.dart';
 import '../../session_Management/sessionManagement.dart';
 import '../controllers/usersigninscreen_controller.dart';
@@ -161,7 +162,10 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text("New Here? ", style: AppTextstyle.blackmid),
+                              InkWell(onTap: (){
+
+                              },
+                                  child: Text("New Here? ", style: AppTextstyle.blackmid)),
                               GestureDetector(
                                 onTap: () => Get.toNamed('/user-signup-screen', arguments: {'userType': userType}),
                                 child: Text("Sign Up", style: AppTextstyle.primarysmall),

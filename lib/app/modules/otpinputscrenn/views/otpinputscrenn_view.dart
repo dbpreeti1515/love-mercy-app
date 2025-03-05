@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/appInfo/thanku_screen.dart';
 import '../../../data/authFirebase.dart';
 import '../../../utils/AppWidgets.dart';
 import '../../ImmamScreens/ProfileCreation/ImmamProfileCreation.dart';
@@ -161,11 +162,13 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
                                         arguments: {'userId': userId, 'userType': userType},
                                       );
                                     } else {
+                                      Get.offAll(ThankuScreen(userId:userId,userType:userType));
                                       // Get.offAllNamed("/verify-youridentity-screen",arguments: {'userId': userId, 'userType': userType});
-                                      Get.offAllNamed(
-                                        '/profile-creation-screen',
-                                        arguments: {'userId': userId, 'userType': userType},
-                                      );
+                                      // Get.offAllNamed(
+                                      //   '/profile-creation-screen',
+                                      //   arguments: {'userId': userId, 'userType': userType},
+                                      // );
+
                                     }
                                   } else {
                                     Get.snackbar(
