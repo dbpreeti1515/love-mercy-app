@@ -1,0 +1,2 @@
+/Users/krishnkantarjariya/Desktop/Muslim-Dating-app/android/app/.cxx/RelWithDebInfo/4y5t2l12/x86_64/CMakeFiles/rebuild_cache.dir
+/Users/krishnkantarjariya/Desktop/Muslim-Dating-app/android/app/.cxx/RelWithDebInfo/4y5t2l12/x86_64/CMakeFiles/edit_cache.dir

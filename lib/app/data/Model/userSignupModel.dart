@@ -115,7 +115,7 @@ class UserModel {
       'isWaliAgreementChecked': isWaliAgreementChecked,
       'govtIdImageUrl': govtIdImageUrl,
       'selfieUrl': selfieUrl,
-      'deviceToken': deviceToken,
+      'onesignal_player_id': deviceToken,
 
       //==========//
       'subscription_plan': subscriptionPlan,
@@ -160,7 +160,7 @@ class UserModel {
       isWaliAgreementChecked: map['isWaliAgreementChecked'],
       govtIdImageUrl: map['govtIdImageUrl'],
       selfieUrl: map['selfieUrl'],
-      deviceToken: map['deviceToken'],
+      deviceToken: map['onesignal_player_id'],
       //======//
       subscriptionPlan: map['subscription_plan'],
       subscriptionPrice: map['subscription_price'] ?? 0.0,

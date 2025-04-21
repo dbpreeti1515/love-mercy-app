@@ -4,6 +4,8 @@ import 'package:get/get.dart';
 import 'package:get/get_core/src/get_main.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../utils/AppImages.dart';
+
 class AboutAppScreen extends StatelessWidget {
   final String userId;
   final String userType;
@@ -53,7 +55,7 @@ class AboutAppScreen extends StatelessWidget {
 
                   _buildStepItem("assets/lottie/docEdit.svg", "Make your profile and verify your identity."),
                   _buildStepItem(
-                      "assets/lottie/calendar.svg",
+                      Appimages.calender,
                       "Female users set up an availability schedule via our app calendar system located on the homepage."),
                   _buildStepItem("assets/images/search.svg", "Search and like profiles that match your listed criteria."),
                   _buildStepItem(

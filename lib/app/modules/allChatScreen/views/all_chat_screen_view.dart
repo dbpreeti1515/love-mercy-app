@@ -181,7 +181,7 @@ class AllChatScreenView extends GetView<AllChatScreenController> {
             return IsUser ?ScheduledCallCardMale(
               initial: requestedByName[0].toUpperCase(),
               name: requestedByName,
-              requestTo: callRequest['requestedToName'] ?? "",
+              requestTo: callRequest['requestedToName'].toUpperCase() ?? "",
               role: roleText,
               date: callRequest['date'] ?? "Unknown date",
               time: callRequest['timeSlot'] ?? "Unknown time",
@@ -206,7 +206,7 @@ class AllChatScreenView extends GetView<AllChatScreenController> {
                         onPressed: () {
                           Get.back(); // Close the dialog
                           controller.cancelCall(
-                              callRequestId); // Cancel the call
+                              callRequestId,isImamCall: true); // Cancel the call
                         },
                         child: Text("Yes"),
                       ),
@@ -230,6 +230,8 @@ class AllChatScreenView extends GetView<AllChatScreenController> {
                       requestedByName: requestedByName,
                       date: callRequest['date'] ?? "Unknown date",
                       time: callRequest['timeSlot'] ?? "Unknown time",
+                      duration: callRequest['duration'].toString() ?? "Unknown time",
+
                       // invitees: invitees,
                     )); // Refresh when returning
               },
@@ -250,7 +252,7 @@ class AllChatScreenView extends GetView<AllChatScreenController> {
                         onPressed: () {
                           Get.back(); // Close the dialog
                           controller
-                              .cancelCall(callRequestId); // Cancel the call
+                              .cancelCall(callRequestId,isImamCall: true); // Cancel the call
                         },
                         child: Text("Yes"),
                       ),

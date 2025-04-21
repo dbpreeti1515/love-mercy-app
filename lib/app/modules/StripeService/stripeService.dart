@@ -19,7 +19,7 @@ class StripePaymentService {
         Uri.parse('https://api.stripe.com/v1/payment_intents'),
         body: body,
         headers: {
-          'Authorization': "Bearer sk_test_51P6vYERuxro6TCCjXCdOXllpG3WMyic20t4ZfqgipnfyPOnd6dO0ekQEOndWnKSJG9PGoiNcCua3eN81Y8NYl4P300VyLi3QhI",
+          'Authorization': "Bearer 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",
           'Content-Type': 'application/x-www-form-urlencoded'
         },
       );

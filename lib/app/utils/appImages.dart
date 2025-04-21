@@ -35,7 +35,7 @@ class Appimages{
   static const bachlor = 'assets/images/degree.svg';
   static const freelance = 'assets/images/freelance.svg';
   static const residence = 'assets/images/locationpin.svg';
-  static const ImammProfile = 'assets/images/imaamProfile.png';
+  static const ImammProfile = 'assets/images/iconPf.png';
   static const callIcon = 'assets/images/call.svg';
   static const heartFrame = 'assets/images/Frame.svg';
   static const threedots = 'assets/images/menu.png';

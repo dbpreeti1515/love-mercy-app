@@ -14,6 +14,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "464827540556-hp0p8ojdibhs1g8ajisb1rr61mspieim.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inloveandmercy.DatingApp",
+            "certificate_hash": "8855ad1aaa5438ecc25660fe853f6f41a74eae87"
+          }
+        },
+        {
+          "client_id": "464827540556-ni5frnfhtur7ioor309ek0mfb7tv8lcd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.inloveandmercy.DatingApp",
+            "certificate_hash": "ab910c754802403392338a6059a78655c1240ed0"
+          }
+        },
+        {
           "client_id": "464827540556-rgo3tge3dd7bsvsb5bilvedtj9uuf5et.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

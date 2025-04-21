@@ -201,7 +201,7 @@ class NotificationService {
   Future<String> getPlayerId() async {
     String playerToken = await OneSignal.User.pushSubscription.id.toString();
     // final user = await OneSignal.User.pushSubscription.id;
-    print("OneSignal Player ID: $user");
+    print("OneSignal Player ID: $playerToken");
     return playerToken;
   }
 
@@ -318,7 +318,7 @@ class NotificationService {
       Get.to(() => IncomingCallScreen(
             callId: callId,
             initiatorName: initiatorName,
-            ScheduleById: ScheduleById,
+            scheduleById: ScheduleById,
             scheduleByName: ScheduleByName,
             userId: userId,
             userName: userName,

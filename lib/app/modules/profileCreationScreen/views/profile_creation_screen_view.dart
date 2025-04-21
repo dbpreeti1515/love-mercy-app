@@ -455,29 +455,38 @@ class ProfileCreationScreenView extends GetView<ProfileCreationScreenController>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    // Feet Input
                     Expanded(
                       flex: 2,
-                      child: CustomTextFormField(
-                        hintText: "Enter Height",
-                        keyboardType: TextInputType.number,
-                        controller: controller.height,
-                      ),
-                    ),
-                    Expanded(
-                      flex: 1,
                       child: Obx(() {
                         return CustomDropdownFormField(
                           hintText: "Feet",
-                          value: controller.heightUnit.value,
-                          items: controller.heightUnitItems,
+                          value: controller.selectedFeet.value,
+                          items: controller.feetItems,
                           onChanged: (String? newValue) {
-                            controller.heightUnit.value = newValue;
+                            controller.selectedFeet.value = newValue!;
+                          },
+                        );
+                      }),
+                    ),
+                    const SizedBox(width: 10), // Space between feet & inches dropdown
+                    // Inches Input
+                    Expanded(
+                      flex: 2,
+                      child: Obx(() {
+                        return CustomDropdownFormField(
+                          hintText: "Inches",
+                          value: controller.selectedInches.value,
+                          items: controller.inchesItems,
+                          onChanged: (String? newValue) {
+                            controller.selectedInches.value = newValue!;
                           },
                         );
                       }),
                     ),
                   ],
                 ),
+
                 SizedBox(height: h / 90),
                 AppTextRoboto(
                   text: "Body Type",

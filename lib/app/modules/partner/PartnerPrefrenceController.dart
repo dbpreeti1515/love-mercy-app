@@ -40,4 +40,21 @@ class Partnerprefrencecontroller extends GetxController {
     minHeightRange.value = min;
     maxHeightRange.value = max;
   }
+  // New method to clear all preferences to initial defaults
+  void clearPreferences() {
+    minAgeRange.value = 24.0;
+    maxAgeRange.value = 26.0;
+    minHeightRange.value = 5.1;
+    maxHeightRange.value = 5.4;
+    maritalStatus.value = '';
+    selectedMaritalStatus.clear();
+    educationStatus.value = '';
+    selectedEducationStatus.clear();
+    haveChildren.value = '';
+    selectedEyeColors.value = '';
+    countryOfResidence.value = '';
+    selectedBodyTypes.clear();
+    selectedEyesColor.clear();
+    occupation.clear();
+  }
 }

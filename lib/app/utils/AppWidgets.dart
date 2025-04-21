@@ -1825,43 +1825,45 @@ class AvailabilityScheduleCard extends StatelessWidget {
           ),
         ),
         SizedBox(height: h / 90),
-        Container(
-          padding: EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            color: Colors.white,
-            boxShadow: [
-              BoxShadow(
-                color: Colors.grey.withOpacity(0.1),
-                blurRadius: 10,
-                spreadRadius: 2,
-                offset: Offset(0, 3),
-              ),
-            ],
+        if (availableDates.isNotEmpty)
+          Container(
+            padding: EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              color: Colors.white,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.grey.withOpacity(0.1),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                  offset: Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 10),
+                // List of Available Dates and Times with a divider after each date
+                Column(
+                  children: availableDates.map((date) {
+                    return Column(
+                      children: [
+                        _buildDateRow(
+                          date['date'],
+                          date['times'],
+                          onEditTap,
+                        ),
+                        if (availableDates.indexOf(date) != availableDates.length - 1)
+                          Divider(thickness: 1, color: Colors.grey.shade300),
+                      ],
+                    );
+                  }).toList(),
+                ),
+              ],
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 10),
-              // List of Available Dates and Times with a divider after each date
-              Column(
-                children: availableDates.map((date) {
-                  return Column(
-                    children: [
-                      _buildDateRow(
-                        date['date'],
-                        date['times'],
-                        onEditTap,
-                      ),
-                      if (availableDates.indexOf(date) != availableDates.length - 1)
-                        Divider(thickness: 1, color: Colors.grey.shade300),
-                    ],
-                  );
-                }).toList(),
-              ),
-            ],
-          ),
-        ),
+
       ],
     );
   }

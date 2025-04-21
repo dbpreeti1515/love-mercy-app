@@ -6,6 +6,9 @@ import FirebaseMessaging
 import Firebase
 import CallKit
 import PushKit
+func isRegionChina() -> Bool {
+    return Locale.current.regionCode == "CN"
+}
 
 @main
 @objc class AppDelegate: FlutterAppDelegate {
@@ -20,6 +23,8 @@ import PushKit
     ) -> Bool {
         // Initialize Firebase
         FirebaseApp.configure()
+         Messaging.messaging().isAutoInitEnabled = false  // ✅ Moved inside the function
+
 
         // Register for push notifications
         requestPushNotificationPermission()
@@ -28,10 +33,19 @@ import PushKit
         GeneratedPluginRegistrant.register(with: self)
 
         // Set up CallKit
-        setupCallKit()
+        if !isRegionChina() {
+            setupCallKit()
+        } else {
+            print("CallKit is disabled in China")
+        }
 
         // Set up PushKit for VoIP calls
-        setupPushKit()
+       if !isRegionChina() {
+           setupPushKit()
+       } else {
+           print("PushKit is disabled in China")
+       }
+
 
         // Set UNUserNotificationCenter delegate
         UNUserNotificationCenter.current().delegate = self

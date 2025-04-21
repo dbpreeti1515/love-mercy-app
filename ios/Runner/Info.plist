@@ -41,15 +41,7 @@
     <dict>
         <key>NSExceptionDomains</key>
         <dict>
-            <key>api.stripe.com</key>
-            <dict>
-                <key>NSIncludesSubdomains</key>
-                <true/>
-                <key>NSTemporaryExceptionAllowsInsecureHTTPLoads</key>
-                <false/>
-                <key>NSTemporaryExceptionMinimumTLSVersion</key>
-                <string>TLSv1.2</string>
-            </dict>
+            <!-- Removed Stripe API domain -->
         </dict>
     </dict>
     <key>NSAppleMusicUsageDescription</key>
@@ -64,18 +56,13 @@
     <string>We need access to your microphone for audio during video calls.</string>
     <key>NSPhotoLibraryUsageDescription</key>
     <string>We need access to your photo library to upload and select images.</string>
-    <key>StripePublishableKey</key>
-    <string>pk_test_51P6vYERuxro6TCCjutuNa6GzvpEi31Ap9ugXoxMRX3RgKEqKlaGod9vkxMnRKiXTcrZqj6uk2wOX6zQlby9wMLwh00SUk3G9IG</string>
     <key>UIApplicationSupportsIndirectInputEvents</key>
     <true/>
     <key>UIBackgroundModes</key>
     <array>
-        <string>audio</string>
-        <string>external-accessory</string>
         <string>fetch</string>
         <string>processing</string>
         <string>remote-notification</string>
-        <string>voip</string>
     </array>
     <key>UILaunchStoryboardName</key>
     <string>LaunchScreen</string>

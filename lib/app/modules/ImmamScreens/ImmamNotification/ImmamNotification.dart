@@ -20,6 +20,7 @@ class _ImmamnotificationScreenState extends State<ImmamnotificationScreen> {
   final SessionManager _sessionManager = SessionManager();
 
   String? userId; // User ID of the logged-in user
+  bool isClearing = false; // To track clearing state
 
   @override
   void initState() {
@@ -33,6 +34,46 @@ class _ImmamnotificationScreenState extends State<ImmamnotificationScreen> {
       userId = session['userId'];
     });
   }
+  Future<void> clearAllNotifications() async {
+    if (userId == null) return;
+
+    setState(() {
+      isClearing = true; // Show loading indicator
+    });
+
+    try {
+      // Fetch all notifications for the user
+      final querySnapshot = await _firestore
+          .collection('Notifications')
+          .where('toUserId', isEqualTo: userId)
+          .get();
+
+      // Delete all notifications
+      for (var doc in querySnapshot.docs) {
+        await _firestore.collection('Notifications').doc(doc.id).delete();
+      }
+
+      Get.snackbar(
+        "Success",
+        "All notifications cleared.",
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+    } catch (e) {
+      Get.snackbar(
+        "Error",
+        "Failed to clear notifications.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      print("Error clearing notifications: $e");
+    } finally {
+      setState(() {
+        isClearing = false; // Hide loading indicator
+      });
+    }
+  }
+
 
   Future<void> updateNotificationStatus(
       String notificationId, String newStatus) async {
@@ -101,12 +142,27 @@ class _ImmamnotificationScreenState extends State<ImmamnotificationScreen> {
           'Notifications',
           style: AppTextstyle.whitesmall,
         ),
-        // leading: IconButton(
-        //   icon: Icon(Icons.arrow_back_ios, color: Colors.white),
-        //   onPressed: () {
-        //     Navigator.pop(context);
-        //   },
-        // ),
+        actions: [
+          isClearing
+              ? Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: Center(
+              child: SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2,
+                ),
+              ),
+            ),
+          )
+              : IconButton(
+            icon: Icon(Icons.delete, color: Colors.white),
+            onPressed: clearAllNotifications,
+            tooltip: "Clear All Notifications",
+          ),
+        ],
       ),
       body: userId == null
           ? Center(child: CircularProgressIndicator()) // Show loading until userId is available

@@ -6,6 +6,7 @@ import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import 'package:inloveandmercy/app/modules/mySubcriptionScreen/controllers/my_subcription_screen_controller.dart';
+import 'dart:io'; // Import for platform check
 
 class MySubcriptionScreenView extends GetView<MySubcriptionScreenController> {
   MySubcriptionScreenView({super.key});
@@ -17,7 +18,8 @@ class MySubcriptionScreenView extends GetView<MySubcriptionScreenController> {
     Get.put(MySubcriptionScreenController());
 
     return Scaffold(
-      appBar: AppBar(centerTitle: false,
+      appBar: AppBar(
+        centerTitle: false,
         title: AppTextNunito(
             text: 'My Subscriptions', style: AppTextstyle.whitemidlarge),
         backgroundColor: kPrimaryColor,
@@ -87,10 +89,13 @@ class MySubcriptionScreenView extends GetView<MySubcriptionScreenController> {
                           price: "\$5.00",
                           duration: "1 MONTH",
                           ontap: () {
-                            controller.handlePayment('5', 'Monthly Plan', '1 MONTH','25');
+                            if (Platform.isIOS) {
+                              controller.handleIOSPayment('5', 'Monthly Plan', '1 MONTH');
+                            } else {
+                              controller.handleAndroidPayment('5', 'Monthly Plan', '1 MONTH');
+                            }
                           },
                           features: [
-                            // "Send unlimited messages",
                             "View all premium profiles",
                             "Standard match preferences",
                             "Video call your matches",
@@ -104,13 +109,16 @@ class MySubcriptionScreenView extends GetView<MySubcriptionScreenController> {
                           price: "\$15.00",
                           duration: "3 MONTHS",
                           ontap: () {
-                            controller.handlePayment('15', 'Basic Plan', '3 MONTHS','75');
+                            if (Platform.isIOS) {
+                              controller.handleIOSPayment('15', 'Basic Plan', '3 MONTHS');
+                            } else {
+                              controller.handleAndroidPayment('15', 'Basic Plan', '3 MONTHS');
+                            }
                           },
                           features: [
-                            // "Send unlimited messages",
                             "View all premium profiles",
                             "Standard match preferences",
-                            "Video call your matches",
+                            "Priority customer support",
                           ],
                           width: width,
                           height: height,
@@ -121,7 +129,11 @@ class MySubcriptionScreenView extends GetView<MySubcriptionScreenController> {
                           price: "\$25.00",
                           duration: "6 MONTHS",
                           ontap: () {
-                            controller.handlePayment('25', 'Standard Plan', '6 MONTHS','150');
+                            if (Platform.isIOS) {
+                              controller.handleIOSPayment('25', 'Standard Plan', '6 MONTHS');
+                            } else {
+                              controller.handleAndroidPayment('25', 'Standard Plan', '6 MONTHS');
+                            }
                           },
                           features: [
                             "View all premium profiles",
@@ -138,7 +150,11 @@ class MySubcriptionScreenView extends GetView<MySubcriptionScreenController> {
                           price: "\$50.00",
                           duration: "Yearly",
                           ontap: () {
-                            controller.handlePayment('50', 'Premium Plan', 'Yearly','1000');
+                            if (Platform.isIOS) {
+                              controller.handleIOSPayment('50', 'Premium Plan', 'Yearly');
+                            } else {
+                              controller.handleAndroidPayment('50', 'Premium Plan', 'Yearly');
+                            }
                           },
                           features: [
                             "View all premium profiles",
@@ -165,3 +181,4 @@ class MySubcriptionScreenView extends GetView<MySubcriptionScreenController> {
     );
   }
 }
+

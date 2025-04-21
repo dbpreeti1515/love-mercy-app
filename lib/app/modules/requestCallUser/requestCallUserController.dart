@@ -159,11 +159,10 @@ class RequestUserCallController extends GetxController {
           .get();
 
       // ✅ Check if "deviceToken" exists in Firestore
-      String? deviceToken;
+
       String? playerid;
       if (userDoc.exists && userDoc.data() != null) {
         Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
-        deviceToken = userData.containsKey('deviceToken') ? userData['deviceToken'] : null;
         playerid = userData.containsKey('onesignal_player_id') ? userData['onesignal_player_id'] : null;
       }
 
@@ -206,7 +205,7 @@ class RequestUserCallController extends GetxController {
       );
 
       // ✅ Send push notification only if "deviceToken" exists
-      if (deviceToken != null && deviceToken.isNotEmpty) {
+      if (playerid != null && playerid.isNotEmpty) {
         try {
           // await NotificationService().sendPushNotification(
           //   deviceToken,

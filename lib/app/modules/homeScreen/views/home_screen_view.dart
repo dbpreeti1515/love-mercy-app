@@ -25,6 +25,7 @@ import '../../femaleVideoCall/videocall.dart';
 import '../../likesProfile/interestShown.dart';
 import '../../likesProfile/myLikes.dart';
 import '../../myMatchesScreen/views/my_matches_screen_view.dart';
+import '../../notificationservice/notificationService.dart';
 import '../../partner/PartnerPrefrence.dart';
 import '../../profileCreationScreen/views/profile_creation_screen_view.dart';
 import '../../session_Management/sessionManagement.dart';
@@ -410,43 +411,45 @@ class HomeScreenView extends GetView<HomeScreenController> {
                 SizedBox(height: h / 90),
                 // Profile completion section here...
                 // My Schedule Call Section
-                sectionHeading('My Scheduled Calls', 'See your upcoming calls', () {
-                  // Navigate to the screen where users can manage their calls (optional)
-                  Get.to(MyScheduleCallScreen());
-                }),
-                const SizedBox(height: 8),
-// Inside your Obx widget
-
-
-                  // Return the scheduled calls list container if there are calls
-                 Container(
-                    // height: h / 3, // Adjust as needed for the height of the list container
-                    child: scheduledCallsList(h, w), // Your list of calls
-                  ),
-
-                const SizedBox(height: 8),
-
-
-
-                sectionHeading('My Matches', 'Discover potential matches', () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => MyMatchesScreenView(),
-                    ),
-                  );
-                }),
-                const SizedBox(height: 8),
-                // horizontalList(h, w, controller.newMatches),
-                // Inside your Obx widget
                 Obx(() {
-                  if (controller.matches.isEmpty) {
-                    return Center(child: Text("No matches available"));
+                  if (controller.scheduledCalls.isNotEmpty) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        sectionHeading('My Scheduled Calls', 'See your upcoming calls', () {
+                          Get.to(MyScheduleCallScreen());
+                        }),
+                        const SizedBox(height: 8),
+                        Container(child: scheduledCallsList(h, w)),
+                        const SizedBox(height: 8),
+                      ],
+                    );
+                  } else {
+                    return SizedBox.shrink();
                   }
-                  return Container(
-                    height: h / 3, // Adjust as needed
-                    child: horizontalList(h, w, controller.matches),
-                  );
+                }),
+
+                const SizedBox(height: 8),
+
+
+
+                // My Matches Section
+                Obx(() {
+                  if (controller.matches.isNotEmpty) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        sectionHeading('My Matches', 'Discover potential matches', () {
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => MyMatchesScreenView()));
+                        }),
+                        const SizedBox(height: 8),
+                        Container(height: h / 3, child: horizontalList(h, w, controller.matches)),
+                        const SizedBox(height: 16),
+                      ],
+                    );
+                  } else {
+                    return SizedBox.shrink();
+                  }
                 }),
                 const SizedBox(height: 16),
                 sectionHeading('My Likes', 'Profiles you like', () {
@@ -470,45 +473,42 @@ class HomeScreenView extends GetView<HomeScreenController> {
                   );
                 }),
                 const SizedBox(height: 16),
-                sectionHeading('Liked Me', 'Show interest in your profile', () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => Interestshown(),
-                    ),
-                  );
-                }),
-                const SizedBox(height: 8),
-                // horizontalList(h, w, controller.newMatches),
-                // Inside your Obx widget
+                // Liked Me Section
                 Obx(() {
-                  if (controller.Profilelikesme.isEmpty) {
-                    return Center(child: Text("No likes profiles available"));
+                  if (controller.Profilelikesme.isNotEmpty) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        sectionHeading('Liked Me', 'Show interest in your profile', () {
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => Interestshown()));
+                        }),
+                        const SizedBox(height: 8),
+                        Container(height: h / 3, child: horizontalList(h, w, controller.Profilelikesme)),
+                        const SizedBox(height: 16),
+                      ],
+                    );
+                  } else {
+                    return SizedBox.shrink();
                   }
-                  return Container(
-                    height: h / 3, // Adjust as needed
-                    child: horizontalList(h, w, controller.Profilelikesme),
-                  );
                 }),
                 const SizedBox(height: 16),
-                sectionHeading('Recent Views', 'See who viewed your profile',
-                        () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => RecentProfileView(),
-                        ),
-                      );
-                    }),
-                const SizedBox(height: 8),
+                // Recent Views Section
                 Obx(() {
-                  if (controller.recentViews.isEmpty) {
-                    return Center(child: Text("No Recent views available"));
+                  if (controller.recentViews.isNotEmpty) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        sectionHeading('Recent Views', 'See who viewed your profile', () {
+                          Navigator.push(context, MaterialPageRoute(builder: (context) => RecentProfileView()));
+                        }),
+                        const SizedBox(height: 8),
+                        Container(height: h / 3, child: horizontalList(h, w, controller.recentViews)),
+                        const SizedBox(height: 16),
+                      ],
+                    );
+                  } else {
+                    return SizedBox.shrink();
                   }
-                  return Container(
-                    height: h / 3, // Adjust as needed
-                    child: horizontalList(h, w, controller.recentViews),
-                  );
                 }),
                 const SizedBox(height: 8),
 
@@ -798,6 +798,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                         ),
                       ],
                     ),
+
                   ],
                 ),
               ),

@@ -108,7 +108,8 @@ class SignupService {
     required String password,
     required String userType,
     required String verificationId,
-    required String deviceToken
+    required String deviceToken,
+    required String playerid
   }) async {
     isLoading.value = true; // Show loading overlay
     try {
@@ -141,7 +142,8 @@ class SignupService {
           userType: userType,
           status: 'active',
           profileStatus: 'Incomplete',
-          deviceToken : deviceToken
+          deviceToken : playerid,
+
           // Add other Imam-specific fields here if needed
         );
         await saveUserData(newUser);
@@ -154,7 +156,7 @@ class SignupService {
           userType: userType,
           govt_Idstatus: 'Not verify',
           profileStatus: 'Incomplete',
-            deviceToken: deviceToken
+            deviceToken: playerid
         );
         await saveUserData(newUser);
       }

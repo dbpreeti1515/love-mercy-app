@@ -93,8 +93,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
   }
 
 
-
-  Future<void> fetchProfiles(List<String> passedIds,List<String> LikedIds,List<String> MatchesIds,) async {
+  Future<void> fetchProfiles(List<String> passedIds, List<String> likedIds, List<String> matchedIds) async {
     String preferredGender = currentUserGender == 'Male' ? 'Female' : 'Male';
     partnerPreferences.remove('userId');
     partnerPreferences.remove('userType');
@@ -108,29 +107,82 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
 
       List<Profile> profilesFromQueries = [];
       if (searchQuery.isNotEmpty) {
-        final profilesBySearch =
-        await fetchProfilesBySearchQuery(searchQuery, preferredGender);
+        final profilesBySearch = await fetchProfilesBySearchQuery(searchQuery, preferredGender);
         profilesFromQueries.addAll(profilesBySearch);
         print("Profiles by Search Query: ${profilesBySearch.length}");
       }
 
-      // Step 1: If preferences are empty or invalid, fetch all profiles
-      if (partnerPreferences == null || partnerPreferences.isEmpty) {
+      if (!hasValidPreferences) {
         final allProfiles = await fetchAllProfiles(preferredGender, passedIds,);
         profilesFromQueries.addAll(allProfiles);
         print("Fetched all profiles because no preferences were provided.");
       } else {
-        // Other filtering based on preferences, as previously defined
-        // (Age, Height, etc.)
-      }
+        if (partnerPreferences['minAge'] != null &&
+            partnerPreferences['maxAge'] != null) {
+          final double minAge = (partnerPreferences['minAge'] as num).toDouble();
+          final double maxAge = (partnerPreferences['maxAge'] as num).toDouble();
 
-      // Step 10: Combine and remove duplicates (Set will remove duplicates)
+          final profilesByAge = await fetchProfilesByAge(minAge, maxAge,preferredGender);
+          profilesFromQueries.addAll(profilesByAge);
+          print("Profiles by Age Range: ${profilesByAge.length}");
+        }
+
+
+
+        if (partnerPreferences['minHeight'] != null && partnerPreferences['maxHeight'] != null) {
+          final profilesByHeight = await fetchProfilesByHeight(
+              partnerPreferences['minHeight'], partnerPreferences['maxHeight'],preferredGender);
+          profilesFromQueries.addAll(profilesByHeight);
+          print("Profiles by Height Range: ${profilesByHeight.length}");
+        }
+
+        if (partnerPreferences['selectedMaritalStatus'] != null && partnerPreferences['selectedMaritalStatus'].isNotEmpty) {
+          for (var maritalStatus in partnerPreferences['selectedMaritalStatus']) {
+            final profilesByMaritalStatus = await fetchProfilesByMaritalStatus(preferredGender, maritalStatus);
+            profilesFromQueries.addAll(profilesByMaritalStatus);
+            print("Profiles by Marital Status ($maritalStatus): ${profilesByMaritalStatus.length}");
+          }
+        }
+
+        if (partnerPreferences['selectedBodyTypes'] != null && partnerPreferences['selectedBodyTypes'].isNotEmpty) {
+          final profilesByBodyType = await fetchProfilesByBodyType(preferredGender, partnerPreferences['selectedBodyTypes']);
+          profilesFromQueries.addAll(profilesByBodyType);
+          print("Profiles by Body Type: ${profilesByBodyType.length}");
+        }
+
+        if (partnerPreferences['selectedEyesColor'] != null && partnerPreferences['selectedEyesColor'].isNotEmpty) {
+          final profilesByEyeColor = await fetchProfilesByEyeColor(preferredGender, partnerPreferences['selectedEyesColor']);
+          profilesFromQueries.addAll(profilesByEyeColor);
+          print("Profiles by Eye Color: ${profilesByEyeColor.length}");
+        }
+
+        if (partnerPreferences['countryOfResidence'] != null && partnerPreferences['countryOfResidence'].isNotEmpty) {
+          final profilesByCountry = await fetchProfilesByCountryOfResidence(preferredGender, partnerPreferences['countryOfResidence']);
+          profilesFromQueries.addAll(profilesByCountry);
+          print("Profiles by Country of Residence: ${profilesByCountry.length}");
+        }
+
+        if (partnerPreferences['occupation'] != null && partnerPreferences['occupation'].isNotEmpty) {
+          final profilesByOccupation = await fetchProfilesByOccupation(preferredGender, partnerPreferences['occupation'][0]);
+          profilesFromQueries.addAll(profilesByOccupation);
+          print("Profiles by Occupation: ${profilesByOccupation.length}");
+        }
+
+        if (partnerPreferences['selectedEducationStatus'] != null && partnerPreferences['selectedEducationStatus'].isNotEmpty) {
+          for (var education in partnerPreferences['selectedEducationStatus']) {
+            final profilesByEducation = await fetchProfilesByEducation(preferredGender, education);
+            profilesFromQueries.addAll(profilesByEducation);
+            print("Profiles by Education Status ($education): ${profilesByEducation.length}");
+          }
+        }
+      }
+      // Clear preferences after fetching profiles
+      partnerPreferences.clear();
+      print("Partner preferences cleared after search.");
+
       final uniqueProfiles = <Profile>{};
       for (var profile in profilesFromQueries) {
-        // Exclude profiles that match the following conditions
-        if (!passedIds.contains(profile.userID) &&
-            !LikedIds.contains(profile.userID) &&
-            !MatchesIds.contains(profile.userID)) {
+        if (!passedIds.contains(profile.userID) && !likedIds.contains(profile.userID) && !matchedIds.contains(profile.userID)) {
           uniqueProfiles.add(profile);
         }
       }
@@ -142,6 +194,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
       }
 
       print("Total profiles fetched: ${profiles.length}");
+
       initializeSwipeItems();
     } catch (e) {
       print("Error fetching profiles: $e");
@@ -208,24 +261,42 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
     return profiles;
   }
 
-  Future<List<Profile>> fetchProfilesByAge(int minAge, int maxAge) async {
+  Future<List<Profile>> fetchProfilesByAge(double minAge, double maxAge,String gender) async {
     final DateTime currentDate = DateTime.now();
+    final DateTime minBirthDate = currentDate.subtract(Duration(days: (maxAge * 365).toInt()));
+    final DateTime maxBirthDate = currentDate.subtract(Duration(days: (minAge * 365).toInt()));
+
+    print("🔍 Searching Profiles with DOB between: $maxBirthDate - $minBirthDate");
+
     final querySnapshot = await FirebaseFirestore.instance
         .collection('users')
-        .where('age', isGreaterThanOrEqualTo: minAge)
-        .where('age', isLessThanOrEqualTo: maxAge)
+        .where('gender', isEqualTo: gender) // Ensure opposite gender
         .get();
+    List<Profile> filteredProfiles = [];
 
-    return querySnapshot.docs
-        .map((doc) =>
-            Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
-        .toList();
+    for (var doc in querySnapshot.docs) {
+      Map<String, dynamic> data = doc.data() as Map<String, dynamic>;
+      if (data.containsKey('dateOfBirth') && data['dateOfBirth'] is String) {
+        try {
+          DateTime dob = DateFormat("MM/dd/yyyy").parse(data['dateOfBirth']); // Convert string to DateTime
+          if (dob.isAfter(minBirthDate) && dob.isBefore(maxBirthDate)) {
+            filteredProfiles.add(Profile.fromMap(data, doc.id));
+          }
+        } catch (e) {
+          print("⚠️ Error parsing date for user ${doc.id}: ${data['dateOfBirth']} - $e");
+        }
+      }
+    }
+
+    print("📌 Total profiles found in age range: ${filteredProfiles.length}");
+    return filteredProfiles;
   }
 
   Future<List<Profile>> fetchProfilesByHeight(
-      double minHeight, double maxHeight) async {
+      double minHeight, double maxHeight,gender) async {
     final querySnapshot = await FirebaseFirestore.instance
         .collection('users')
+        .where('gender', isEqualTo: gender) // Ensure opposite gender
         .where('height', isGreaterThanOrEqualTo: minHeight)
         .where('height', isLessThanOrEqualTo: maxHeight)
         .get();
@@ -314,14 +385,10 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
       String searchQuery, String gender) async {
     final querySnapshot = await FirebaseFirestore.instance
         .collection('users')
-        .where('gender',
-            isEqualTo: gender) // Filter by gender (opposite gender)
-        .where('name', isGreaterThanOrEqualTo: searchQuery) // Search by name
-        .where('name',
-            isLessThanOrEqualTo:
-                '$searchQuery\uf8ff') // Range query for name matching
+        .where('gender', isEqualTo: gender) // Ensure opposite gender
+        .where('name', isGreaterThanOrEqualTo: searchQuery)
+        .where('name', isLessThanOrEqualTo: '$searchQuery\uf8ff')
         .get();
-
     List<Profile> profiles = querySnapshot.docs
         .map((doc) =>
             Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
@@ -459,11 +526,11 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
       // Print the updated 'likedBy' list
       print("✅ Updated 'likedBy' list for $swipedUserId: $updatedLikedByList");
 
-      String? deviceToken = swipedUserData['deviceToken'];
+
       String? playerid = swipedUserData['onesignal_player_id']??"";
 
       // Send notification when user likes another user's profile
-      if (deviceToken != null && deviceToken.isNotEmpty) {
+      if (playerid != null && playerid.isNotEmpty) {
         // await _notificationService.sendPushNotification(
         //     deviceToken,
         //     "Someone likes you! 💖",
@@ -510,7 +577,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
         });
 
         // Send notification for mutual match
-        if (deviceToken != null && deviceToken.isNotEmpty) {
+        if (playerid != null && playerid.isNotEmpty) {
           // await _notificationService.sendPushNotification(
           //     deviceToken,
           //     "🎉 It's a Match!",

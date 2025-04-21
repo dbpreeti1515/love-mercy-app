@@ -124,9 +124,19 @@ class EditFemaleSlotController extends GetxController {
     }
 
     await saveAvailability();
+
+    // Show the snackbar only once
+    // Get.snackbar(
+    //   "Success",
+    //   "Availability saved successfully.",
+    //   backgroundColor: Colors.green,
+    //   colorText: Colors.white,
+    // );
+
     clearFields();
     return true;
   }
+
 
   void clearFields() {
     selectedFromTime.value = '';
@@ -162,14 +172,18 @@ class EditFemaleSlotController extends GetxController {
 
       Get.to(() => CustomNavigationBar());
 
-      Get.snackbar(
-        isRemoval ? "Slot Removed" : "Success",
-        isRemoval
-            ? "The selected time slot was removed successfully."
-            : "Availability saved successfully.",
-        backgroundColor: isRemoval ? Colors.orange : Colors.green,
-        colorText: Colors.white,
-      );
+      // Delay the snackbar to ensure it doesn't get triggered twice
+      Future.delayed(Duration(milliseconds: 200), () {
+        Get.snackbar(
+          isRemoval ? "Slot Removed" : "Success",
+          isRemoval
+              ? "The selected time slot was removed successfully."
+              : "Availability saved successfully.",
+          backgroundColor: isRemoval ? Colors.orange : Colors.green,
+          colorText: Colors.white,
+        );
+      });
+
     } catch (e) {
       Get.snackbar(
         "Error",
@@ -180,4 +194,5 @@ class EditFemaleSlotController extends GetxController {
       print("Error saving availability: $e");
     }
   }
+
 }

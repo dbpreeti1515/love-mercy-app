@@ -176,47 +176,60 @@ class RequestUserCallView extends StatelessWidget {
         ],
       ),
       child: Obx(() {
-        return TableCalendar(
-          firstDay: DateTime.now(),
-          lastDay: DateTime.utc(2030, 12, 31),
-          focusedDay: controller.selectedDate.value.isNotEmpty
-              ? DateTime.parse(controller.selectedDate.value)
-              : DateTime.now(),
-          selectedDayPredicate: (day) =>
-              isSameDay(DateTime.tryParse(controller.selectedDate.value), day),
-          enabledDayPredicate: (day) =>
-              controller.availableDates.any((d) => isSameDay(d, day)),
-          onDaySelected: (selectedDay, focusedDay) {
+      return TableCalendar(
+        firstDay: DateTime.utc(DateTime.now().year, DateTime.now().month, DateTime.now().day),
+        lastDay: DateTime.utc(2030, 12, 31),
+        focusedDay: controller.selectedDate.value.isNotEmpty
+            ? DateTime.parse(controller.selectedDate.value).isBefore(DateTime.now())
+            ? DateTime.now()
+            : DateTime.parse(controller.selectedDate.value)
+            : DateTime.now(),
+        selectedDayPredicate: (day) =>
+            isSameDay(DateTime.tryParse(controller.selectedDate.value), day),
+        enabledDayPredicate: (day) =>
+            controller.availableDates.any((d) => isSameDay(d, day)),
+        onDaySelected: (selectedDay, focusedDay) {
+          if (selectedDay.isBefore(DateTime.now().subtract(Duration(days: 1)))) {
+            Get.snackbar(
+              "Invalid Date",
+              "You cannot select a past date.",
+              snackPosition: SnackPosition.BOTTOM,
+              backgroundColor: Colors.red,
+              colorText: Colors.white,
+            );
+          } else {
             controller.selectDate(selectedDay);
             controller.showCalendar.value = false;
-          },
-          calendarStyle: CalendarStyle(
-            selectedDecoration: BoxDecoration(
-              color: Colors.orange,
-              shape: BoxShape.circle,
-            ),
-            todayDecoration: BoxDecoration(
-              color: Colors.grey.withOpacity(0.3),
-              shape: BoxShape.circle,
-            ),
-            outsideDaysVisible: false,
+          }
+        },
+        calendarStyle: CalendarStyle(
+          selectedDecoration: BoxDecoration(
+            color: Colors.orange,
+            shape: BoxShape.circle,
           ),
-          headerStyle: HeaderStyle(
-            formatButtonVisible: false,
-            titleCentered: true,
-            titleTextStyle: const TextStyle(
-              fontSize: 16.0,
-              fontWeight: FontWeight.bold,
-            ),
+          todayDecoration: BoxDecoration(
+            color: Colors.grey.withOpacity(0.3),
+            shape: BoxShape.circle,
           ),
-          daysOfWeekStyle: const DaysOfWeekStyle(
-            weekendStyle: TextStyle(
-              color: Colors.grey,
-            ),
+          outsideDaysVisible: false,
+        ),
+        headerStyle: HeaderStyle(
+          formatButtonVisible: false,
+          titleCentered: true,
+          titleTextStyle: const TextStyle(
+            fontSize: 16.0,
+            fontWeight: FontWeight.bold,
           ),
-          startingDayOfWeek: StartingDayOfWeek.sunday,
-        );
-      }),
+        ),
+        daysOfWeekStyle: const DaysOfWeekStyle(
+          weekendStyle: TextStyle(
+            color: Colors.grey,
+          ),
+        ),
+        startingDayOfWeek: StartingDayOfWeek.sunday,
+      );
+    }),
+
     );
   }
 

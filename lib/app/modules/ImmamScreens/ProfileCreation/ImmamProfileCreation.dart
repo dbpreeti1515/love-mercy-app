@@ -67,14 +67,29 @@ class ImmamProfileCreationScreen extends GetView<ImmamProfileController> {
       children: [
         GestureDetector(
           onTap: controller.pickImage,
-          child: Obx(() {
-            return CircleAvatar(
-              radius: 30,
-              backgroundImage: controller.profileImageUrl.value.isNotEmpty
-                  ? NetworkImage(controller.profileImageUrl.value)
-                  : AssetImage('assets/placeholder.png') as ImageProvider,
-            );
-          }),
+          child: Column(
+            children: [
+              Obx(() {
+                return CircleAvatar(
+                  radius: 30,
+                  backgroundImage: controller.profileImageUrl.value.isNotEmpty
+                      ? NetworkImage(controller.profileImageUrl.value)
+                      : AssetImage('assets/images/imammDummy.png') as ImageProvider,
+                );
+              }),
+              SizedBox(height: 5), // Spacing
+              Obx(() {
+                return Text(
+                  controller.profileImageUrl.value.isNotEmpty ? "Edit" : "Add Image",
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: kPrimaryColor, // You can change color as needed
+                    fontWeight: FontWeight.bold,
+                  ),
+                );
+              }),
+            ],
+          ),
         ),
         SizedBox(width: 10),
         Column(
@@ -118,6 +133,28 @@ class ImmamProfileCreationScreen extends GetView<ImmamProfileController> {
         SizedBox(height: h * 0.02),
         _buildSectionTitle('Services Offered'),
         _buildServicesOffered(),
+        SizedBox(height: h * 0.02),
+        _buildSectionTitle('Aggrements'),
+        Obx(() {
+          return Row(
+            children: [
+              Checkbox(
+                value: controller.isSunniAgreementChecked.value,
+                onChanged: (value) {
+                  controller.isSunniAgreementChecked.value = value!;
+                },
+                activeColor: kPrimaryColor,
+              ),
+              Expanded(
+                child: Text(
+                  "I understand this is a Sunni Muslim based app and I confirm I am Sunni.",
+                  style: TextStyle(color: Colors.black),
+                ),
+              ),
+            ],
+          );
+        }),
+
       ],
     );
   }

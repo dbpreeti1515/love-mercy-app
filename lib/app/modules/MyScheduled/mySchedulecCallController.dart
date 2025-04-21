@@ -11,14 +11,13 @@ import '../session_Management/sessionManagement.dart';
 
 class MyschedulecallController extends GetxController {
   // Observable list to store scheduled calls
-  static MyschedulecallController get instance=> Get.find();
+  static MyschedulecallController get instance => Get.find();
   var scheduledCalls = <Map<String, dynamic>>[].obs;
   var isLoading = false.obs; // Loading indicator
   var loggedInUserName = ''.obs; // Store logged-in user name
   var loggedInUserGender = ''.obs; // Store logged-in user gender
   var loggedInUserid = ''.obs; // Store logged-in user ID
   final sessionManager = SessionManager();
-
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -239,30 +238,95 @@ class MyschedulecallController extends GetxController {
     });
   }
 
+  Future<void> addUserToParticipants(String callerId, String userId) async {
+    try {
+      List<String> collections = ['ScheduledCalls', 'ImamCalls'];
+
+      for (String collection in collections) {
+        // 🔍 Find the document where `callerId` matches
+        QuerySnapshot querySnapshot = await FirebaseFirestore.instance
+            .collection(collection)
+            .where('callerId', isEqualTo: callerId)
+            .get();
+
+        if (querySnapshot.docs.isEmpty) {
+          print("❌ No call found with callerId: $callerId in $collection");
+          continue; // Skip if no document is found
+        }
+
+        DocumentReference callRef = querySnapshot.docs.first.reference;
+
+        await FirebaseFirestore.instance.runTransaction((transaction) async {
+          DocumentSnapshot snapshot = await transaction.get(callRef);
+          if (!snapshot.exists) {
+            print("❌ Call document does not exist in $collection");
+            return;
+          }
+
+          Map<String, dynamic> data = snapshot.data() as Map<String, dynamic>;
+
+          // Ensure `participants` field exists, if not, initialize it as an empty list
+          List<String> participants =
+              (data['participants'] as List?)?.cast<String>() ?? [];
+
+          // ✅ Only add user if they are not already a participant
+          if (!participants.contains(userId)) {
+            participants.add(userId);
+            transaction.update(callRef, {'participants': participants});
+            print("✅ User $userId added to call $callerId in $collection");
+          } else {
+            print("⚠️ User $userId is already a participant in call $callerId");
+          }
+        });
+      }
+    } catch (e) {
+      print("❌ Error adding participant: $e");
+    }
+  }
+  Future<void> addUserToJoinedUsers(String callId, String userId) async {
+    try {
+      List<String> collections = ['ScheduledCalls', 'ImamCalls'];
+
+      for (String collection in collections) {
+        // Query Firestore to find the document with the matching callId
+        QuerySnapshot querySnapshot = await _firestore
+            .collection(collection)
+            .where('callerId', isEqualTo: callId)
+            .get();
+
+        if (querySnapshot.docs.isNotEmpty) {
+          // Get the document ID
+          String docId = querySnapshot.docs.first.id;
+
+          // Update the 'joinedUsers' field
+          await _firestore.collection(collection).doc(docId).update({
+            'joinedUsers': FieldValue.arrayUnion([userId]),
+          });
+
+          print("✅ User $userId added to joinedUsers in $collection for call $callId");
+        } else {
+          print("❌ No call found in $collection for call ID $callId.");
+        }
+      }
+    } catch (e) {
+      print("❌ Error updating Firestore document: $e");
+    }
+  }
+
   void _handleCallStatus(QuerySnapshot snapshot, String callId) {
     if (snapshot.docs.isNotEmpty) {
       final data = snapshot.docs.first.data() as Map<String, dynamic>;
       final status = data['status'];
       final startedById = data['startedById'] ?? '';
-      final startedByName = data['startedByName'] ?? '';
       final joinedUsers = List<String>.from(data['joinedUsers'] ?? []);
 
-      print('Listener triggered for callId: $callId, status: $status');
-
-      // if (loggedInUserGender.value.toLowerCase() == 'female') {
-      //   print("Incoming call popup not shown as the user is female.");
-      //   return;
-      // }
-      // Skip showing the popup if the current user started the call
-      // Skip if the user is already in the joinedUsers list
       if (joinedUsers.contains(loggedInUserid.value)) {
         print(
-            "Incoming call popup not shown because the user already joined the call.");
+            "⚠️ User ${loggedInUserid.value} is already a participant, skipping incoming call popup.");
         return;
       }
+
       if (loggedInUserid.value == startedById) {
-        print(
-            "Incoming call popup not shown because the user started the call.");
         return;
       }
 
@@ -275,9 +339,32 @@ class MyschedulecallController extends GetxController {
           userId: loggedInUserid.value,
           userName: loggedInUserName.value,
         );
+
+        // ✅ Update the status for both collections (ScheduledCalls & ImamCalls)
+        List<String> collections = ['ScheduledCalls', 'ImamCalls'];
+
+        for (String collection in collections) {
+          _firestore.collection(collection)
+              .where('callerId', isEqualTo: callId)
+              .get()
+              .then((querySnapshot) {
+            if (querySnapshot.docs.isNotEmpty) {
+              String docId = querySnapshot.docs.first.id;
+
+              _firestore.collection(collection).doc(docId).update({
+                'status': 'in-progress',
+              }).then((_) {
+                print("✅ Status updated to 'in-progress' in $collection for call $callId");
+              }).catchError((error) {
+                print("❌ Failed to update status in $collection: $error");
+              });
+            }
+          });
+        }
       }
     }
   }
+
 
   // Show incoming call popup
   void _showIncomingCallPopup({
@@ -289,20 +376,22 @@ class MyschedulecallController extends GetxController {
     required String? userName,
   }) {
     Get.to(() => IncomingCallScreen(
-      callId: callId,
-      initiatorName: initiatorName,
-      ScheduleById: ScheduleById,
-      scheduleByName: ScheduleByName,
-      userId: userId,
-      userName: userName,
-    ));
+          callId: callId,
+          initiatorName: initiatorName,
+          scheduleById: ScheduleById,
+          scheduleByName: ScheduleByName,
+          userId: userId,
+          userName: userName,
+        ));
   }
 }
 
-class IncomingCallScreen extends StatelessWidget {
+ // Ensure this file exists
+
+class IncomingCallScreen extends StatefulWidget {
   final String callId;
   final String initiatorName;
-  final String ScheduleById;
+  final String scheduleById;
   final String scheduleByName;
   final String? userId;
   final String? userName;
@@ -310,47 +399,87 @@ class IncomingCallScreen extends StatelessWidget {
   IncomingCallScreen({
     required this.callId,
     required this.initiatorName,
-    required this.ScheduleById,
+    required this.scheduleById,
     required this.scheduleByName,
     this.userId,
     this.userName,
   });
+
+  @override
+  _IncomingCallScreenState createState() => _IncomingCallScreenState();
+}
+
+class _IncomingCallScreenState extends State<IncomingCallScreen> {
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  @override
+  void initState() {
+    super.initState();
+    _playRingtone();
+  }
+
+  void _playRingtone() async {
+    await _audioPlayer.play(AssetSource('audio/incomingg.mp3'));
+  }
+
+  Future<void> addUserToParticipants(String callerId, String userId) async {
+    try {
+      List<String> collections = ['ScheduledCalls', 'ImamCalls'];
+      for (String collection in collections) {
+        QuerySnapshot querySnapshot = await _firestore
+            .collection(collection)
+            .where('callerId', isEqualTo: callerId)
+            .get();
+
+        if (querySnapshot.docs.isNotEmpty) {
+          DocumentReference callRef = querySnapshot.docs.first.reference;
+          await _firestore.runTransaction((transaction) async {
+            DocumentSnapshot snapshot = await transaction.get(callRef);
+            if (!snapshot.exists) return;
+
+            List<String> participants =
+                (snapshot.get('participants') as List?)?.cast<String>() ?? [];
+
+            if (!participants.contains(userId)) {
+              participants.add(userId);
+              transaction.update(callRef, {'participants': participants});
+            }
+          });
+        }
+      }
+    } catch (e) {
+      print("Error adding participant: $e");
+    }
+  }
+
+  @override
+  void dispose() {
+    _audioPlayer.stop();
+    _audioPlayer.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final audioPlayer = AudioPlayer();
-
-    // Play the ringtone
-    audioPlayer.play(
-        AssetSource('audio/call.mp3')); // Add your ringtone file in assets
-
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          // Top: Status Bar and User Info
           Positioned(
             top: MediaQuery.of(context).size.height * 0.2,
             left: 0,
             right: 0,
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // Caller Avatar
                 CircleAvatar(
                   radius: 50,
                   backgroundColor: Colors.grey[800],
-                  child: Icon(
-                    Icons.person,
-                    size: 60,
-                    color: Colors.white,
-                  ),
+                  child: Icon(Icons.person, size: 60, color: Colors.white),
                 ),
                 SizedBox(height: 20),
-                // Caller Name
                 Text(
-                  initiatorName,
+                  widget.initiatorName,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: 28,
@@ -358,18 +487,11 @@ class IncomingCallScreen extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 10),
-                // Call Prompt
-                Text(
-                  "Incoming Call...",
-                  style: TextStyle(
-                    color: Colors.grey[300],
-                    fontSize: 18,
-                  ),
-                ),
+                Text("Incoming Call...",
+                    style: TextStyle(color: Colors.grey[300], fontSize: 18)),
               ],
             ),
           ),
-          // Bottom: Accept and Reject Buttons
           Positioned(
             bottom: MediaQuery.of(context).size.height * 0.15,
             left: 0,
@@ -377,115 +499,73 @@ class IncomingCallScreen extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                // Reject Button
-                Column(
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        audioPlayer.stop(); // Stop the ringtone
-                        Get.back(); // Dismiss the screen
-                      },
-                      child: CircleAvatar(
-                        radius: 40,
-                        backgroundColor: Colors.red,
-                        child: Icon(
-                          Icons.call_end,
-                          color: Colors.white,
-                          size: 30,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      "Reject",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
-                    ),
-                  ],
-                ),
+                _callButton("Reject", Icons.call_end, Colors.red, () async {
+                  _audioPlayer.stop();
 
-                // Accept Button
-                Column(
-                  children: [
-                    GestureDetector(
-                      onTap: () async {
-                        bool hasPermissions =
-                            await _checkAndRequestPermissions(context);
+                  List<String> collections = ['ScheduledCalls', 'ImamCalls'];
 
-                        if (hasPermissions) {
-                          try {
-                            audioPlayer.stop(); // Stop the ringtone
-                            // Get.back(); // Dismiss the screen
+                  bool callFound = false;
 
-                            // Query Firestore to find the document with the matching callId
-                            QuerySnapshot querySnapshot = await _firestore
-                                .collection('ScheduledCalls')
-                                .where('callerId', isEqualTo: callId)
-                                .get();
+                  for (String collection in collections) {
+                    QuerySnapshot querySnapshot = await _firestore
+                        .collection(collection)
+                        .where('callerId', isEqualTo: widget.callId)
+                        .get();
 
-                            if (querySnapshot.docs.isNotEmpty) {
-                              // Get the document ID
-                              String docId = querySnapshot.docs.first.id;
+                    if (querySnapshot.docs.isNotEmpty) {
+                      callFound = true; // At least one call exists
 
-                              // Update the 'joinedUsers' field
-                              await _firestore
-                                  .collection('ScheduledCalls')
-                                  .doc(docId)
-                                  .update({
-                                'joinedUsers': FieldValue.arrayUnion([userId]),
-                              });
+                      String docId = querySnapshot.docs.first.id;
+                      await _firestore.collection(collection).doc(docId).update({
+                        'joinedUsers': FieldValue.arrayUnion([widget.userId])
+                      });
 
-                              // Navigate to the video conference screen
-                              Get.offAll(() => VideoConferencePage(
-                                    conferenceID: callId,
-                                    userid: userId,
-                                    username: userName ?? "Guest",
-                                    ScheduleById: ScheduleById,
-                                    ScheduleByName: scheduleByName,
-                                  ));
-                            } else {
-                              // Handle case where no document is found
-                              Get.snackbar(
-                                "Error",
-                                "No scheduled call found for the provided call ID.",
-                                backgroundColor: Colors.red,
-                                colorText: Colors.white,
-                              );
-                            }
-                          } catch (e) {
-                            print("Error updating Firestore document: $e");
-                            Get.snackbar(
-                              "Error",
-                              "Unable to join the call. Please try again.",
-                              backgroundColor: Colors.red,
-                              colorText: Colors.white,
-                            );
-                          }
-                        } else {
-                          Get.snackbar(
-                            "Permissions Required",
-                            "Please grant the required permissions to proceed with the call.",
-                            backgroundColor: Colors.red,
-                            colorText: Colors.white,
-                          );
-                        }
-                      },
-                      child: CircleAvatar(
-                        radius: 40,
-                        backgroundColor: Colors.green,
-                        child: Icon(
-                          Icons.call,
-                          color: Colors.white,
-                          size: 30,
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      "Accept",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
-                    ),
-                  ],
-                ),
+                      print("✅ User ${widget.userId} added to joinedUsers in $collection for call ${widget.callId}");
+                    }
+                  }
+                  Get.back();
+                }),
+                _callButton("Accept", Icons.call, Colors.green, () async {
+                 await _checkAndRequestPermissions(context);
+                  _audioPlayer.stop();
+                  await addUserToParticipants(widget.callId, widget.userId!);
+
+                  List<String> collections = ['ScheduledCalls', 'ImamCalls'];
+
+                  bool callFound = false;
+
+                  for (String collection in collections) {
+                    QuerySnapshot querySnapshot = await _firestore
+                        .collection(collection)
+                        .where('callerId', isEqualTo: widget.callId)
+                        .get();
+
+                    if (querySnapshot.docs.isNotEmpty) {
+                      callFound = true; // At least one call exists
+
+                      String docId = querySnapshot.docs.first.id;
+                      await _firestore.collection(collection).doc(docId).update({
+                        'joinedUsers': FieldValue.arrayUnion([widget.userId])
+                      });
+
+                      print("✅ User ${widget.userId} added to joinedUsers in $collection for call ${widget.callId}");
+                    }
+                  }
+
+                  if (callFound) {
+                    Get.to(() => VideoConferencePage(
+                      conferenceID: widget.callId,
+                      userid: widget.userId,
+                      username: widget.userName ?? 'Guest User',
+                      ScheduleById: widget.scheduleById,
+                      ScheduleByName: widget.scheduleByName,
+                    ));
+                  } else {
+                    Get.snackbar("Error", "No scheduled or Imam call found.",
+                        backgroundColor: Colors.red, colorText: Colors.white);
+                  }
+                }),
+
               ],
             ),
           ),
@@ -493,7 +573,25 @@ class IncomingCallScreen extends StatelessWidget {
       ),
     );
   }
+
+  Widget _callButton(String label, IconData icon, Color color, VoidCallback onTap) {
+    return Column(
+      children: [
+        GestureDetector(
+          onTap: onTap,
+          child: CircleAvatar(
+            radius: 40,
+            backgroundColor: color,
+            child: Icon(icon, color: Colors.white, size: 30),
+          ),
+        ),
+        SizedBox(height: 8),
+        Text(label, style: TextStyle(color: Colors.white, fontSize: 16)),
+      ],
+    );
+  }
 }
+
 
 Future<bool> _checkAndRequestPermissions(BuildContext context) async {
   // Check the status of each permission

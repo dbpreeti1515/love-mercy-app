@@ -6,6 +6,7 @@ import 'package:get/get.dart';
 import 'package:get/get_state_manager/src/simple/get_controllers.dart';
 
 import '../../MyScheduled/myScheduleCallScreen.dart';
+import '../../notificationservice/notificationService.dart';
 import '../../session_Management/sessionManagement.dart';
 
 class ImmamvideocallController extends GetxController {
@@ -122,46 +123,115 @@ class ImmamvideocallController extends GetxController {
 
 
   // Method to save scheduled call to Firebase with the generated call ID
+  // Future<void> saveScheduledCallToFirebase({
+  //   required String requestedById,
+  //   required String requestedByname,
+  //   required String date,
+  //   required String time,
+  //   required String callRequestId,
+  //   String? ImamID,  // Optional if Imam is not selected
+  //   String? ImamName,
+  // }) async {
+  //   final String callerId = generateCallID();
+  //
+  //   // Include Imam details only if an Imam is selected
+  //   final newCallData = {
+  //     "scheduledById": loggedInUserid.value,
+  //     "scheduledByName":loggedInUserName.value,
+  //     "requestedById": requestedById,
+  //     "requestedByName": requestedByname,
+  //     "callerId": callerId,
+  //     "date": date,
+  //     "time": time,
+  //     "timestamp": FieldValue.serverTimestamp(),
+  //
+  //   };
+  //
+  //   try {
+  //     await FirebaseFirestore.instance.collection('ImamCalls').add(newCallData);
+  //
+  //     await FirebaseFirestore.instance
+  //         .collection('ImmamCallRequests')
+  //         .doc(callRequestId)
+  //         .delete();
+  //     // Update the state to indicate the call is scheduled
+  //     isCallScheduled.value = true;
+  //
+  //     Get.snackbar("Success", "Call scheduled successfully!",
+  //         backgroundColor: Colors.green, colorText: Colors.white);
+  //     Get.off(() => MyScheduleCallScreen());
+  //   } catch (e) {
+  //     Get.snackbar("Error", "Failed to schedule call.",
+  //         backgroundColor: Colors.red, colorText: Colors.white);
+  //   }
+  // }
   Future<void> saveScheduledCallToFirebase({
     required String requestedById,
     required String requestedByname,
     required String date,
     required String time,
     required String callRequestId,
-    String? ImamID,  // Optional if Imam is not selected
-    String? ImamName,
+    required String duration,
+
   }) async {
     final String callerId = generateCallID();
 
-    // Include Imam details only if an Imam is selected
     final newCallData = {
-      "scheduledById": loggedInUserid.value,
-      "scheduledByName":loggedInUserName.value,
+      "scheduledById": loggedInUserid.value,  // Imam ID
+      "scheduledByName": loggedInUserName.value,  // Imam Name
       "requestedById": requestedById,
       "requestedByName": requestedByname,
       "callerId": callerId,
       "date": date,
       "time": time,
+      "ImamID":loggedInUserid.value,
+      'duration':duration,
       "timestamp": FieldValue.serverTimestamp(),
-
     };
 
     try {
-      await FirebaseFirestore.instance.collection('ImamCalls').add(newCallData);
+      // ✅ Save scheduled call to Firestore
+      final scheduledCallDoc = await FirebaseFirestore.instance.collection('ImamCalls').add(newCallData);
+      print("Scheduled call saved successfully: ${scheduledCallDoc.id}");
 
-      await FirebaseFirestore.instance
-          .collection('ImmamCallRequests')
-          .doc(callRequestId)
-          .delete();
-      // Update the state to indicate the call is scheduled
-      isCallScheduled.value = true;
+      // ✅ Delete the original call request
+      await FirebaseFirestore.instance.collection('ImmamCallRequests').doc(callRequestId).delete();
 
-      Get.snackbar("Success", "Call scheduled successfully!",
-          backgroundColor: Colors.green, colorText: Colors.white);
-      Get.offAll(() => MyScheduleCallScreen());
+      // ✅ Retrieve the requested user's OneSignal token
+      DocumentSnapshot userDoc = await FirebaseFirestore.instance.collection('users').doc(requestedById).get();
+      String? userDeviceToken = userDoc.data() != null ? userDoc.get('onesignal_player_id') as String? : null;
+
+      // ✅ Create a notification for the requested user
+      final userNotificationData = {
+        'toUserId': requestedById,
+        'message': "Your call has been scheduled for $date at $time.",
+        'timestamp': FieldValue.serverTimestamp(),
+        'status': 'callScheduled',
+        'relatedCallId': scheduledCallDoc.id,
+      };
+      await FirebaseFirestore.instance.collection('Notifications').add(userNotificationData);
+      print("User notification created successfully.");
+
+      // ✅ Send push notification to the requested user if they have a device token
+      if (userDeviceToken != null && userDeviceToken.isNotEmpty) {
+        await NotificationService().sendOneSignalNotification(
+          userDeviceToken,
+          "Call Scheduled ✅",
+          "Your call has been scheduled for $date at $time.",
+          "callSchedule",
+        );
+        print("Push notification sent to user.");
+      } else {
+        print("No device token found for user: $requestedById. Push notification skipped.");
+      }
+
+      // ✅ Show success message
+      Get.snackbar("Success", "Call scheduled successfully!", backgroundColor: Colors.green, colorText: Colors.white);
+      Get.off(() => MyScheduleCallScreen());
     } catch (e) {
-      Get.snackbar("Error", "Failed to schedule call.",
-          backgroundColor: Colors.red, colorText: Colors.white);
+      print("Error scheduling call: $e");
+      Get.snackbar("Error", "Failed to schedule call.", backgroundColor: Colors.red, colorText: Colors.white);
     }
   }
+
 }

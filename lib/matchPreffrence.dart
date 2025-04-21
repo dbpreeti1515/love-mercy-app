@@ -55,4 +55,26 @@ class MatchPreferencesController extends GetxController {
     print('Body Types: ${selectedBodyTypes.toString()}');
     print('Eye Colors: ${selectedEyeColors.toString()}');
   }
+  void clearPreferences() {
+    minAgeRange.value = 24.0;
+    maxAgeRange.value = 26.0;
+    minHeightRange.value = 5.1;
+    maxHeightRange.value = 5.4;
+    maritalStatus.value = '';
+    selectedMaritalStatus.clear();
+    selectedMaritalStatus.refresh(); // Manually refresh RxList
+
+    educationStatus.value = '';
+    selectedEducationStatus.clear();
+    selectedEducationStatus.refresh(); // Manually refresh RxList
+
+    haveChildren.value = '';
+    selectedEyeColors.value = '';
+    countryOfResidence.value = '';
+    selectedBodyTypes.clear();
+    selectedBodyTypes.refresh(); // Manually refresh RxList
+
+    occupation.value = "";
+  }
+
 }

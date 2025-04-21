@@ -159,6 +159,7 @@ class UserSignupScreenView extends GetView<UserSignupScreenController> {
                                 borderRadius: BorderRadius.circular(10),
                                 borderSide: BorderSide(color: Colors.red, width: 2),
                               ),
+                              counterText: "",
                             ),
                             initialCountryCode: 'IN',
                             onChanged: (phone) {

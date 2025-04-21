@@ -554,10 +554,12 @@ class UserProfileDetailScreenView
       }
 
       Map<String, dynamic> userData =
-          swipedUserDoc.data() as Map<String, dynamic>;
+      swipedUserDoc.data() as Map<String, dynamic>;
       List<dynamic> messageRequests = userData.containsKey('messageRequests')
           ? userData['messageRequests']
           : [];
+      List<dynamic> likedProfiles =
+      userData.containsKey('likedProfiles') ? userData['likedProfiles'] : [];
 
       // ✅ Check if an interest request was already sent
       bool alreadySent = messageRequests
@@ -583,13 +585,37 @@ class UserProfileDetailScreenView
           : "Asalaamu Alaikum I am interested in your profile and would like to speak with you for the intention of marriage insha’Allah. View my profile. - $loggedInUserName";
 
       String formattedDateTime =
-          DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
+      DateFormat('yyyy-MM-dd HH:mm:ss').format(DateTime.now());
 
-      // ✅ Add to Firestore (matchedBy + messageRequests)
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(swipedUserId)
-          .update({
+      // ✅ Firestore Batch Operation for Atomicity
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+
+      // Add to Liked Profiles first
+      DocumentReference loggedInUserRef =
+      FirebaseFirestore.instance.collection('users').doc(loggedInUserId);
+      batch.update(loggedInUserRef, {
+        'likedProfiles': FieldValue.arrayUnion([swipedUserId])
+      });
+
+      // Check if mutual like exists
+      bool isMutualLike = likedProfiles.contains(loggedInUserId);
+      if (isMutualLike) {
+        DocumentReference swipedUserRef =
+        FirebaseFirestore.instance.collection('users').doc(swipedUserId);
+
+        batch.update(loggedInUserRef, {
+          'matches': FieldValue.arrayUnion([swipedUserId])
+        });
+
+        batch.update(swipedUserRef, {
+          'matches': FieldValue.arrayUnion([loggedInUserId])
+        });
+      }
+
+      // Add message request in Firestore
+      DocumentReference swipedUserRef =
+      FirebaseFirestore.instance.collection('users').doc(swipedUserId);
+      batch.update(swipedUserRef, {
         'matchedBy': FieldValue.arrayUnion([loggedInUserId]),
         'messageRequests': FieldValue.arrayUnion([
           {
@@ -604,40 +630,23 @@ class UserProfileDetailScreenView
         ])
       });
 
-      // ✅ Save Notification in Firestore
-      final notificationData = {
+      // Add Notification in Firestore
+      DocumentReference notificationRef =
+      FirebaseFirestore.instance.collection('Notifications').doc();
+      batch.set(notificationRef, {
         'toUserId': swipedUserId,
         'requestedBy': loggedInUserId,
         'RequestSentByUsername': loggedInUserName,
         'message': interestMessage,
         'timestamp': FieldValue.serverTimestamp(),
         'status': 'MessageWaiting',
-      };
-      await FirebaseFirestore.instance
-          .collection('Notifications')
-          .add(notificationData);
-      print("Notification created successfully in Firestore.");
+      });
 
-      // ✅ Check and send Push Notification
-      String? deviceToken = userData['deviceToken'];
-      String playerid = userData['onesignal_player_id'];
-      // ✅ Send push notification if device token is available
-      if (playerid != null && playerid.isNotEmpty) {
-        print("player id = $playerid");
-        await NotificationService().sendOneSignalNotification(
-            playerid.toString(),
-            interestMessage,
-            "New Message Request! 💖",
-            "notification");
-        print("✅ Push notification sent successfully.");
-        print("Push notification sent successfully.");
-      } else {
-        print("No player id token found for user");
-      }
+      // ✅ Commit the batch write
+      await batch.commit();
 
-      // Close loading dialog
-      Get.back();
-
+      // ✅ Success message after Firestore save
+      Get.back(); // Close loading dialog
       Get.snackbar(
         "Interest Sent",
         "You have shown interest in this profile.",
@@ -646,17 +655,39 @@ class UserProfileDetailScreenView
         colorText: Colors.white,
         icon: Icon(Icons.check_circle, color: Colors.white),
       );
+
+      // ✅ Check and send Push Notification (errors here won't show a snackbar)
+      try {
+        String? deviceToken = userData['deviceToken'];
+        String playerid = userData['onesignal_player_id'];
+        if (playerid != null && playerid.isNotEmpty) {
+          print("player id = $playerid");
+          await NotificationService().sendOneSignalNotification(
+              playerid.toString(),
+              interestMessage,
+              "New Message Request! 💖",
+              "notification");
+          print("✅ Push notification sent successfully.");
+        } else {
+          print("No player id token found for user");
+        }
+      } catch (pushError) {
+        print("Push notification failed: $pushError");
+      }
     } catch (e) {
       print("Error sending request: $e");
       Get.back(); // Close the loading dialog on error
       Get.snackbar(
         "Error",
         "Failed to send interest request.",
+        snackPosition: SnackPosition.BOTTOM,
         backgroundColor: Colors.red,
         colorText: Colors.white,
+        icon: Icon(Icons.error, color: Colors.white),
       );
     }
   }
+
 
   Future<void> addToPassedProfiles(String swipedUserId, String loggedInUserId,
       String loggedInUserName, String loggedInUserGender) async {
@@ -799,21 +830,6 @@ class UserProfileDetailScreenView
                     ),
                   ),
 
-                  // CustomButton(
-                  //   textStyle: AppTextstyle.whitemid,
-                  //   text: "Send Interest",
-                  //   onTap: () async {
-                  //     await addToMatches(
-                  //       swipedUserId,
-                  //       controller.loggedInUserId.value,
-                  //       controller.loggedInUserName.value,
-                  //       controller.loggedInUserGender.value,
-                  //     );
-                  //     Navigator.of(context).pop(); // Close the bottom sheet
-                  //   },
-                  //   width: width / 3.2,
-                  //   height: height / 20,
-                  // ),
                 ],
               ),
             ],

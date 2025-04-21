@@ -205,19 +205,22 @@ class ImmamHomeController extends GetxController {
           if (data != null && data.containsKey('availability_slots') && data['availability_slots'] is List) {
             List<Map<String, dynamic>> updatedSlots = [];
 
-            final currentDateTime = DateTime.now();
+            final now = DateTime.now();
+            final today = DateTime(now.year, now.month, now.day); // Get current date without time
 
-            // Filter out past slots based on `dateTime` field
             for (var slot in List<Map<String, dynamic>>.from(data['availability_slots'])) {
               if (slot.containsKey('dateTime')) {
                 final slotDateTime = (slot['dateTime'] as Timestamp).toDate();
-                if (slotDateTime.isAfter(currentDateTime) || slotDateTime.isAtSameMomentAs(currentDateTime)) {
+                final slotDate = DateTime(slotDateTime.year, slotDateTime.month, slotDateTime.day); // Get slot date without time
+
+                // Keep slots if they are today or in the future
+                if (slotDate.isAfter(today) || slotDate.isAtSameMomentAs(today)) {
                   updatedSlots.add(slot);
                 }
               }
             }
 
-            // Update the Firestore document with filtered slots
+            // Update Firestore document with filtered slots
             await userDocRef.update({'availability_slots': updatedSlots});
             print("Past availability slots removed successfully.");
           }
@@ -226,7 +229,9 @@ class ImmamHomeController extends GetxController {
     } catch (e) {
       print("Error cleaning up past availability slots: $e");
     }
-  }  @override
+  }
+
+  @override
   void onInit() {
     super.onInit();
     fetchLoggedInUserData();

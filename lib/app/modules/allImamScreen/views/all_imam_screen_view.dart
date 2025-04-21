@@ -6,17 +6,28 @@ import '../../../utils/AppImages.dart';
 import '../../imammProfileDetailScreen/views/imamm_profile_detail_screen_view.dart';
 import '../controllers/all_imam_screen_controller.dart';
 
-class AllImamScreenView extends StatelessWidget {
-  final AllImamScreenController controller = Get.put(AllImamScreenController());
+class AllImamScreenView extends StatefulWidget {
+  @override
+  State<AllImamScreenView> createState() => _AllImamScreenViewState();
+}
 
+class _AllImamScreenViewState extends State<AllImamScreenView> {
+  final AllImamScreenController controller = Get.put(AllImamScreenController());
+  @override
+  void initState() {
+    super.initState();
+    controller.fetchAllImam(); // Call fetchAllImam in initState
+  }
 
   @override
   Widget build(BuildContext context) {
-    controller.fetchAllImam();
     return Scaffold(
       appBar: AppBar(
         backgroundColor: kPrimaryColor,
-        title: Text("All Imams",style: AppTextstyle.whitemid,),
+        title: Text(
+          "All Imams",
+          style: AppTextstyle.whitemid,
+        ),
         automaticallyImplyLeading: false,
       ),
       body: Obx(() {
@@ -29,30 +40,34 @@ class AllImamScreenView extends StatelessWidget {
               final imam = controller.imamsList[index];
               final profilePicUrl = imam['profileImageUrl'];
 
-              return GestureDetector(onTap: (){
-                Get.to(() => ImammProfileDetailScreenView(imamData: imam));
-              },
+              return GestureDetector(
+                onTap: () {
+                  Get.to(() => ImammProfileDetailScreenView(imamData: imam));
+                },
                 child: Card(
                   margin: EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12)),
                   elevation: 4,
                   child: ListTile(
                     leading: CircleAvatar(
                       radius: 30,
-                      backgroundImage: profilePicUrl != null && profilePicUrl.isNotEmpty
+                      backgroundImage: profilePicUrl != null &&
+                              profilePicUrl.isNotEmpty
                           ? NetworkImage(profilePicUrl)
                           : AssetImage(Appimages.ImammProfile) as ImageProvider,
                       backgroundColor: Colors.grey[200],
                     ),
                     title: Text(
                       imam['name'] ?? 'Unknown Name',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style:
+                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     subtitle: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(imam['email'] ?? 'No Email Provided'),
-                        SizedBox(height: 4),
+                        // Text(imam['email'] ?? 'No Email Provided'),
+                        // SizedBox(height: 4),
                         Text('Years as Imam: ${imam['yearsAsImam'] ?? 'N/A'}'),
                         Row(
                           children: [
@@ -61,7 +76,9 @@ class AllImamScreenView extends StatelessWidget {
                               imam['offersWaliService'] == true
                                   ? Icons.check_circle
                                   : Icons.cancel,
-                              color: imam['offersWaliService'] == true ? Colors.green : Colors.red,
+                              color: imam['offersWaliService'] == true
+                                  ? Colors.green
+                                  : Colors.red,
                               size: 18,
                             ),
                           ],

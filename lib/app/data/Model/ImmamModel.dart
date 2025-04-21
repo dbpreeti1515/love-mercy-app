@@ -56,7 +56,7 @@ class ImamModel {
       profilePictureUrl: data['profilePictureUrl'] ?? '',
       status: data['status'] ?? '',
       profileStatus: data['profileStatus'] ?? '',
-      deviceToken: data['deviceToken']??""
+      deviceToken: data['onesignal_player_id']??""
     );
   }
 
@@ -78,7 +78,7 @@ class ImamModel {
       'profilePictureUrl': profilePictureUrl,
       'status': status,
       'profileStatus': profileStatus,
-      'deviceToken':deviceToken,
+      'onesignal_player_id':deviceToken,
     };
   }
 }

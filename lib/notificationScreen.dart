@@ -22,6 +22,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
   final SessionManager _sessionManager = SessionManager();
   final Homecontroller = HomeScreenController.instance;
 
+  bool isClearing = false; // State variable
 
   String? userId;
 
@@ -38,6 +39,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
     });
   }
   Future<void> clearAllNotifications() async {
+    if (isClearing) return; // Prevent multiple taps
+
+    setState(() {
+      isClearing = true; // Show full-screen loader
+    });
     try {
 
       final querySnapshot = await _firestore
@@ -63,6 +69,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
         colorText: Colors.white,
       );
       print("Error clearing notifications: $e");
+    }
+    finally {
+      setState(() {
+        isClearing = false; // Hide loader
+      });
     }
   }
   Future<void> updateNotificationStatus(String notificationId, String newStatus) async {
@@ -120,8 +131,6 @@ class _NotificationScreenState extends State<NotificationScreen> {
           .collection('users')
           .doc(requestedBy)
           .get();
-
-      String? deviceToken = userDoc['deviceToken'];
       String playerid = userDoc['onesignal_player_id'];
 
       // ✅ Send push notification if device token is available
@@ -170,122 +179,137 @@ class _NotificationScreenState extends State<NotificationScreen> {
     final h = MediaQuery.of(context).size.height;
     final w = MediaQuery.of(context).size.width;
 
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: kPrimaryColor,
-        elevation: 1,
-        centerTitle: true,
-        title: StreamBuilder<List<QuerySnapshot>>(
-          stream: CombineLatestStream.list([
-            _firestore
-                .collection('Notifications')
-                .where('toUserId', isEqualTo: userId)
-                .orderBy('timestamp', descending: true)
-                .snapshots(),
-          ]),
-          builder: (context, snapshot) {
-            final hasNotifications = snapshot.hasData &&
-                snapshot.data!.isNotEmpty &&
-                snapshot.data!.any((qs) => qs.docs.isNotEmpty);
+    return Stack(
+      children: [
+        Scaffold(
+          appBar: AppBar(
+            backgroundColor: kPrimaryColor,
+            elevation: 1,
+            centerTitle: true,
+            title: StreamBuilder<List<QuerySnapshot>>(
+              stream: CombineLatestStream.list([
+                _firestore
+                    .collection('Notifications')
+                    .where('toUserId', isEqualTo: userId)
+                    .orderBy('timestamp', descending: true)
+                    .snapshots(),
+              ]),
+              builder: (context, snapshot) {
+                final hasNotifications = snapshot.hasData &&
+                    snapshot.data!.isNotEmpty &&
+                    snapshot.data!.any((qs) => qs.docs.isNotEmpty);
 
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Notifications',
-                  style: AppTextstyle.whitemid,
-                ),
-                if (hasNotifications)
-                  GestureDetector(
-                    onTap: () => clearAllNotifications(), // Add a method to clear notifications
-                    child: Text(
-                      "Clear All",
+                return Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Notifications',
                       style: AppTextstyle.whitemid,
                     ),
+                    if (hasNotifications)
+                      GestureDetector(
+                        onTap: () => clearAllNotifications(), // Add a method to clear notifications
+                        child: Text(
+                          "Clear All",
+                          style: AppTextstyle.whitemid,
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+            leading: IconButton(
+              icon: Icon(Icons.arrow_back_ios, color: Colors.white),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+            ),
+          ),
+
+          body: userId == null
+              ? Center(child: CircularProgressIndicator())
+              : StreamBuilder<List<QuerySnapshot>>(
+            stream: CombineLatestStream.list([
+              _firestore
+                  .collection('Notifications')
+                  .where('toUserId', isEqualTo: userId)
+                  .orderBy('timestamp', descending: true)
+                  .snapshots(),
+            ]),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(child: CircularProgressIndicator());
+              }
+
+              if (!snapshot.hasData ||
+                  snapshot.data!.isEmpty ||
+                  snapshot.data!
+                      .every((qs) => qs.docs.isEmpty)) { // Handle empty data
+                return Center(
+                  child: Text(
+                    'No notifications available.',
+                    style: AppTextstyle.primaryMid,
                   ),
-              ],
-            );
-          },
-        ),
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Navigator.pop(context);
-          },
-        ),
-      ),
+                );
+              }
 
-      body: userId == null
-          ? Center(child: CircularProgressIndicator())
-          : StreamBuilder<List<QuerySnapshot>>(
-        stream: CombineLatestStream.list([
-          _firestore
-              .collection('Notifications')
-              .where('toUserId', isEqualTo: userId)
-              .orderBy('timestamp', descending: true)
-              .snapshots(),
-        ]),
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
-          }
+              final combinedNotifications = snapshot.data!
+                  .expand((qs) => qs.docs)
+                  .toList();
 
-          if (!snapshot.hasData ||
-              snapshot.data!.isEmpty ||
-              snapshot.data!
-                  .every((qs) => qs.docs.isEmpty)) { // Handle empty data
-            return Center(
-              child: Text(
-                'No notifications available.',
-                style: AppTextstyle.primaryMid,
-              ),
-            );
-          }
+              combinedNotifications.sort((a, b) {
+                final aTimestamp = (a['timestamp'] as Timestamp).toDate();
+                final bTimestamp = (b['timestamp'] as Timestamp).toDate();
+                return bTimestamp.compareTo(aTimestamp);
+              });
 
-          final combinedNotifications = snapshot.data!
-              .expand((qs) => qs.docs)
-              .toList();
+              return ListView.builder(
+                padding:
+                EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                itemCount: combinedNotifications.length,
+                itemBuilder: (context, index) {
+                  final notification = combinedNotifications[index];
+                  final title = notification['message'] ?? 'Notification';
+                  final timestamp =
+                  notification['timestamp'] as Timestamp;
+                  final formattedTime =
+                  DateFormat('MMM d, yyyy h:mm a')
+                      .format(timestamp.toDate());
+                  final notificationId = notification.id;
+                  final status = notification['status'] ?? 'unknown';
+                  // Retrieve the document data as a map
+                  final notificationData = notification.data() as Map<String, dynamic>;
 
-          combinedNotifications.sort((a, b) {
-            final aTimestamp = (a['timestamp'] as Timestamp).toDate();
-            final bTimestamp = (b['timestamp'] as Timestamp).toDate();
-            return bTimestamp.compareTo(aTimestamp);
-          });
+                  // Check if 'requestedBy' key exists
+                  final senderid = notificationData.containsKey('requestedBy')
+                      ? notificationData['requestedBy']
+                      : null;
 
-          return ListView.builder(
-            padding:
-            EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            itemCount: combinedNotifications.length,
-            itemBuilder: (context, index) {
-              final notification = combinedNotifications[index];
-              final title = notification['message'] ?? 'Notification';
-              final timestamp =
-              notification['timestamp'] as Timestamp;
-              final formattedTime =
-              DateFormat('MMM d, yyyy h:mm a')
-                  .format(timestamp.toDate());
-              final notificationId = notification.id;
-              final status = notification['status'] ?? 'unknown';
-              // Retrieve the document data as a map
-              final notificationData = notification.data() as Map<String, dynamic>;
-
-              // Check if 'requestedBy' key exists
-              final senderid = notificationData.containsKey('requestedBy')
-                  ? notificationData['requestedBy']
-                  : null;
-
-              return _buildNotificationCardWithActions(
-                context,
-                title: title,
-                time: formattedTime,
-                notificationId: notificationId,
-                status: status,
-                senderid: senderid,
+                  return _buildNotificationCardWithActions(
+                    context,
+                    title: title,
+                    time: formattedTime,
+                    notificationId: notificationId,
+                    status: status,
+                    senderid: senderid,
+                  );
+                },
               );
             },
-          );
-        },
-      ),
+          ),
+        ),
+        if (isClearing)
+          Positioned.fill(
+            child: Container(
+              color: Colors.black.withOpacity(0.5), // Semi-transparent background
+              child: Center(
+                child: CircularProgressIndicator(
+                  valueColor: AlwaysStoppedAnimation<Color>(kPrimaryColor),
+                ),
+              ),
+            ),
+          ),
+      ],
     );
   }
 
@@ -389,6 +413,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   backgroundColor: Colors.blue,
                 ),
               ),
+
 
           ],
         ),

@@ -16,6 +16,7 @@ class ImmamvideocallView extends GetView<ImmamvideocallController> {
   final String callRequestId;
   final String date;
   final String time;
+  final String duration;
 
   ImmamvideocallView({
     required this.requestedByName,
@@ -23,6 +24,7 @@ class ImmamvideocallView extends GetView<ImmamvideocallController> {
     required this.callRequestId,
     required this.date,
     required this.time,
+    required this.duration
   });
 
   @override
@@ -144,8 +146,10 @@ class ImmamvideocallView extends GetView<ImmamvideocallController> {
                   requestedByname: requestedByName,
                   date: date,
                   time: time,
-                  ImamID: controller.selectedImamDetails['imamID'],
-                  ImamName: controller.selectedImamDetails['imamName'],
+                  duration: duration
+
+                  // ImamID: controller.selectedImamDetails['imamID'],
+                  // ImamName: controller.selectedImamDetails['imamName'],
                 );
               }
             },

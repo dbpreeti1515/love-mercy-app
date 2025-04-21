@@ -173,26 +173,6 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
     print("Participant joined: $participantName at $joinTime");
   }
 
-  // void _onParticipantLeave(String participantID, String participantName) {
-  //   final leaveTime = DateTime.now();
-  //   final joinTime = participantJoinTimes[participantID] ?? leaveTime;
-  //   final duration = leaveTime.difference(joinTime);
-  //
-  //   _firestore.collection('Calls').doc(widget.conferenceID).update({
-  //     'participants': FieldValue.arrayUnion([
-  //       {
-  //         'userID': participantID,
-  //         'userName': participantName,
-  //         'joinedAt': joinTime,
-  //         'leftAt': leaveTime,
-  //         'duration': duration.inSeconds,
-  //       }
-  //     ]),
-  //   });
-  //
-  //   print(
-  //       "Participant left: $participantName at $leaveTime after $duration seconds");
-  // }
   void _onParticipantLeave(String participantID, String participantName) async {
     final leaveTime = DateTime.now();
     final joinTime = participantJoinTimes[participantID] ?? leaveTime;
@@ -201,9 +181,10 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
     DocumentReference callRef = _firestore.collection('Calls').doc(widget.conferenceID);
 
     try {
-      // --- Update Calls Collection (Log Leave Time, Don't Remove from joinedUsers) ---
+      // --- Update Calls Collection (Remove participant, Log Leave Time) ---
       await callRef.update({
-        'participants': FieldValue.arrayUnion([
+        'participants': FieldValue.arrayRemove([participantID]), // ✅ Remove participant
+        'participantsLog': FieldValue.arrayUnion([
           {
             'userID': participantID,
             'userName': participantName,
@@ -213,51 +194,75 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
           }
         ]),
       });
-      print("Updated Calls: Logged participant leave time and duration.");
 
-      // --- Find the correct ScheduledCalls document where conferenceID matches ---
-      QuerySnapshot scheduledCallSnapshot = await _firestore
-          .collection('ScheduledCalls')
-          .where('callerId', isEqualTo: widget.conferenceID)
-          .get();
+      print("✅ Updated Calls: Removed participant and logged leave time.");
 
-      if (scheduledCallSnapshot.docs.isNotEmpty) {
-        DocumentSnapshot scheduledCallDoc = scheduledCallSnapshot.docs.first;
-        DocumentReference scheduledCallRef = scheduledCallDoc.reference;
+      List<String> collections = ['ScheduledCalls', 'ImamCalls'];
 
-        Map<String, dynamic> scheduledCallData = scheduledCallDoc.data() as Map<String, dynamic>;
+      for (String collection in collections) {
+        QuerySnapshot callSnapshot = await _firestore
+            .collection(collection)
+            .where('callerId', isEqualTo: widget.conferenceID)
+            .get();
 
-        List<String> scheduledJoinedUsers = List<String>.from(scheduledCallData['joinedUsers'] ?? []);
-        List<String> startedByIds = List<String>.from(scheduledCallData['startedById'] ?? []);
-        List<String> startedByNames = List<String>.from(scheduledCallData['startedByName'] ?? []);
+        if (callSnapshot.docs.isNotEmpty) {
+          DocumentSnapshot callDoc = callSnapshot.docs.first;
+          DocumentReference callRef = callDoc.reference;
 
-        // Remove participant from joined users
-        scheduledJoinedUsers.remove(participantID);
+          Map<String, dynamic> callData = callDoc.data() as Map<String, dynamic>;
 
-        // If the user was one of the starters, remove them
-        if (startedByIds.contains(participantID)) {
-          startedByIds.remove(participantID);
-          startedByNames.remove(participantName);
+          List<String> callParticipants = List<String>.from(callData['participants'] ?? []);
+
+          // ✅ Remove participant
+          callParticipants.remove(participantID);
+
+          // Prepare update data
+          Map<String, dynamic> updateData = {
+            'participants': callParticipants,
+          };
+
+          // ✅ If no participants left, update status to "Completed"
+          if (callParticipants.isEmpty) {
+            updateData['status'] = 'Completed';
+            updateData['endTime'] = leaveTime;
+          }
+
+          await callRef.update(updateData);
+          print("✅ Updated $collection: Removed participant. Status updated if empty.");
         }
-
-        // Prepare update data
-        Map<String, dynamic> scheduledUpdateData = {
-          'joinedUsers': scheduledJoinedUsers,
-          'startedById': startedByIds.isNotEmpty ? startedByIds : FieldValue.delete(),
-          'startedByName': startedByNames.isNotEmpty ? startedByNames : FieldValue.delete(),
-        };
-
-        // Update Firestore
-        await scheduledCallRef.update(scheduledUpdateData);
-        print("Updated ScheduledCalls: Removed participant and cleared starter details if needed.");
       }
     } catch (e) {
-      print("Error updating call data: $e");
+      print("❌ Error updating call data: $e");
     }
   }
 
 
 
+  Future<void> _removeAllJoinedUsers(String callId) async {
+    try {
+      // Query Firestore to find the document with the matching callId
+      QuerySnapshot querySnapshot = await _firestore
+          .collection('ScheduledCalls')
+          .where('callerId', isEqualTo: callId)
+          .get();
+
+      if (querySnapshot.docs.isNotEmpty) {
+        // Get the document ID
+        String docId = querySnapshot.docs.first.id;
+
+        // Update the document to clear the joinedUsers array
+        await _firestore.collection('ScheduledCalls').doc(docId).update({
+          'joinedUsers': [],
+        });
+
+        print("✅ All joined users removed from call $callId");
+      } else {
+        print("❌ No scheduled call found for the provided call ID.");
+      }
+    } catch (e) {
+      print("❌ Error clearing joinedUsers in Firestore: $e");
+    }
+  }
 
   void _onCallEnd() async {
     await _disableScreenshotProtection(); // Disable screenshot protection
@@ -277,43 +282,88 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
 
   Future<void> onMeetingEnd(String callerId) async {
     try {
-      final querySnapshot = await _firestore
-          .collection('ScheduledCalls')
-          .where('callerId', isEqualTo: callerId)
-          .get();
+      final leaveTime = DateTime.now();
 
-      if (querySnapshot.docs.isNotEmpty) {
-        final doc = querySnapshot.docs.first;
+      // 🔹 Check and update ScheduledCalls & ImamCalls
+      List<String> collections = ['ScheduledCalls', 'ImamCalls'];
+      String? callCollection;
 
-        //Schedule call cut
-        // await doc.reference.delete();
+      for (String collection in collections) {
+        QuerySnapshot querySnapshot = await _firestore
+            .collection(collection)
+            .where('callerId', isEqualTo: callerId)
+            .get();
 
-        Get.snackbar(
-            "Meeting Ended", "The meeting has been successfully ended.",
-            backgroundColor: Colors.green, colorText: Colors.white);
-      } else {
-        print("No document found for callerId: $callerId");
+        if (querySnapshot.docs.isNotEmpty) {
+          callCollection = collection;
+          DocumentSnapshot doc = querySnapshot.docs.first;
+          DocumentReference callRef = doc.reference;
+          Map<String, dynamic> callData = doc.data() as Map<String, dynamic>;
+
+          List<String> callParticipants = List<String>.from(callData['participants'] ?? []);
+
+          // 🔹 Remove caller from participants list
+          callParticipants.remove(callerId);
+
+          // 🔹 Prepare update data
+          Map<String, dynamic> updateData = {
+            'participants': callParticipants,
+          };
+
+          // 🔹 If no participants remain, mark the meeting as "Completed"
+          if (callParticipants.isEmpty) {
+            updateData['status'] = 'Completed';
+            updateData['endTime'] = leaveTime;
+          }
+
+          await callRef.update(updateData);
+          print("✅ Updated $collection: Meeting status updated.");
+        } else {
+          print("❌ No document found for callerId: $callerId in $collection.");
+        }
       }
 
-      // Display the popup based on gender and user type
+      // 🔹 Notify user
+      Get.snackbar(
+        "Meeting Ended",
+        "The meeting has been successfully ended.",
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+      );
+
+      // 🔹 Redirect based on user type
       print("User Gender = $userGender, User Type = $userType");
+
+      // 🔹 Redirect based on user type
+      print("User Gender = $userGender, User Type = $userType, Call Collection = $callCollection");
+
       if (userGender == 'Male' && userType == 'User') {
-        _showRequestAgainPopup(effectiveUserName, UserByid);
-      }
-      if (userType == "Imam") {
-        Get.off(ImmamNavigationBar());
-      }
-      if (userType == "User" && userGender == 'Female') {
-        Get.off(CustomNavigationBar());
-        // await doc.reference.delete();
+        if (callCollection == 'ImamCalls') {
+          // If the call is from 'ImamCalls', redirect male users to CustomNavigationBar
+          Get.offAll(() => CustomNavigationBar());
+        } else {
+          // If the call is not from 'ImamCalls', show the request again popup
+          _showRequestAgainPopup(effectiveUserName, UserByid);
+        }
+      } else if (userType == "Imam") {
+        Get.offAll(() => ImmamNavigationBar());
+      } else if (userType == "User" && userGender == 'Female') {
+        Get.offAll(() => CustomNavigationBar());
       } else {
         Get.back();
       }
+
     } catch (e) {
-      Get.snackbar("Error", "Failed to end the meeting.",
-          backgroundColor: Colors.red, colorText: Colors.white);
+      Get.snackbar(
+        "Error",
+        "Failed to end the meeting.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      print("❌ Error ending meeting: $e");
     }
   }
+
 
   Future<void> _showRequestAgainPopup(username, userID) async {
     await Future.delayed(
@@ -405,12 +455,7 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
                 conference.ZegoPrebuiltAudioVideoViewConfig(
                   useVideoViewAspectFill:
                   true, // Ensures the video fills the container
-                  foregroundBuilder: (context, size, user, extraInfo) {
-                    return Text(
-                      user?.name ?? "Unknown",
-                      style: TextStyle(color: Colors.white, fontSize: 16),
-                    );
-                  },
+
                   backgroundBuilder: (context, size, user, extraInfo) {
                     return Container(color: Colors.black54);
                   },
@@ -419,30 +464,30 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
                   await onMeetingEnd(widget.conferenceID);
                   _onCallEnd();
                   _onParticipantLeave(effectiveUserID, effectiveUserName);
-                  await FirebaseFirestore.instance
-                      .collection('ScheduledCalls')
-                      .where('callerId', isEqualTo: widget.conferenceID)
-                      .get()
-                      .then((snapshot) {
-                    if (snapshot.docs.isNotEmpty) {
-                      snapshot.docs.first.reference.update({
-                        'status': 'Call Complete',
-                        'CompleteAt': Timestamp.now(),
-                      });
-                    }
-                  });
-                  await FirebaseFirestore.instance
-                      .collection('ImamCalls')
-                      .where('callerId', isEqualTo: widget.conferenceID)
-                      .get()
-                      .then((snapshot) {
-                    if (snapshot.docs.isNotEmpty) {
-                      snapshot.docs.first.reference.update({
-                        'status': 'Call Complete',
-                        'CompleteAt': Timestamp.now(),
-                      });
-                    }
-                  });
+                  // await FirebaseFirestore.instance
+                  //     .collection('ScheduledCalls')
+                  //     .where('callerId', isEqualTo: widget.conferenceID)
+                  //     .get()
+                  //     .then((snapshot) {
+                  //   if (snapshot.docs.isNotEmpty) {
+                  //     snapshot.docs.first.reference.update({
+                  //       'status': 'Call Complete',
+                  //       'CompleteAt': Timestamp.now(),
+                  //     });
+                  //   }
+                  // });
+                  // await FirebaseFirestore.instance
+                  //     .collection('ImamCalls')
+                  //     .where('callerId', isEqualTo: widget.conferenceID)
+                  //     .get()
+                  //     .then((snapshot) {
+                  //   if (snapshot.docs.isNotEmpty) {
+                  //     snapshot.docs.first.reference.update({
+                  //       'status': 'Call Complete',
+                  //       'CompleteAt': Timestamp.now(),
+                  //     });
+                  //   }
+                  // });
                 },
               ),
             ),
@@ -481,8 +526,8 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
       if (deviceToken != null && deviceToken.isNotEmpty) {
         await NotificationService().sendOneSignalNotification(
           deviceToken,
-          tittle,
-          Description,"callSchedule"
+
+          Description, tittle,"callSchedule"
         );
         print("Push notification sent successfully.");
       } else {
@@ -498,12 +543,12 @@ class _VideoConferencePageState extends State<VideoConferencePage> {
       );
     } catch (e) {
       print("Error sending notification: $e");
-      Get.snackbar(
-        "Error",
-        "Failed to send the request.",
-        backgroundColor: Colors.red,
-        colorText: Colors.white,
-      );
+      // Get.snackbar(
+      //   "Error",
+      //   "Failed to send the request.",
+      //   backgroundColor: Colors.red,
+      //   colorText: Colors.white,
+      // );
     }
   }
 

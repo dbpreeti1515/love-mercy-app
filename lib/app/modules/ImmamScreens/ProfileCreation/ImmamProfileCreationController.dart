@@ -19,6 +19,7 @@ class ImmamProfileController extends GetxController {
   final ImagePicker _picker = ImagePicker();
   XFile? profileImage;
   RxString profileImageUrl = ''.obs;
+  var isSunniAgreementChecked = false.obs;
   @override
   void onInit() {
     super.onInit();
@@ -149,6 +150,16 @@ class ImmamProfileController extends GetxController {
 
   // Validate form fields
   bool validateForm() {
+    if (!isSunniAgreementChecked.value) {
+      Get.snackbar(
+        "Error",
+        "You must agree to the Sunni agreement before submitting.",
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+      );
+      return false;
+    }
+
     if (selectedGender.value.isEmpty) {
       Get.snackbar("Error", "Please select a gender",backgroundColor: Colors.red,colorText: Colors.white);
       return false;

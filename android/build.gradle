@@ -9,7 +9,11 @@ buildscript {
     dependencies {
         // Add the dependency for the Google services Gradle plugin
         classpath 'com.google.gms:google-services:4.3.15'
-        classpath 'com.android.tools.build:gradle:8.1.2'
+        classpath 'com.android.tools.build:gradle:8.4.2'
+//        classpath 'com.android.tools.build:gradle:7.3.1'  // AGP version
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.8.10"
+//        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+
 
     }
 }

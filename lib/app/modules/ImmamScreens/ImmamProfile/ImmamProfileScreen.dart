@@ -8,6 +8,7 @@ import 'package:inloveandmercy/app/modules/accountSetting/notificationSettings.d
 import 'package:inloveandmercy/app/utils/AppColour.dart';
 import 'package:inloveandmercy/app/utils/AppImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 
 import '../../PrivacyPolicy/views/privacy_policy_view.dart';
 import '../../accountSettings/accounSettingsScreen.dart';
@@ -207,7 +208,7 @@ class ImmamProfileScreen extends GetView<ImamController> {
   }
 
   Future<void> _logout() async {
-      Get.defaultDialog(
+    Get.defaultDialog(
       title: "Confirm Logout",
       middleText: "Are you sure you want to log out?",
       backgroundColor: Colors.white,
@@ -219,10 +220,18 @@ class ImmamProfileScreen extends GetView<ImamController> {
       buttonColor: kPrimaryColor,
       onConfirm: () async {
         try {
-          await _removeDeviceToken();
+          // Attempt to remove device token, but continue even if it fails
+          try {
+            await _removeDeviceToken();
+          } catch (e) {
+            print("⚠️ Error removing device token: $e");
+          }
+
           await _auth.signOut();
           await SessionManager().clearUserSession();
-          Get.offAllNamed('/get-start'); // Navigate to the login screen
+
+          // Ensure '/get-start' is a valid route
+          Get.offAllNamed('/get-start');
         } catch (e) {
           Get.snackbar(
             'Logout Failed',
@@ -238,35 +247,39 @@ class ImmamProfileScreen extends GetView<ImamController> {
   }
 
   Future<void> _removeDeviceToken() async {
-    // Get the current user
-    User? user = FirebaseAuth.instance.currentUser;
+    try {
+      // Get the current user
+      User? user = FirebaseAuth.instance.currentUser;
 
-    if (user != null) {
-      // Get the current device's FCM token
-      String? currentToken = await FirebaseMessaging.instance.getToken();
+      if (user != null) {
+        // Get the current device's FCM token safely
+        String? currentToken = OneSignal.User.pushSubscription.id?.toString();
 
-      if (currentToken != null) {
-        DocumentReference userDocRef =
-        FirebaseFirestore.instance.collection('imams').doc(user.uid);
+        if (currentToken != null && currentToken.isNotEmpty) {
+          DocumentReference userDocRef =
+          FirebaseFirestore.instance.collection('imams').doc(user.uid);
 
-        // Retrieve the existing device token
-        DocumentSnapshot userDoc = await userDocRef.get();
-        String? storedToken = userDoc.get('deviceToken');
+          // Retrieve the existing device token
+          DocumentSnapshot userDoc = await userDocRef.get();
+          String? storedToken = userDoc.get('onesignal_player_id');
 
-        if (storedToken != null && storedToken == currentToken) {
-          // Remove the token only if it matches the current one
-          await userDocRef.update({
-            'deviceToken': FieldValue.delete(),
-          });
+          if (storedToken != null && storedToken == currentToken) {
+            // Remove the token only if it matches the current one
+            await userDocRef.update({
+              'onesignal_player_id': FieldValue.delete(),
+            });
 
-          print("✅ Current device token removed from Firestore.");
+            print("✅ Current device token removed from Firestore.");
+          } else {
+            print("ℹ️ Stored token does not match the current device token. No action taken.");
+          }
         } else {
-          print(
-              "ℹ️ Stored token does not match the current device token. No action taken.");
+          print("⚠️ OneSignal token is null or empty. Skipping token removal.");
         }
-      } else {
-        print("⚠️ Failed to get current device token.");
       }
+    } catch (e) {
+      print("⚠️ Error removing device token: $e");
     }
   }
+
 }

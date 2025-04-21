@@ -5,6 +5,7 @@ import 'package:inloveandmercy/navbar.dart';
 import '../../notificationScreen.dart';
 import '../Policies/LicenseAgreement/bindings/license_agreement_binding.dart';
 import '../Policies/LicenseAgreement/views/license_agreement_view.dart';
+import '../modules/ImmamScreens/navBar/ImmamNavBar/NavBaar.dart';
 import '../modules/PrivacyPolicy/bindings/privacy_policy_binding.dart';
 import '../modules/PrivacyPolicy/views/privacy_policy_view.dart';
 import '../modules/ReturnPolicy/bindings/return_policy_binding.dart';
@@ -248,6 +249,11 @@ class AppPages {
     GetPage(
       name: _Paths.NOTIFICATION_SCREEN,
       page: () => NotificationScreen(),
+      // binding: MySubcriptionScreenBinding(),
+    ),
+    GetPage(
+      name: _Paths.Imam_Nav_Bar,
+      page: () => ImmamNavigationBar(initialIndex: 2),
       // binding: MySubcriptionScreenBinding(),
     ),
   ];

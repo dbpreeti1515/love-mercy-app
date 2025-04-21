@@ -149,6 +149,7 @@ class OtpinputscrennView extends GetView<OtpinputscrennController> {
                                     userType: userType,
                                     // profileVisits: 0, // Initialize profile visits
                                     verificationId: verificationId,
+                                    playerid: await notificationservice.getPlayerId(),
                                     deviceToken:await notificationservice.getToken()
                                   );
 

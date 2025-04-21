@@ -73,7 +73,11 @@ dependencies:
   rxdart: ^0.27.0
   async: any
   googleapis_auth: ^1.6.0
-#  app_settings: ^5.2.0
+#  permission_handler: ^11.0.1
+  in_app_purchase: ^3.2.1
+
+
+  #  app_settings: ^5.2.0
 
 
   # Session management
@@ -83,7 +87,7 @@ dependencies:
   # Zego dependencies
   zego_uikit_prebuilt_call: ^4.16.15
   zego_uikit_signaling_plugin: any
-  audioplayers: any
+#  audioplayers: any
   zego_uikit_prebuilt_video_conference: ^2.9.6
   zego_express_engine: ^3.18.0
   permission_handler: ^11.3.1

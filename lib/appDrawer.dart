@@ -11,6 +11,7 @@ import 'package:inloveandmercy/app/modules/partner/PartnerPrefrence.dart';
 import 'package:inloveandmercy/app/modules/partner/PartnerPrefrenceController.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/notificationScreen.dart';
+import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:zego_uikit_prebuilt_call/zego_uikit_prebuilt_call.dart';
 import 'app/modules/MyScheduled/myScheduleCallScreen.dart';
@@ -192,7 +193,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
     User? user = FirebaseAuth.instance.currentUser;
 
     if (user != null) {
-      String? currentToken = await FirebaseMessaging.instance.getToken();
+      String currentToken = await OneSignal.User.pushSubscription.id.toString();
 
       if (currentToken != null) {
         DocumentReference userDocRef =
@@ -205,12 +206,12 @@ class _CustomDrawerState extends State<CustomDrawer> {
         if (userDoc.exists && userDoc.data() != null) {
           Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
 
-          if (userData.containsKey('deviceToken')) {
-            String? storedToken = userData['deviceToken'];
+          if (userData.containsKey('onesignal_player_id')) {
+            String? storedToken = userData['onesignal_player_id'];
 
             if (storedToken == currentToken) {
               await userDocRef.update({
-                'deviceToken': FieldValue.delete(),
+                'onesignal_player_id': FieldValue.delete(),
               });
 
               print("✅ Current device token removed from Firestore.");

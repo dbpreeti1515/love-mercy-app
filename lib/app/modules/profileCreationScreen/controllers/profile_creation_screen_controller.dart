@@ -112,6 +112,26 @@ class ProfileCreationScreenController extends GetxController {
   void removeHobby(String hobby) {
     selectedHobbies.remove(hobby);
   }
+   final List<DropdownMenuItem<String>> feetItems =
+  List.generate(8, (index) => DropdownMenuItem(
+    child: Text("${index + 1} Feet"),
+    value: "${index + 1}",
+  ));
+
+  // Dropdown items for Inches (0 to 11 inches)
+  final List<DropdownMenuItem<String>> inchesItems =
+  List.generate(12, (index) => DropdownMenuItem(
+    child: Text("$index Inches"),
+    value: "$index",
+  ));
+  // Selected values for Feet and Inches
+  RxString selectedFeet = "5".obs; // Default 5 feet
+  RxString selectedInches = "0".obs; // Default 0 inches
+
+  // Method to get full height string
+  String getFullHeight() {
+    return "${selectedFeet.value} feet ${selectedInches.value} inches";
+  }
 
   // Dropdown menu items (unchanged)
   final List<DropdownMenuItem<String>> maritalStatusItems = [
@@ -264,7 +284,15 @@ class ProfileCreationScreenController extends GetxController {
           name.text = data['name'] ?? '';
           religiousObservance.value = data['religiousObservance'] ?? '';
           bodyType.value = data['bodyType'] ?? '';
-          height.text = data['height'] ?? '';
+          if (data['height'] != null) {
+            String heightString = data['height']; // Example: "5 feet 7 inches"
+            List<String> parts = heightString.split(" ");
+            if (parts.length >= 4) { // Ensure the string contains enough parts
+              selectedFeet.value = parts[0];  // First part is feet (e.g., "5")
+              selectedInches.value = parts[2]; // Third part is inches (e.g., "7")
+            }
+          }
+
           heightUnit.value = data['heightUnit'] ?? 'Feet';
           // hobbies.text = data['hobbies'] ?? '';
           personalSummary.text = data['personalSummary'] ?? '';
@@ -412,7 +440,7 @@ class ProfileCreationScreenController extends GetxController {
         "name": name.text,
         "religiousObservance": religiousObservance.value,
         "bodyType": bodyType.value,
-        "height": height.text,
+        "height": getFullHeight(),
         "heightUnit": heightUnit.value,
         "selectedHobbies": selectedHobbies.toList(),
         "personalSummary": personalSummary.text,

@@ -135,6 +135,7 @@ class _MatchPreferencesScreenState extends State<MatchPreferencesScreen> {
               items: ['Single', 'Married', 'Divorced', 'Separated', 'Widow'],
               selectedValues: controller.selectedMaritalStatus, // This is an RxList<String>
             ),
+
             SizedBox(height: height * 0.02),
 
             // Country Dropdown
@@ -212,6 +213,19 @@ class _MatchPreferencesScreenState extends State<MatchPreferencesScreen> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                 ),
                 child: Text('Search', style: TextStyle(fontSize: 18,color: Colors.white)),
+              ),
+            ),
+            Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  controller.clearPreferences();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(horizontal: width * 0.2, vertical: 15),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                child: Text('Reset', style: TextStyle(fontSize: 18, color: kPrimaryColor)),
               ),
             ),
           ],

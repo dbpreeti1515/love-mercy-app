@@ -14,6 +14,7 @@
 		5005817E5599BA84D5C9CC48 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B4DD3F8CA2B32FC3A8695FA0 /* Pods_Runner.framework */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		8224A3452D76DDAA00AF971D /* OneSignalNotificationServiceExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8276B9042D6F962900D10377 /* OneSignalNotificationServiceExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		8230D4382DA8EF0100726E29 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8230D4372DA8EF0100726E29 /* StoreKit.framework */; };
 		82B22E6B2D13F247009AEAD5 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 82B22E6A2D13F247009AEAD5 /* GoogleService-Info.plist */; };
 		82CE8AC22D65C7A300AD70FB /* CallKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 82CE8AC12D65C7A300AD70FB /* CallKit.framework */; };
 		82CE8AC42D65C7B100AD70FB /* PushKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 82CE8AC32D65C7B100AD70FB /* PushKit.framework */; };
@@ -82,6 +83,7 @@
 		75A27CA3801939FE322C223F /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		7D0090801A98EB354BD72A1A /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		8230D4372DA8EF0100726E29 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		8256FD372D12FFED00BF0979 /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		8276B9042D6F962900D10377 /* OneSignalNotificationServiceExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = OneSignalNotificationServiceExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		82B22E6A2D13F247009AEAD5 /* GoogleService-Info.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = "GoogleService-Info.plist"; path = "../../../GoogleService-Info.plist"; sourceTree = "<group>"; };
@@ -137,6 +139,7 @@
 				82CE8AC22D65C7A300AD70FB /* CallKit.framework in Frameworks */,
 				82CE8AC42D65C7B100AD70FB /* PushKit.framework in Frameworks */,
 				5005817E5599BA84D5C9CC48 /* Pods_Runner.framework in Frameworks */,
+				8230D4382DA8EF0100726E29 /* StoreKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -221,6 +224,7 @@
 		C0C5635186FAA82B6157729E /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				8230D4372DA8EF0100726E29 /* StoreKit.framework */,
 				82CE8AC32D65C7B100AD70FB /* PushKit.framework */,
 				82CE8AC12D65C7A300AD70FB /* CallKit.framework */,
 				294A7D834BE9CFFA1EC80364 /* Pods_OneSignalNotificationServiceExtension.framework */,

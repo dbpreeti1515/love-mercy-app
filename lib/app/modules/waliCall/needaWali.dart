@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -155,37 +157,6 @@ class waliRequest extends GetView<waliRequestController> {
             }),
             SizedBox(height: h/80,),
 
-            // Obx(() {
-            //     if (controller.selectedDate.value.isEmpty) return Container();
-            //     return Column(
-            //       children: [
-            //         SizedBox(height: h / 40),
-            //         ToggleButtons(
-            //           isSelected: controller.isSelected,
-            //           selectedColor: Colors.white,
-            //           color: Colors.black,
-            //           fillColor: kbuttionColour,
-            //           borderColor: Colors.black12,
-            //           borderRadius: BorderRadius.circular(10),
-            //           children: [
-            //             Container(
-            //                 width: w / 2.4,
-            //                 alignment: Alignment.center,
-            //                 child: Text('30 Mins')),
-            //             Container(
-            //                 width: w / 2.4,
-            //                 alignment: Alignment.center,
-            //                 child: Text('50 Mins')),
-            //           ],
-            //           onPressed: (int index) {
-            //             controller.updateSessionSelection(index);
-            //             print("Toggle Index: $index, isSelected: ${controller.isSelected}"); // Debug
-            //           },
-            //         ),
-            //         SizedBox(height: h / 40),
-            //       ],
-            //     );
-            //   }),
 
               // Time Slots
               Obx(() {
@@ -250,26 +221,47 @@ class waliRequest extends GetView<waliRequestController> {
                           textStyle: AppTextstyle.whitemid,
                         )
                       : CustomButton(
-                          text: "Subscribe and Pay \$$amount",
-                          onTap: () async {
-                            if (controller.selectedTimeSlot.value.isEmpty) {
-                              Get.snackbar(
-                                "Time Slot Required",
-                                "Please select a time slot before proceeding.",
-                                backgroundColor: Colors.red,
-                                colorText: Colors.white,
-                                snackPosition: SnackPosition.BOTTOM,
-                                duration: Duration(seconds: 3),
-                              );
-                              return;
-                            }
-                            controller.handlePayment(
-                                imamData, amount.toString());
-                          },
-                          height: h / 15,
-                          width: w / 2,
-                          textStyle: AppTextstyle.whitemid,
-                        ),
+                    text: "Subscribe and Pay \$$amount",
+                    onTap: () async {
+                      if (controller.selectedTimeSlot.value.isEmpty) {
+                        Get.snackbar(
+                          "Time Slot Required",
+                          "Please select a time slot before proceeding.",
+                          backgroundColor: Colors.red,
+                          colorText: Colors.white,
+                          snackPosition: SnackPosition.BOTTOM,
+                          duration: Duration(seconds: 3),
+                        );
+                        return;
+                      }
+
+                      try {
+                        // Block further action until payment is successful
+                        if (Platform.isAndroid) {
+                          // Handle Android payment with Stripe
+                          await controller.handlePayment(imamData, amount.toString());
+                        } else if (Platform.isIOS) {
+                          // Handle iOS payment with In-App Purchase
+                          String productId = (controller.isSelected[0]) ? 'ImamMeetPlanThirtyMinute' : 'Imam50MinutesPlan';
+                          await controller.handleIOSPurchase(productId, imamData);  // Handling iOS purchase
+                        }
+                      } catch (e) {
+                        // Handle any errors during the payment process
+                        Get.snackbar(
+                          "Payment Failed",
+                          "There was an issue with the payment. Please try again.",
+                          backgroundColor: Colors.red,
+                          colorText: Colors.white,
+                          snackPosition: SnackPosition.BOTTOM,
+                        );
+                      }
+                    },
+                    height: h / 15,
+                    width: w / 2,
+                    textStyle: AppTextstyle.whitemid,
+                  )
+
+                  ,
                 );
               }),
             ],

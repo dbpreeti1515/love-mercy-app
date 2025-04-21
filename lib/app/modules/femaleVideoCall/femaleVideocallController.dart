@@ -175,6 +175,8 @@ class FemalevideocallController extends GetxController {
 
       print("Scheduled call saved successfully: ${scheduledCallDoc.id}");
 
+
+
       // Delete the original call request
       await FirebaseFirestore.instance.collection('callRequests').doc(callRequestId).delete();
       print("Call request deleted successfully.");
@@ -259,6 +261,11 @@ class FemalevideocallController extends GetxController {
         backgroundColor: Colors.green,
         colorText: Colors.white,
       );
+      if (ImamID != null) {
+        print(ImamID);
+        print("ppppppp");
+        await removeSpecificWali(loggedInUserId, ImamID);
+      }
       Get.off(MyScheduleCallScreen());
     } catch (e) {
       print("Error scheduling call: $e");
@@ -272,6 +279,53 @@ class FemalevideocallController extends GetxController {
       isScheduling.value = false; // Stop loading
     }
   }
+  Future<void> removeSpecificWali(String userID, String waliID) async {
+    try {
+      FirebaseFirestore firestore = FirebaseFirestore.instance;
+      DocumentReference userDocRef = firestore.collection("users").doc(userID);
+
+      // Fetch current waliRequest field
+      DocumentSnapshot userSnapshot = await userDocRef.get();
+
+      if (userSnapshot.exists) {
+        Map<String, dynamic>? userData = userSnapshot.data() as Map<String, dynamic>?;
+        print("🔥 Current User Data: $userData"); // Debugging
+
+        if (userData != null && userData.containsKey("WaliRequest")) {
+          var waliData = userData["WaliRequest"];
+          print("🔥 Current WaliRequest: $waliData"); // Debugging
+
+          if (waliData is List) {
+            // ✅ It's a list, process normally
+            List<dynamic> waliList = List.from(waliData);
+            List<dynamic> updatedWaliList = waliList.where((wali) {
+              return wali is Map<String, dynamic> && wali["imamId"] != waliID;
+            }).toList();
+
+            await userDocRef.update({"WaliRequest": updatedWaliList});
+            print("✅ Successfully removed Wali with ID: $waliID from user: $userID");
+
+          } else if (waliData is Map<String, dynamic>) {
+            if (waliData["imamId"] == waliID) {
+              await userDocRef.update({"WaliRequest": FieldValue.delete()});
+              print("✅ Successfully removed the only Wali with ID: $waliID from user: $userID");
+            } else {
+              print("⚠️ Wali ID does not match ($waliID != ${waliData["imamId"]}), no changes made.");
+            }
+          } else {
+            print("⚠️ Unexpected WaliRequest format.");
+          }
+        } else {
+          print("⚠️ No waliRequest field found in user's document.");
+        }
+      } else {
+        print("⚠️ User document does not exist.");
+      }
+    } catch (e) {
+      print("❌ Error removing specific Wali: $e");
+    }
+  }
+
 
 
 }

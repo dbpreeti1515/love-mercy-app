@@ -9,7 +9,7 @@ class UsersigninscreenController extends GetxController {
 
   RxBool isLoading = false.obs;
 
-  Future<User?> signInUser(String email, String password, String selectedUserType, String deviceToken, String playerToken) async {
+  Future<User?> signInUser(String email, String password, String selectedUserType, String playerToken) async {
     isLoading.value = true;
 
     try {
@@ -43,7 +43,6 @@ class UsersigninscreenController extends GetxController {
       if (user != null) {
         // 🔥 Save deviceToken in Firestore based on user type
         await _firestore.collection(collection).doc(user.uid).update({
-          'deviceToken': deviceToken,
           'onesignal_player_id':playerToken
         });
         print("[DEBUG] Device Token saved in Firestore for $selectedUserType.");

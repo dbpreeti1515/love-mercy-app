@@ -93,13 +93,13 @@ class EditFemaleSlotScreen extends GetView<EditFemaleSlotController> {
                 try {
                   bool slotAdded = await controller.addNewSlot();
                   if (slotAdded) {
-                    await controller.saveAvailability();
+                    // await controller.saveAvailability();
                     // await Get.to(CustomNavigationBar());
                     // Optional: Provide user feedback on success
                     // Get.snackbar("Success", "Availability saved successfully.");
                   } else {
                     // Optional: Handle case when slot isn't added
-                    // Get.snackbar("Warning", "Failed to add new slot.");
+                    Get.snackbar("Warning", "Failed to add new slot.");
                   }
                 } catch (e) {
                   print(e.toString());

@@ -223,6 +223,21 @@ class PartnerprefrenceView extends GetView<Partnerprefrencecontroller> {
                 child: Text('Search', style: TextStyle(fontSize: 18,color: Colors.white)),
               ),
             ),
+            SizedBox(height: height/80,),
+            Center(
+              child: ElevatedButton(
+                onPressed: () {
+                  controller.clearPreferences();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(horizontal: width * 0.2, vertical: 15),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                ),
+                child: Text('Reset', style: TextStyle(fontSize: 18, color: kPrimaryColor)),
+              ),
+            ),
+
           ],
         ),
       )

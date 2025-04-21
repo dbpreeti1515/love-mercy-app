@@ -248,7 +248,7 @@ class AllChatScreenController extends GetxController {
       print("✅ Cancellation notification created for user: $oppositeUserId");
 
       // ✅ Send push notification **only to the opposite user**
-      if (deviceToken != null && deviceToken.isNotEmpty) {
+      if (playerid != null && playerid.isNotEmpty) {
         try {
           // await NotificationService().sendPushNotification(
           //   deviceToken,

@@ -94,7 +94,12 @@ class MyScheduleCallScreen extends GetView<MyschedulecallController> {
                       String formattedDate = _formatDate(call['date'] as String? ?? 'Unknown');
                       String ScheduleById = call['scheduledById'] as String? ?? 'Unknown';
                       String initial = requestedByName.isNotEmpty ? requestedByName[0] : 'N/A';
+                      int selectedDuration = int.tryParse(call['duration'].toString()) ?? 0;
+                      print(selectedDuration);
+
                       String sourceCollection = call['sourceCollection'] ?? ''; // Retrieve the source collection
+// Check if the source is "Imam Calls"
+                      bool isImamCall = sourceCollection == 'ImamCalls';
 
                       controller.listenForCallStatus(call['callerId']);
                       print('Listening for callerId: ${call['callerId']}');
@@ -117,10 +122,23 @@ class MyScheduleCallScreen extends GetView<MyschedulecallController> {
                           (call['joinedUsers'] as List).contains(controller.loggedInUserid.value);
 
                       // Remove the call if it's older than 1 hour
-                      if (isCallOlderThanOneHour) {
+                      // Determine if the call should be deleted
+                      // Calculate the exact expiration time for Imam Calls
+                      DateTime expirationTimeForImamCalls = scheduledDateTime.add(Duration(minutes: selectedDuration));
+
+                      bool shouldDeleteCall = isImamCall
+                          ? DateTime.now().isAfter(expirationTimeForImamCalls)  // Delete after the selected duration for Imam Calls
+                          : isCallOlderThanOneHour;  // Keep the existing condition for other calls
+
+                      // if (isCallOlderThanOneHour) {
+                      //   deleteCallByCallerId(call['callerId']);
+                      //   print("Call removed from database: ${call['callerId']}");
+                      //   // return SizedBox();  // Return an empty widget to not display this call
+                      // }
+                      // Remove the call based on the updated condition
+                      if (shouldDeleteCall) {
                         deleteCallByCallerId(call['callerId']);
                         print("Call removed from database: ${call['callerId']}");
-                        // return SizedBox();  // Return an empty widget to not display this call
                       }
 
                       return Card(
@@ -242,217 +260,205 @@ class MyScheduleCallScreen extends GetView<MyschedulecallController> {
                                 // When time is reched then only buttion show
                                 // if (isCallTimeReached)
                                   if (isCallTimeReached)
-                                  TextButton.icon(
-                                    icon: const Icon(Icons.video_call_sharp, color: Colors.green),
-                                    label: Text(
-                                      'Join Call',
-                                      style: AppTextstyle.greensmall,
-                                    ),
-                                    onPressed: () async {
-                                      _showConfirmationDialog(
-                                        context,
-                                        title: 'Join Call',
-                                        content: 'Are you sure you want to join  the call?',
-                                        confirmAction: () async {
-                                          final loggedInUserId = controller.loggedInUserid.value;
-                                          final loggedInUserName = controller.loggedInUserName.value;
-                                          final callerId = call['callerId'] as String? ?? 'No Caller ID';
-                                          final requestedById = call['requestedById'] as String? ?? '';
-                                          final scheduledById = call['scheduledById'] as String? ?? '';
-                                          final imamId = call['ImamID'] as String? ?? '';
-                                          print(["Schedule By Id = ", scheduledById]);
 
-                                          // Get the list of participants excluding the one who starts the call
-                                          final participantIDs = <String>[];
-                                          if (requestedById.isNotEmpty && requestedById != loggedInUserId) {
-                                            participantIDs.add(requestedById);
-                                          }
-                                          if (scheduledById.isNotEmpty && scheduledById != loggedInUserId) {
-                                            participantIDs.add(scheduledById);
-                                          }
+                            TextButton.icon(
+                        icon: const Icon(Icons.video_call_sharp, color: Colors.green),
+                        label: Text(
+                          'Join Call',
+                          style: AppTextstyle.greensmall,
+                        ),
+                        onPressed: () async {
+                          _showConfirmationDialog(
+                            context,
+                            title: 'Join Call',
+                            content: 'Are you sure you want to join the call?',
+                            confirmAction: () async {
+                              final loggedInUserId = controller.loggedInUserid.value;
+                              final loggedInUserName = controller.loggedInUserName.value;
+                              final callerId = call['callerId'] as String? ?? '';
 
-                                          if (callerId.isEmpty) {
-                                            Get.snackbar(
-                                              "Error",
-                                              "Required call details are missing.",
-                                              backgroundColor: Colors.red,
-                                              colorText: Colors.white,
-                                            );
-                                            return;
-                                          }
+                              if (callerId.isEmpty) {
+                                Get.snackbar(
+                                  "Error",
+                                  "Required call details are missing.",
+                                  backgroundColor: Colors.red,
+                                  colorText: Colors.white,
+                                );
+                                return;
+                              }
 
-                                          // Update call status in Firestore
-                                          await FirebaseFirestore.instance
-                                              .collection('ScheduledCalls')
-                                              .where('callerId', isEqualTo: callerId)
-                                              .get()
-                                              .then((snapshot) {
-                                            if (snapshot.docs.isNotEmpty) {
-                                              snapshot.docs.first.reference.update({
-                                                'status': 'in-progress',
-                                                'startedAt': Timestamp.now(),
-                                                'startedById': loggedInUserId,
-                                                'startedByName': loggedInUserName,
-                                              });
-                                            }
-                                          });
+                              final requestedById = call['requestedById'] as String? ?? '';
+                              final scheduledById = call['scheduledById'] as String? ?? '';
+                              final imamId = call['ImamID'] as String? ?? '';
 
-                                          await FirebaseFirestore.instance
-                                              .collection('ImamCalls')
-                                              .where('callerId', isEqualTo: callerId)
-                                              .get()
-                                              .then((snapshot) {
-                                            if (snapshot.docs.isNotEmpty) {
-                                              snapshot.docs.first.reference.update({
-                                                'status': 'in-progress',
-                                                'startedAt': Timestamp.now(),
-                                                'startedById': loggedInUserId,
-                                                'startedByName': loggedInUserName,
-                                              });
-                                            }
-                                          });
+                              print(["Schedule By Id = ", scheduledById]);
 
-                                          // Fetch device tokens for the other participants
-                                          for (String userId in participantIDs) {
-                                            try {
-                                              DocumentSnapshot userDoc = await FirebaseFirestore.instance
-                                                  .collection('users')
-                                                  .doc(userId)
-                                                  .get();
+                              // Get the list of participants excluding the one who starts the call
+                              final participantIDs = <String>[];
+                              if (requestedById.isNotEmpty && requestedById != loggedInUserId) {
+                                participantIDs.add(requestedById);
+                              }
+                              if (scheduledById.isNotEmpty && scheduledById != loggedInUserId) {
+                                participantIDs.add(scheduledById);
+                              }
 
-                                              if (userDoc.exists && userDoc.data() != null) {
-                                                Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
-                                                String? deviceToken = userData['deviceToken'];
-                                                String? playerid = userData.containsKey('onesignal_player_id') ? userData['onesignal_player_id'] : null;
-                                                if (playerid != null) {
-                                                  // await NotificationService().sendPushNotification(
-                                                  //   deviceToken,
-                                                  //   "$loggedInUserName Joined Schedule Call ",
-                                                  //   // "You have an incoming video call from $loggedInUserName",
-                                                  //   "$loggedInUserName joined the schedule call"
-                                                  // );
-                                                  await NotificationService().sendOneSignalNotification(
-                                                    playerid.toString(),
+                              // ✅ Ensure user is added to the participants list when joining or rejoining
+                              await controller.addUserToParticipants(callerId, loggedInUserId);
+                              await controller.addUserToJoinedUsers(callerId, loggedInUserId);
 
-                                                    // "You have an incoming video call from $loggedInUserName",
-                                                    "$loggedInUserName joined the schedule call",
-                                                    "$loggedInUserName Joined","callSchedule",
+                              // ✅ Check if the call is already in progress and update status if necessary
+                              final ongoingCallSnapshot = await FirebaseFirestore.instance
+                                  .collection('ScheduledCalls')
+                                  .where('callerId', isEqualTo: callerId)
+                                  .where('status', isEqualTo: 'in-progress')
+                                  .get();
 
-                                                  );
-                                                } else {
-                                                  print("[INFO] No device token found for user ID: $userId");
-                                                }
-                                              }
-                                            } catch (e) {
-                                              print("[ERROR] Failed to fetch user device token: $e");
-                                            }
-                                          }
+                              if (ongoingCallSnapshot.docs.isEmpty) {
+                                // If no call is in progress, mark it as started
+                                await FirebaseFirestore.instance
+                                    .collection('ScheduledCalls')
+                                    .where('callerId', isEqualTo: callerId)
+                                    .get()
+                                    .then((snapshot) {
+                                  if (snapshot.docs.isNotEmpty) {
+                                    snapshot.docs.first.reference.update({
+                                      'status': 'in-progress',
+                                      'startedAt': Timestamp.now(),
+                                      'startedById': loggedInUserId,
+                                      'startedByName': loggedInUserName,
+                                    });
+                                  }
+                                });
 
-                                          // Fetch Imam's device token if ImamID is present
-                                          if (imamId.isNotEmpty && imamId != loggedInUserId) {
-                                            try {
-                                              DocumentSnapshot imamDoc = await FirebaseFirestore.instance
-                                                  .collection('imams')
-                                                  .doc(imamId)
-                                                  .get();
+                                await FirebaseFirestore.instance
+                                    .collection('ImamCalls')
+                                    .where('callerId', isEqualTo: callerId)
+                                    .get()
+                                    .then((snapshot) {
+                                  if (snapshot.docs.isNotEmpty) {
+                                    snapshot.docs.first.reference.update({
+                                      'status': 'in-progress',
+                                      'startedAt': Timestamp.now(),
+                                      'startedById': loggedInUserId,
+                                      'startedByName': loggedInUserName,
+                                    });
+                                  }
+                                });
+                              }
 
-                                              if (imamDoc.exists && imamDoc.data() != null) {
-                                                Map<String, dynamic> imamData = imamDoc.data() as Map<String, dynamic>;
-                                                String? imamDeviceToken = imamData['deviceToken'];
-                                                String? imamonesignalToken = imamData['onesignal_player_id'];
+                              // ✅ Notify participants about the user joining
+                              for (String userId in participantIDs) {
+                                try {
+                                  DocumentSnapshot userDoc = await FirebaseFirestore.instance
+                                      .collection('users')
+                                      .doc(userId)
+                                      .get();
 
-                                                if (imamonesignalToken != null) {
-                                                  await NotificationService().sendOneSignalNotification(
-                                                      imamonesignalToken.toString(),
-                                                      "You have an incoming video call from $loggedInUserName",
-                                                      "Schedule Call",
-                                                      "home"
-                                                    // "A call request to you has been canceled.",
-                                                  );
-                                                } else {
-                                                  print("[INFO] No device token found for Imam ID: $imamId");
-                                                }
-                                              }
-                                            } catch (e) {
-                                              print("[ERROR] Failed to fetch Imam device token: $e");
-                                            }
-                                          }
-                                          ZegoSendCallInvitationButton(
-                                            isVideoCall: true,
-                                            resourceID: "zegouikit_call",
-                                            invitees: [
-                                              ZegoUIKitUser(
-                                                id: call['scheduledById'],
-                                                name: call['scheduledByName'] ?? 'Guest',
-                                              ),
-                                            ],
-                                          );
+                                  if (userDoc.exists && userDoc.data() != null) {
+                                    Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
+                                    String? playerId = userData['onesignal_player_id'];
 
-                                          // Navigate to Video Call Screen
-
-                                          Get.to(() => VideoConferencePage(
-                                            conferenceID: callerId,
-                                            userid: controller.loggedInUserid.value,
-                                            username: controller.loggedInUserName.value.isNotEmpty
-                                                ? controller.loggedInUserName.value
-                                                : 'Guest User',
-                                            participantIDs: participantIDs,
-                                            ScheduleById: scheduledById,
-                                            ScheduleByName: call['scheduledByName']??'',
-                                          ));
-
-                                          // Get.to(() => VideoConferencePage(
-                                          //   conferenceID: callerId,
-                                          //   userid: controller.loggedInUserid.value,
-                                          //   username: controller.loggedInUserName.value.isNotEmpty
-                                          //       ? controller.loggedInUserName.value
-                                          //       : 'Guest User',
-                                          //   participantIDs: participantIDs,
-                                          //   ScheduleById: scheduledById,
-                                          //   ScheduleByName: call['scheduledByName'] as String? ?? '',
-                                          // ));
-                                        },
+                                    if (playerId != null) {
+                                      await NotificationService().sendOneSignalNotification(
+                                        playerId.toString(),
+                                        "$loggedInUserName joined the scheduled call",
+                                        "$loggedInUserName Joined",
+                                        "callSchedule",
                                       );
-                                    },
+                                    } else {
+                                      print("[INFO] No OneSignal player ID found for user ID: $userId");
+                                    }
+                                  }
+                                } catch (e) {
+                                  print("[ERROR] Failed to fetch user data for notification: $e");
+                                }
+                              }
+                              if (imamId == loggedInUserId) {
+                                for (String userId in participantIDs) {
+                                  try {
+                                    DocumentSnapshot userDoc = await FirebaseFirestore.instance
+                                        .collection('users')
+                                        .doc(userId)
+                                        .get();
+
+                                    if (userDoc.exists && userDoc.data() != null) {
+                                      Map<String, dynamic> userData = userDoc.data() as Map<String, dynamic>;
+                                      String? userOneSignalToken = userData['onesignal_player_id'];
+
+                                      if (userOneSignalToken != null) {
+                                        await NotificationService().sendOneSignalNotification(
+                                          userOneSignalToken.toString(),
+                                          "Imam $loggedInUserName joined the scheduled call",
+                                          "Schedule Call",
+                                          "callSchedule",
+                                        );
+                                      } else {
+                                        print("[INFO] No OneSignal player ID found for user ID: $userId");
+                                      }
+                                    }
+                                  } catch (e) {
+                                    print("[ERROR] Failed to fetch user data for notification: $e");
+                                  }
+                                }
+                              }
+
+
+                              // ✅ Notify Imam if they are involved
+                              // ✅ Notify Imam only if Imam is not the one who scheduled the call
+                              if (imamId.isNotEmpty && imamId != loggedInUserId && imamId != scheduledById) {
+                                try {
+                                  DocumentSnapshot imamDoc = await FirebaseFirestore.instance
+                                      .collection('imams')
+                                      .doc(imamId)
+                                      .get();
+
+                                  if (imamDoc.exists && imamDoc.data() != null) {
+                                    Map<String, dynamic> imamData = imamDoc.data() as Map<String, dynamic>;
+                                    String? imamOneSignalToken = imamData['onesignal_player_id'];
+
+                                    if (imamOneSignalToken != null) {
+                                      await NotificationService().sendOneSignalNotification(
+                                        imamOneSignalToken.toString(),
+                                        "You have an incoming video call from $loggedInUserName",
+                                        "Scheduled Call",
+                                        "callSchedule",
+                                      );
+                                    } else {
+                                      print("[INFO] No OneSignal player ID found for Imam ID: $imamId");
+                                    }
+                                  }
+                                } catch (e) {
+                                  print("[ERROR] Failed to fetch Imam data for notification: $e");
+                                }
+                              }
+
+                              // ✅ Send call invitation via Zego
+                              ZegoSendCallInvitationButton(
+                                isVideoCall: true,
+                                resourceID: "zegouikit_call",
+                                invitees: [
+                                  ZegoUIKitUser(
+                                    id: scheduledById,
+                                    name: call['scheduledByName'] ?? 'Guest',
                                   ),
-                                // Show "Join Call" button if the call is in progress and the user has not joined
-                                // if (isCallTimeReached  && !isUserJoined)
-                                //   TextButton.icon(
-                                //     icon: const Icon(Icons.video_call, color: Colors.green),
-                                //     label: const Text(
-                                //       'Join Call',
-                                //       style: TextStyle(color: Colors.green),
-                                //     ),
-                                //     onPressed: () {
-                                //       final requestedById = call['requestedById'] as String? ?? '';
-                                //       final scheduledById = call['scheduledById'] as String? ?? '';
-                                //       final callerId = call['callerId'] as String? ?? 'No Caller ID';
-                                //       final participantIDs = <String>[];
-                                //       final loggedInUserId = controller.loggedInUserid.value;
-                                //       final loggedInUserName = controller.loggedInUserName.value;
-                                //       if (requestedById.isNotEmpty && requestedById != loggedInUserId) {
-                                //         participantIDs.add(requestedById);
-                                //       }
-                                //       if (scheduledById.isNotEmpty && scheduledById != loggedInUserId) {
-                                //         participantIDs.add(scheduledById);
-                                //       }
-                                //       Get.to(() => VideoConferencePage(
-                                //         conferenceID: callerId,
-                                //         userid: controller.loggedInUserid.value,
-                                //         username: controller.loggedInUserName.value.isNotEmpty
-                                //             ? controller.loggedInUserName.value
-                                //             : 'Guest User',
-                                //         participantIDs: participantIDs,
-                                //         ScheduleById: scheduledById,
-                                //         ScheduleByName: call['scheduledByName']??'',
-                                //       ));
-                                //     },
-                                //   ),
-                                //
+                                ],
+                              );
 
+                              // ✅ Navigate to Video Call Screen
+                              Get.to(() => VideoConferencePage(
+                                conferenceID: callerId,
+                                userid: loggedInUserId,
+                                username: loggedInUserName.isNotEmpty ? loggedInUserName : 'Guest User',
+                                participantIDs: participantIDs,
+                                ScheduleById: scheduledById,
+                                ScheduleByName: call['scheduledByName'] ?? '',
+                              ));
+                            },
+                          );
+                        },
+                      ),
 
-
-                                // Show "Cancel Call" button for both genders
+                      // Show "Cancel Call" button for both genders
                                 TextButton.icon(
                                   icon: const Icon(Icons.cancel, color: Colors.red),
                                   label: const Text(

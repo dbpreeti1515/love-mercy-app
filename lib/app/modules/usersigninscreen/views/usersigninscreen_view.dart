@@ -98,7 +98,7 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
                             text: 'Sign In',
                             onPress: () async {
                               NotificationService notificationservice = NotificationService();
-                              String? deviceToken = await notificationservice.getToken();
+                              // String? deviceToken = await notificationservice.getToken();
                               String? playerToken = await notificationservice.getPlayerId();
                               if (_formKey.currentState!.validate()) {
                                 isLoading.value = true;
@@ -106,7 +106,7 @@ class UsersigninscreenView extends GetView<UsersigninscreenController> {
                                   User? user = await controller.signInUser(
                                     emailController.text,
                                     passwordController.text,
-                                    userType,deviceToken?? '',playerToken??'',
+                                    userType, playerToken??'',
                                   );
 
                                   if (user != null) {

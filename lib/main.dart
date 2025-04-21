@@ -1,21 +1,33 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:get/get.dart';
 import 'package:onesignal_flutter/onesignal_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'app/modules/session_Management/sessionManagement.dart';
 import 'app/routes/app_pages.dart';
 
 // Define the navigator key for navigation
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 // Local Notification instance
-final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+    FlutterLocalNotificationsPlugin();
 
 void main() async {
+
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();
+  // Lock orientation to portrait mode
+  SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
 
+  Stripe.publishableKey = "pk_live_51P6vYERuxro6TCCjsxk6FykvRdZp1f6kyBHUlPbdxEnH7VwHl01Avc3vVL1OmXIBnA1bhlgvE1uNXpTQkDh9xLI300M1QwZFOL";
+  await Stripe.instance.applySettings();
   // OneSignal Initialization
   OneSignal.Debug.setLogLevel(OSLogLevel.verbose);
   OneSignal.initialize("9da374b6-248f-49cd-99c5-c76be59cda80");
@@ -23,19 +35,9 @@ void main() async {
   // Initialize Local Notifications
   await _initializeLocalNotifications();
 
-  // Check if app was opened from a terminated state notification
-  // OneSignal.Notifications.getDeviceState().then((deviceState) async {
-  //   final prefs = await SharedPreferences.getInstance();
-  //   String? screen = prefs.getString("pending_screen");
-  //   if (screen != null) {
-  //     print("🔹 App launched from notification: Navigating to $screen");
-  //     prefs.remove("pending_screen");
-  //     navigateToScreen(screen);
-  //   }
-  // });
-
   // Listen for notification clicks
-  OneSignal.Notifications.addClickListener((OSNotificationClickEvent event) async {
+  OneSignal.Notifications.addClickListener(
+      (OSNotificationClickEvent event) async {
     print("🔹 Notification clicked: ${event.notification.additionalData}");
     String? screen = event.notification.additionalData?["screen"];
 
@@ -52,10 +54,11 @@ void main() async {
   // Listen for foreground notifications and display them
   OneSignal.Notifications.addForegroundWillDisplayListener((event) {
     print("🔹 Foreground Notification: ${event.notification.body}");
-    _showLocalNotification(event.notification);
+
+    if (GetPlatform.isAndroid) {
+      _showLocalNotification(event.notification);
+    }
   });
-
-
 
   runApp(MyApp(navigatorKey: navigatorKey));
 }
@@ -108,32 +111,50 @@ class _MyAppState extends State<MyApp> {
 }
 
 /// Function to navigate based on notification data
-void navigateToScreen(String screen) {
-  if (navigatorKey.currentState != null) {
-    print("🔹 Navigating to: $screen");
+/// Function to navigate based on notification data and session validation
+void navigateToScreen(String screen) async {
+  final SessionManager sessionManager = SessionManager();
+  final session = await sessionManager.getUserSession();
+  final userId = session['userId'];
+  final userType = session['userType'];
 
-    switch (screen) {
-      case "subscription":
-        navigatorKey.currentState!.pushNamed(Routes.MY_SUBCRIPTION_SCREEN);
-        break;
-      case "home":
-        navigatorKey.currentState!.pushNamed(Routes.ALL_CHAT_SCREEN);
-        break;
-      case "likes":
-        navigatorKey.currentState!.pushNamed(Routes.MY_INTEREST_SHOWN);
-        break;
-      case "match":
-        navigatorKey.currentState!.pushNamed(Routes.MY_MATCH_SCREEN);
-        break;
-      case "callSchedule":
-        navigatorKey.currentState!.pushNamed(Routes.MY_SCHEDULECALLSCREEN_SCREEN);
-        break;
-      case "notification":
-        navigatorKey.currentState!.pushNamed(Routes.NOTIFICATION_SCREEN);
-        break;
-      default:
-        navigatorKey.currentState!.pushNamed(Routes.SPLASH_SCREEN);
-    }
+  if (userId == null) {
+    print("🔹 User is not logged in, redirecting to login...");
+    navigatorKey.currentState!.pushNamed(Routes.GET_START);
+    return;
+  }
+
+  print("🔹 User is logged in, navigating to: $screen");
+
+  switch (screen) {
+    case "subscription":
+      navigatorKey.currentState!.pushNamed(Routes.MY_SUBCRIPTION_SCREEN);
+      break;
+    case "home":
+      if (userType == "imam") {
+        navigatorKey.currentState!.pushNamed(Routes.Imam_Nav_Bar); // Imam's home page
+      } else {
+        navigatorKey.currentState!.pushNamed(Routes.ALL_CHAT_SCREEN); // Regular user's home
+      }
+      break;
+    case "likes":
+      navigatorKey.currentState!.pushNamed(Routes.MY_INTEREST_SHOWN);
+      break;
+    case "match":
+      navigatorKey.currentState!.pushNamed(Routes.MY_MATCH_SCREEN);
+      break;
+    case "callSchedule":
+      navigatorKey.currentState!.pushNamed(Routes.MY_SCHEDULECALLSCREEN_SCREEN);
+      break;
+    case "notification":
+      navigatorKey.currentState!.pushNamed(Routes.NOTIFICATION_SCREEN);
+      break;
+    case "imamCallRequest":
+      navigatorKey.currentState!.pushNamed(Routes.Imam_Nav_Bar);
+      break;
+
+    default:
+      navigatorKey.currentState!.pushNamed(Routes.SPLASH_SCREEN);
   }
 }
 
@@ -149,7 +170,7 @@ Future<void> _initializeLocalNotifications() async {
   );
 
   final AndroidInitializationSettings androidSettings =
-  AndroidInitializationSettings('@mipmap/ic_launcher');
+      AndroidInitializationSettings('@mipmap/ic_launcher');
 
   final DarwinInitializationSettings iosSettings = DarwinInitializationSettings(
     requestAlertPermission: true,
@@ -164,7 +185,7 @@ Future<void> _initializeLocalNotifications() async {
 
   await flutterLocalNotificationsPlugin
       .resolvePlatformSpecificImplementation<
-      AndroidFlutterLocalNotificationsPlugin>()
+          AndroidFlutterLocalNotificationsPlugin>()
       ?.createNotificationChannel(channel);
 
   await flutterLocalNotificationsPlugin.initialize(
@@ -177,12 +198,10 @@ Future<void> _initializeLocalNotifications() async {
   );
 }
 
-
-
 /// 🔔 Show Foreground Notifications
 Future<void> _showLocalNotification(OSNotification notification) async {
   const AndroidNotificationDetails androidPlatformChannelSpecifics =
-  AndroidNotificationDetails(
+      AndroidNotificationDetails(
     'channel_id',
     'Channel Name',
     channelDescription: 'This is the notification channel description',
@@ -192,7 +211,7 @@ Future<void> _showLocalNotification(OSNotification notification) async {
   );
 
   const NotificationDetails platformChannelSpecifics =
-  NotificationDetails(android: androidPlatformChannelSpecifics);
+      NotificationDetails(android: androidPlatformChannelSpecifics);
 
   String? screen = notification.additionalData?["screen"];
 

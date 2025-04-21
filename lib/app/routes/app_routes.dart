@@ -39,6 +39,7 @@ abstract class Routes {
   static const MY_MATCH_SCREEN = _Paths.MY_MATCH_SCREEN;
   static const MY_INTEREST_SHOWN = _Paths.MY_INTERESTSHOWN_SCREEN;
   static const MY_SCHEDULECALLSCREEN_SCREEN = _Paths.MY_SCHEDULECALLSCREEN_SCREEN;
+  static const Imam_Nav_Bar = _Paths.Imam_Nav_Bar;
 }
 
 abstract class _Paths {
@@ -78,4 +79,5 @@ abstract class _Paths {
   static const MY_MATCH_SCREEN = '/my-match-screen';
   static const MY_INTERESTSHOWN_SCREEN = '/interest-screen';
   static const MY_SCHEDULECALLSCREEN_SCREEN = '/schedulecall-screen';
+  static const Imam_Nav_Bar = '/imam-navbar';
 }
