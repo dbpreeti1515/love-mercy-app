@@ -62,7 +62,7 @@ class MyScheduleCallScreen extends GetView<MyschedulecallController> {
 
     return Scaffold(
       appBar: AppBar(centerTitle: false,
-        title: Text('My Scheduled Calls', style: AppTextstyle.whitemid),
+        title: Text('Scheduled Matrimony Calls', style: AppTextstyle.whitemid),
         leading: IconButton(
           onPressed: () {
             Get.back();

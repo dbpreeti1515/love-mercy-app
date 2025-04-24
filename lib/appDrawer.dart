@@ -61,7 +61,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   _buildDrawerItem(
                     context,
                     icon: SvgPicture.asset(Appimages.myMatches, height: 24), // Adjust icon size as needed
-                    text: 'My Matches',
+                    text: 'My Marriage Matches',
                     onTap: () {
                       Navigator.push(
                         context,
@@ -88,7 +88,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   _buildDrawerItem(
                     context,
                     icon: SvgPicture.asset(Appimages.sheduleCalls, height: 24),
-                    text: 'My Scheduled Calls',
+                    text: 'My Matrimonial Calls',
                     onTap: () {
                       Get.to(MyScheduleCallScreen());
                       // Navigate to Scheduled Calls screen
@@ -110,7 +110,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   _buildDrawerItem(
                     context,
                     icon: SvgPicture.asset(Appimages.editprofile, height: 24),
-                    text: 'Edit Profile',
+                    text: 'Edit Matrimony Profile',
                       onTap: () async {
                         final sessionManager = SessionManager();
                         final session = await sessionManager.getUserSession();
@@ -159,7 +159,7 @@ class _CustomDrawerState extends State<CustomDrawer> {
                   _buildDrawerItem(
                     context,
                     icon: SvgPicture.asset(Appimages.subcriptions, height: 24),
-                    text: 'My Subscription',
+                    text: 'My Matrimonial Subscription',
                     onTap: () {
                       // Navigate to Subscription screen
                       Navigator.push(

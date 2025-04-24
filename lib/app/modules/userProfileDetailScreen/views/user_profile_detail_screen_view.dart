@@ -8,6 +8,7 @@ import 'package:inloveandmercy/app/utils/AppWidgets.dart';
 import 'package:inloveandmercy/app/utils/appImages.dart';
 import 'package:inloveandmercy/app/utils/appStyle.dart';
 import 'package:intl/intl.dart';
+import '../../../../navbar.dart';
 import '../../notificationservice/notificationService.dart';
 import '../../requestCallUser/requestUserCallView.dart';
 import '../controllers/user_profile_detail_screen_controller.dart';
@@ -23,19 +24,62 @@ class UserProfileDetailScreenView
     Get.put(UserProfileDetailScreenController());
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: kPrimaryColor,
-        title: Obx(() => Text(
-              controller.user['name'] ?? 'Profile',
-              style: AppTextstyle.whitemidlarge,
-            )),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () {
-            Get.back();
-          },
-        ),
+        appBar: AppBar(
+          backgroundColor: kPrimaryColor,
+          title: Obx(() => Text(
+            controller.user['name'] ?? 'Profile',
+            style: AppTextstyle.whitemidlarge,
+          )),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+            onPressed: () {
+              Get.back();
+            },
+          ),
+          actions: [
+            // Popup menu button for Report option
+        PopupMenuButton<String>(
+        onSelected: (String value) {
+    if (value == 'report') {
+    // Report the user
+    _showReportDialog(context, controller.user['uid']);
+    } else if (value == 'block') {
+    // Block the user
+    _showBlockConfirmationDialog(context, controller.user['uid']);
+    }
+    },
+      itemBuilder: (BuildContext context) {
+        return [
+          PopupMenuItem<String>(
+            value: 'report',
+            child: Row(
+              children: const [
+                Icon(Icons.report, color: Colors.red),
+                SizedBox(width: 8),
+                Text('Report'),
+              ],
+            ),
+          ),
+          PopupMenuItem<String>(
+            value: 'block',
+            child: Row(
+              children: const [
+                Icon(Icons.block, color: Colors.black),
+                SizedBox(width: 8),
+                Text('Block'),
+              ],
+            ),
+          ),
+        ];
+      },
+      icon: const Icon(
+        Icons.more_vert, // Three dots icon
+        color: Colors.white,
       ),
+    ),
+
+          ],
+        ),
       body: Obx(() {
         if (controller.isLoading.value) {
           return const Center(child: CircularProgressIndicator());
@@ -121,11 +165,216 @@ class UserProfileDetailScreenView
               _buildLifestyleChips(height, user),
               const SizedBox(height: 20),
               _buildActionButtons(context, height, width, user['uid']),
+
             ],
           ),
         );
       }),
     );
+  }
+  void _showBlockConfirmationDialog(BuildContext context, String userId) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('Block User'),
+          content: Text('Are you sure you want to block this user?'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                // Call the block function
+                blockUser(userId, controller.loggedInUserId.value,context);
+                Navigator.pop(context); // Close the dialog
+              },
+              child: Text('Yes'),
+            ),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context); // Close the dialog
+              },
+              child: Text('No'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  void _showReportDialog(BuildContext context, String swipedUserId) {
+    TextEditingController reportController = TextEditingController();
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text("Report User"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text("Please enter the reason for reporting this profile:"),
+              TextField(
+                controller: reportController,
+                decoration: InputDecoration(hintText: "Enter reason"),
+                maxLines: 3,
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(context); // Close the dialog
+              },
+              child: Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () async {
+                String reason = reportController.text.trim();
+                if (reason.isNotEmpty) {
+                  // Handle the report (e.g., send to backend)
+                  await _reportUser(swipedUserId, reason);
+                  Navigator.pop(context); // Close the dialog
+                } else {
+                  Get.snackbar("Error", "Please provide a reason for reporting.");
+                }
+              },
+              child: Text("Report"),
+            ),
+          ],
+        );
+      },
+    );
+  }
+  Future<void> blockUser(String blockedUserId, String loggedInUserId, BuildContext context) async {
+    try {
+      // Show loading dialog
+      Get.dialog(
+        Center(child: CircularProgressIndicator()),
+        barrierDismissible: false, // Prevent dismissing manually
+      );
+
+      // Retrieve the blocked user's document
+      DocumentReference blockedUserRef = FirebaseFirestore.instance.collection('users').doc(blockedUserId);
+      DocumentSnapshot blockedUserDoc = await blockedUserRef.get();
+
+      // If the blocked user document does not exist, create it
+      if (!blockedUserDoc.exists) {
+        // Create the blocked user's document with necessary fields
+        await blockedUserRef.set({
+          'blockedByUsers': [loggedInUserId], // Initialize with the logged-in user ID
+          'blockedUsers': [], // Initialize with an empty array
+          'timestamp': FieldValue.serverTimestamp(), // Optional: Timestamp of block creation
+        });
+      }
+
+      // Retrieve the logged-in user's document
+      DocumentReference loggedInUserRef = FirebaseFirestore.instance.collection('users').doc(loggedInUserId);
+      DocumentSnapshot loggedInUserDoc = await loggedInUserRef.get();
+
+      if (!loggedInUserDoc.exists) {
+        print("Logged-in user not found.");
+        Get.back(); // Close the loading dialog
+        return;
+      }
+
+      // Get the likedProfiles and matches of both users
+      Map<String, dynamic> loggedInUserData = loggedInUserDoc.data() as Map<String, dynamic>;
+      List<dynamic> loggedInUserLikedProfiles = loggedInUserData.containsKey('likedProfiles') ? loggedInUserData['likedProfiles'] : [];
+      List<dynamic> loggedInUserMatches = loggedInUserData.containsKey('matches') ? loggedInUserData['matches'] : [];
+
+      Map<String, dynamic> blockedUserData = blockedUserDoc.data() as Map<String, dynamic>;
+      List<dynamic> blockedUserLikedProfiles = blockedUserData.containsKey('likedProfiles') ? blockedUserData['likedProfiles'] : [];
+      List<dynamic> blockedUserMatches = blockedUserData.containsKey('matches') ? blockedUserData['matches'] : [];
+
+      // ✅ Firestore Batch Operation for Atomicity
+      WriteBatch batch = FirebaseFirestore.instance.batch();
+
+      // Remove blocked user from logged-in user's likedProfiles and matches if they exist
+      if (loggedInUserLikedProfiles.contains(blockedUserId)) {
+        batch.update(loggedInUserRef, {
+          'likedProfiles': FieldValue.arrayRemove([blockedUserId]),
+        });
+      }
+
+      if (loggedInUserMatches.contains(blockedUserId)) {
+        batch.update(loggedInUserRef, {
+          'matches': FieldValue.arrayRemove([blockedUserId]),
+        });
+      }
+
+      // Remove logged-in user from blocked user's likedProfiles and matches if they exist
+      if (blockedUserLikedProfiles.contains(loggedInUserId)) {
+        batch.update(blockedUserRef, {
+          'likedProfiles': FieldValue.arrayRemove([loggedInUserId]),
+        });
+      }
+
+      if (blockedUserMatches.contains(loggedInUserId)) {
+        batch.update(blockedUserRef, {
+          'matches': FieldValue.arrayRemove([loggedInUserId]),
+        });
+      }
+
+      // Block the user: Add blockedUserId to the logged-in user's blockedUsers array
+      batch.update(loggedInUserRef, {
+        'blockedUsers': FieldValue.arrayUnion([blockedUserId]),
+      });
+
+      // Add loggedInUserId to the blocked user's blockedByUsers array
+      batch.update(blockedUserRef, {
+        'blockedByUsers': FieldValue.arrayUnion([loggedInUserId]),
+      });
+
+      // Commit the batch operation
+      await batch.commit();
+
+      // Show success message
+      Get.snackbar(
+        "User Blocked",
+        "You have successfully blocked this user.",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.green,
+        colorText: Colors.white,
+        icon: Icon(Icons.block, color: Colors.white),
+      );
+
+      // Close the loading dialog
+      Get.back();
+
+      // Navigate back to the home page after a short delay to ensure the snackbar is visible
+      Future.delayed(Duration(seconds: 2), () {
+        Get.offAll(() => CustomNavigationBar()); // Replace HomePage() with your actual home page widget
+      });
+
+    } catch (e) {
+      print("Error blocking user: $e");
+      Get.back(); // Close the loading dialog
+      Get.snackbar(
+        "Error",
+        "Failed to block the user.",
+        snackPosition: SnackPosition.BOTTOM,
+        backgroundColor: Colors.red,
+        colorText: Colors.white,
+        icon: Icon(Icons.error, color: Colors.white),
+      );
+    }
+  }
+
+
+  Future<void> _reportUser(String swipedUserId, String reason) async {
+    try {
+      // Assuming you have a collection called 'reports' to store reports
+      await FirebaseFirestore.instance.collection('reports').add({
+        'reportedUserId': swipedUserId,
+        'reportedBy': controller.loggedInUserId.value,
+        'reason': reason,
+        'timestamp': FieldValue.serverTimestamp(),
+      });
+
+      Get.snackbar("Report Submitted", "Thank you for your feedback.");
+    } catch (e) {
+      print("Error reporting user: $e");
+      Get.snackbar("Error", "Failed to report the user.");
+    }
   }
 
   Widget _buildProfileHeader(Map<String, dynamic> user, double width,

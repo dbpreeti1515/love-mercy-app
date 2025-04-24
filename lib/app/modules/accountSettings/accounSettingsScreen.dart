@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:inloveandmercy/app/modules/accountSettings/blockedUser.dart';
 import 'package:inloveandmercy/app/modules/contactUs/contactUsScreen.dart';
 
 import '../../utils/AppColour.dart';
@@ -156,6 +157,11 @@ class AccountSettings extends GetView<AccountSettingsController> {
               title: 'Contact Us',
               onTap: () {
                 Get.to(ContactScreen());
+              },
+            ), _buildListItem(
+              title: 'Blocked User',
+              onTap: () {
+                Get.to(BlockedUser());
               },
             ),
           ],

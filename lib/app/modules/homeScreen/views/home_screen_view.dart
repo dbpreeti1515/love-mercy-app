@@ -416,7 +416,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        sectionHeading('My Scheduled Calls', 'See your upcoming calls', () {
+                        sectionHeading('Scheduled Matrimony Calls', 'See your matrimonial conversations', () {
                           Get.to(MyScheduleCallScreen());
                         }),
                         const SizedBox(height: 8),
@@ -439,7 +439,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        sectionHeading('My Matches', 'Discover potential matches', () {
+                        sectionHeading('My Life Partner Matches', 'Discover potential life partners', () {
                           Navigator.push(context, MaterialPageRoute(builder: (context) => MyMatchesScreenView()));
                         }),
                         const SizedBox(height: 8),
@@ -452,7 +452,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                   }
                 }),
                 const SizedBox(height: 16),
-                sectionHeading('My Likes', 'Profiles you like', () {
+                sectionHeading('Profiles I’m Interested In', 'Profiles you’ve shown interest in', () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -479,7 +479,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        sectionHeading('Liked Me', 'Show interest in your profile', () {
+                        sectionHeading('Interested In Me', 'Profiles showing interest in you', () {
                           Navigator.push(context, MaterialPageRoute(builder: (context) => Interestshown()));
                         }),
                         const SizedBox(height: 8),
@@ -498,7 +498,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        sectionHeading('Recent Views', 'See who viewed your profile', () {
+                        sectionHeading('Profiles I’ve Viewed', 'See the profiles you’ve visited', () {
                           Navigator.push(context, MaterialPageRoute(builder: (context) => RecentProfileView()));
                         }),
                         const SizedBox(height: 8),
@@ -512,7 +512,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                 }),
                 const SizedBox(height: 8),
 
-                sectionHeadingNormal('Profiles Tailored for You', 'Start meaningful connections today',),
+                sectionHeadingNormal('Tailored Marriage Matches', 'Start meaningful connections today',),
 
                 const SizedBox(height: 8),
                 Obx(() {
@@ -626,7 +626,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: AppTextNunito(
-                        text: 'Visit Profile',
+                        text: 'See Complete Bio',
                         style: AppTextstyle.blackmidlight,
                       ),
                     ),

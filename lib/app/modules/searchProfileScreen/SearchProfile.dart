@@ -207,20 +207,53 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
 
 
   Future<List<Profile>> fetchAllProfiles(String gender, List<String> passedIds) async {
-    final querySnapshot = await FirebaseFirestore.instance
-        .collection('users')
-        .where('gender', isEqualTo: gender)
-        .get();
+    try {
+      // Get the logged-in user's ID
+      String loggedInUserId = FirebaseAuth.instance.currentUser!.uid;
 
-    List<Profile> profiles = querySnapshot.docs
-        .map((doc) => Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
-        .toList();
+      // Fetch profiles based on gender from the Firestore users collection
+      final querySnapshot = await FirebaseFirestore.instance
+          .collection('users')
+          .where('gender', isEqualTo: gender)
+          .get();
 
-    // Filter out the profiles whose IDs are in passedIds
-    profiles = profiles.where((profile) => !passedIds.contains(profile.userID)).toList();
+      // Get the list of blocked users directly from the logged-in user's document
+      DocumentSnapshot loggedInUserDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(loggedInUserId)
+          .get();
 
-    return profiles;
+      if (!loggedInUserDoc.exists) {
+        throw Exception("Logged-in user not found.");
+      }
+
+      // Get the list of blocked users and users who have blocked the logged-in user
+      List<dynamic> blockedUsers = loggedInUserDoc['blockedUsers'] ?? [];
+      List<dynamic> blockedByUsers = loggedInUserDoc['blockedByUsers'] ?? [];
+
+      // Convert the fetched profiles to a list of Profile objects
+      List<Profile> profiles = querySnapshot.docs
+          .map((doc) => Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
+          .toList();
+
+      // Filter out profiles that are:
+      // 1. In passedIds
+      // 2. In blockedUsers list (users blocked by the logged-in user)
+      // 3. In blockedByUsers list (users who have blocked the logged-in user)
+      profiles = profiles.where((profile) {
+        return !passedIds.contains(profile.userID) &&
+            !blockedUsers.contains(profile.userID) &&
+            !blockedByUsers.contains(profile.userID);
+      }).toList();
+
+      return profiles;
+    } catch (e) {
+      print("Error fetching profiles: $e");
+      return [];
+    }
   }
+
+
 
 
   Future<List<Profile>> fetchProfilesByCountryOfResidence(
@@ -672,7 +705,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                 children: [
                   Icon(Icons.search, color: Colors.white),
                   SizedBox(width: width / 90),
-                  Text("Search...", style: AppTextstyle.whitesmallmid),
+                  Text("Find Your Life Partner...", style: AppTextstyle.whitesmallmid),
                 ],
               ),
             ),
@@ -707,13 +740,13 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            _buildActionButton(Icons.close, Colors.red, "Pass",
+                            _buildActionButton(Icons.close, Colors.red, "Skip",
                                 () {
                               matchEngine.currentItem?.nope();
                             }),
                             const SizedBox(width: 40),
                             _buildActionButton(
-                                Icons.favorite, Colors.purple, "Interested",
+                                Icons.favorite, Colors.purple, "Send Interest",
                                 () {
                               matchEngine.currentItem?.like();
                             }),
@@ -875,7 +908,7 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
                           ),
                           child: Center(
                             child: Text(
-                              "Visit Profile",
+                              "View Matrimony Profile",
                               style: AppTextstyle.whitesmall,
                             ),
                           ),
