@@ -48,10 +48,41 @@ class HomeScreenView extends GetView<HomeScreenController> {
       drawer: CustomDrawer(),
       appBar: AppBar(centerTitle: false,
         backgroundColor: kPrimaryColor,
-        title: Obx(() => AppTextNunito(
-              text: controller.userName.value,
-              style: AppTextstyle.whitemidlarge,
-            )),
+        title: Obx(() => InkWell(
+          onTap: () async {
+
+              final sessionManager = SessionManager();
+              final session = await sessionManager.getUserSession();
+
+              final userId = session?['userId'] ?? '';
+              final userType = session?['userType'] ?? '';
+
+              if (userId.isNotEmpty) {
+                print("Navigating to ProfileCreationScreenView with userId: $userId");
+
+                Get.to(
+                      () => ProfileCreationScreenView(),
+                  arguments: {
+                    'userId': userId,
+                    'userType': userType,
+                  },
+                );
+              } else {
+                print("Error: User ID is empty or session is null");
+                Get.snackbar(
+                  "Error",
+                  "Failed to retrieve user session. Please log in again.",
+                  backgroundColor: Colors.red,
+                  colorText: Colors.white,
+                );
+              }
+            },
+
+          child: AppTextNunito(
+                text: controller.userName.value,
+                style: AppTextstyle.whitemidlarge,
+              ),
+        )),
         leading: Builder(
           builder: (context) {
             return IconButton(
@@ -439,7 +470,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        sectionHeading('My Life Partner Matches', 'Discover potential life partners', () {
+                        sectionHeading('Potential Fit', 'Discover potential life partners', () {
                           Navigator.push(context, MaterialPageRoute(builder: (context) => MyMatchesScreenView()));
                         }),
                         const SizedBox(height: 8),
@@ -452,7 +483,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                   }
                 }),
                 const SizedBox(height: 16),
-                sectionHeading('Profiles I’m Interested In', 'Profiles you’ve shown interest in', () {
+                sectionHeading('Profiles I am Considering', 'Profiles you’ve shown interest in', () {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -479,7 +510,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        sectionHeading('Interested In Me', 'Profiles showing interest in you', () {
+                        sectionHeading('Considering Me ', 'Profiles showing interest in you', () {
                           Navigator.push(context, MaterialPageRoute(builder: (context) => Interestshown()));
                         }),
                         const SizedBox(height: 8),
@@ -626,7 +657,7 @@ class HomeScreenView extends GetView<HomeScreenController> {
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: AppTextNunito(
-                        text: 'See Complete Bio',
+                        text: 'See Bio',
                         style: AppTextstyle.blackmidlight,
                       ),
                     ),

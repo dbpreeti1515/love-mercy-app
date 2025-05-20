@@ -205,19 +205,15 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
     }
   }
 
-
   Future<List<Profile>> fetchAllProfiles(String gender, List<String> passedIds) async {
     try {
-      // Get the logged-in user's ID
       String loggedInUserId = FirebaseAuth.instance.currentUser!.uid;
 
-      // Fetch profiles based on gender from the Firestore users collection
       final querySnapshot = await FirebaseFirestore.instance
           .collection('users')
           .where('gender', isEqualTo: gender)
           .get();
 
-      // Get the list of blocked users directly from the logged-in user's document
       DocumentSnapshot loggedInUserDoc = await FirebaseFirestore.instance
           .collection('users')
           .doc(loggedInUserId)
@@ -227,19 +223,16 @@ class _SearchProfileViewwState extends State<SearchProfileVieww> {
         throw Exception("Logged-in user not found.");
       }
 
-      // Get the list of blocked users and users who have blocked the logged-in user
-      List<dynamic> blockedUsers = loggedInUserDoc['blockedUsers'] ?? [];
-      List<dynamic> blockedByUsers = loggedInUserDoc['blockedByUsers'] ?? [];
+      // Safely check if fields exist before accessing
+      List<dynamic> blockedUsers =
+      loggedInUserDoc.data().toString().contains('blockedUsers') ? loggedInUserDoc['blockedUsers'] : [];
+      List<dynamic> blockedByUsers =
+      loggedInUserDoc.data().toString().contains('blockedByUsers') ? loggedInUserDoc['blockedByUsers'] : [];
 
-      // Convert the fetched profiles to a list of Profile objects
       List<Profile> profiles = querySnapshot.docs
           .map((doc) => Profile.fromMap(doc.data() as Map<String, dynamic>, doc.id))
           .toList();
 
-      // Filter out profiles that are:
-      // 1. In passedIds
-      // 2. In blockedUsers list (users blocked by the logged-in user)
-      // 3. In blockedByUsers list (users who have blocked the logged-in user)
       profiles = profiles.where((profile) {
         return !passedIds.contains(profile.userID) &&
             !blockedUsers.contains(profile.userID) &&

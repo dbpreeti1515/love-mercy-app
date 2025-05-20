@@ -269,8 +269,8 @@ class ProfileCreationScreenController extends GetxController {
       if (docSnapshot.exists) {
         final data = docSnapshot.data();
         if (data != null) {
-          selectedLabel.value = data['selectedLabel'] ?? '';
-          ReligiousselectedLabel.value = data['religiousLevel'] ?? '';
+          selectedLabel.value = data['profileFor'] ?? '';
+          ReligiousselectedLabel.value = data['dailyPrayer'] ?? '';
           smokingselected.value = data['smokingStatus'] ?? '';
           countryOfResidence.value = data['countryOfResidence'] ?? '';
           countryOfBirth.value = data['countryOfBirth'] ?? '';

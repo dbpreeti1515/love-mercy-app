@@ -53,8 +53,9 @@ class SignupService {
         phoneNumber: contactNumber,
         timeout: const Duration(seconds: 60),
         verificationCompleted: (PhoneAuthCredential credential) async {
-          await _auth.signInWithCredential(credential);
-          print("Phone number automatically verified and user signed in.");
+          print("Auto verification attempted — skipped intentionally.");
+          // await _auth.signInWithCredential(credential);
+          // print("Phone number automatically verified and user signed in.");
         },
         verificationFailed: (FirebaseAuthException e) {
           print('Phone number verification failed: ${e.message}');
@@ -202,16 +203,19 @@ class SignupService {
 
   Future<void> resendOtp(String contactNumber) async {
     try {
-      isLoading.value = true; // Show loading overlay
+      isLoading.value = true;
       print("Resending OTP for number: $contactNumber");
 
       await _auth.verifyPhoneNumber(
-        phoneNumber: contactNumber!,
+        phoneNumber: contactNumber,
         timeout: const Duration(seconds: 60),
-        forceResendingToken: _resendToken, // Use the stored resend token
+        forceResendingToken: _resendToken,
+
+        // 👇 IGNORE auto-verification
         verificationCompleted: (PhoneAuthCredential credential) async {
-          print("Phone number automatically verified.");
+          print("⚠️ Auto verification triggered during resend (ignored to enforce manual entry).");
         },
+
         verificationFailed: (FirebaseAuthException e) {
           print('Phone number verification failed: ${e.message}');
           Get.snackbar(
@@ -222,11 +226,12 @@ class SignupService {
             snackPosition: SnackPosition.BOTTOM,
           );
         },
+
         codeSent: (String verificationId, int? newResendToken) {
-          _verificationId = verificationId; // Update verification ID
-          _resendToken = newResendToken; // Update resend token
-          print('New Verification ID stored: $verificationId');
-          print('New Resend Token stored: $newResendToken');
+          _verificationId = verificationId;
+          _resendToken = newResendToken;
+          print('✅ New Verification ID: $verificationId');
+          print('✅ New Resend Token: $newResendToken');
 
           Get.snackbar(
             'OTP Resent',
@@ -236,13 +241,14 @@ class SignupService {
             colorText: Colors.white,
           );
         },
+
         codeAutoRetrievalTimeout: (String verificationId) {
           _verificationId = verificationId;
-          print("Auto retrieval timeout. Verification ID: $verificationId");
+          print("⏰ Auto retrieval timeout. Verification ID: $verificationId");
         },
       );
     } catch (e) {
-      print("Error in resendOtp: $e");
+      print("❌ Error in resendOtp: $e");
       Get.snackbar(
         'Error',
         'Failed to resend OTP. Please try again later.',
@@ -251,7 +257,7 @@ class SignupService {
         colorText: Colors.white,
       );
     } finally {
-      isLoading.value = false; // Hide loading overlay
+      isLoading.value = false;
     }
   }
 
